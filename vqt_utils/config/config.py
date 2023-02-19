@@ -22,6 +22,10 @@ def get_database_config():
     config = get_config()
     return config['database']
 
+def get_kafka():
+    config = get_config()
+    return config['kafka']
+
 def get_timestamps_data():
     server_config = get_server_config()
     timestamps_filepath = os.path.join(
