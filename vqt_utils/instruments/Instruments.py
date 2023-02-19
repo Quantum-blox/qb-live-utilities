@@ -1,9 +1,9 @@
 import os
 import json
 from vqt_utils.logger import logging
-from config.config import get_server_config, get_timestamps_data, save_timestamps_data
+from vqt_utils.config.config import get_server_config, get_timestamps_data, save_timestamps_data
 from vqt_utils.vqt_broker_login.zerodha.zerodha_login import VQTZerodhaLogin
-from utils.Utils import Utils
+# from utils.Utils import Utils
 
 class Instruments:
   instrumentsList = None
@@ -12,6 +12,7 @@ class Instruments:
 
   @staticmethod
   def shouldFetchFromServer():
+    return True
     timestamps = get_timestamps_data()
     if 'instrumentsLastSavedAt' not in timestamps:
       return True
@@ -24,9 +25,10 @@ class Instruments:
 
   @staticmethod
   def updateLastSavedTimestamp():
-    timestamps = get_timestamps_data()
-    timestamps['instrumentsLastSavedAt'] = Utils.getEpoch()
-    save_timestamps_data(timestamps)
+    pass
+    # timestamps = get_timestamps_data()
+    # timestamps['instrumentsLastSavedAt'] = Utils.getEpoch()
+    # save_timestamps_data(timestamps)
 
   @staticmethod
   def loadInstruments():
@@ -73,12 +75,13 @@ class Instruments:
     if Instruments.instrumentsList:
       return Instruments.instrumentsList
 
-    instrumentsList = Instruments.loadInstruments()
+    instrumentsList = []
+    # Instruments.loadInstruments()
     if len(instrumentsList) == 0 or Instruments.shouldFetchFromServer() == True:
       instrumentsList = Instruments.fetchInstrumentsFromServer()
       # Save instruments to file locally
-      if len(instrumentsList) > 0:
-        Instruments.saveInstruments(instrumentsList)
+      # if len(instrumentsList) > 0:
+      #   Instruments.saveInstruments(instrumentsList)
 
     if len(instrumentsList) == 0:
       logging.error("Could not fetch/load instruments data. Hence exiting the app.")
