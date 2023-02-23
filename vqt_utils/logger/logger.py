@@ -5,6 +5,10 @@ import os
 # 
 logging.getLogger('kafka').setLevel(logging.WARNING)
 logging.getLogger('kiteconnect').setLevel(logging.WARNING)
+logging.getLogger("requests").setLevel(logging.WARNING)
+logging.getLogger("urllib3").setLevel(logging.WARNING)
+# for key in logging.Logger.manager.loggerDict:
+#     print(key)
 # from utils.logger import 
 class log():
     
@@ -37,7 +41,7 @@ class log():
         console_handler = logging.StreamHandler()
         console_handler.setLevel(logging.DEBUG)
         console_handler.setFormatter(console_formatter)
-
+        
         log.logger = logging.getLogger()
         log.logger.addHandler(file_handler)
         log.logger.addHandler(console_handler)
