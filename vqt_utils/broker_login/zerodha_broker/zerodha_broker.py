@@ -38,8 +38,8 @@ class ZerodhaBroker:
         service = webdriver.chrome.service.Service("./dependencies/chromedriver")
         service.start()
         options = webdriver.ChromeOptions()
-        options.add_argument("--headless")
         options.add_argument('--no-sandbox')
+        options.add_argument("--headless")
         options.add_argument('--disable-gpu')
         options.add_argument("--disable-dev-shm-usage")
         options = options.to_capabilities()
@@ -50,19 +50,21 @@ class ZerodhaBroker:
         logging.debug(f"self.__brokerHandle.login_url() : {self.__broker_handle.login_url()}")
         driver.find_element(By.ID, 'password').send_keys(password)
         driver.find_element(By.ID, 'userid').send_keys(client_id)
-        #driver.implicitly_wait(30)
-        
+        driver.implicitly_wait(30)
         driver.find_element(By.CSS_SELECTOR, 'button[type=submit]').click()
-        #driver.implicitly_wait(20)
+        driver.implicitly_wait(40)
 
         pin = driver.find_element(By.CSS_SELECTOR, "input[placeholder=••••••]")
         # TODO: Move it to database for safety
         user_totp = TOTP(totp)
         token = user_totp.now()
         pin.send_keys(token)
-        driver.find_element(By.CSS_SELECTOR, 'button[type=submit]').click()
 
-        time.sleep(5)
+        try:
+            driver.find_element(By.CSS_SELECTOR, 'button[type=submit]').click()
+        except Exception as a:
+            print('exception')
+        
         self.__request_token = driver.current_url.split("request_token=")[1][:32]
         driver.quit()
         
