@@ -30,19 +30,20 @@ class OHLCVCandle:
         
         # date_trunc('hour', now()) + date_part('minute', now())::int / 1 * interval '1 min'
         query = """
-            SELECT time, instrument_token as token, open, close, high, low, volume
-            FROM (
-                SELECT date_trunc('hour', time) + date_part('minute', time)::int / %s * interval '%s min' as time,
-                    instrument_token, 
-                    FIRST(open, time) open, LAST(close, time) close, 
-                    MIN(low) low, MAX(high) high, SUM(volume) as volume
-                FROM ohlc_ticks
-                WHERE instrument_token = %s
-                GROUP BY date_trunc('hour', time) + date_part('minute', time)::int / %s * interval '%s min', instrument_token
-                ORDER BY time desc
-                LIMIT %s
-            ) temp
-            ORDER BY time
+                SELECT time, instrument_token as token, _open as open, _close as close, high, low, volume
+                FROM (
+                    SELECT date_trunc('hour', time) + date_part('minute', time)::int / %s * interval '%s min' as time,
+                        instrument_token, 
+                        (array_agg(open ORDER BY time ASC))[1] as _open,
+                        (array_agg(close ORDER BY time DESC))[1] as _close,
+                        MIN(low) low, MAX(high) high, SUM(volume) as volume
+                    FROM ohlc_ticks
+                    WHERE instrument_token = %s
+                    GROUP BY date_trunc('hour', time) + date_part('minute', time)::int / %s * interval '%s min', instrument_token
+                    ORDER BY time desc
+                    LIMIT %s
+                ) temp
+                ORDER BY time
         """
         param = (interval, interval, token, interval, interval, limit)
         return DBConnector.execute_query(query, param)
@@ -60,11 +61,12 @@ class OHLCVCandle:
         if type(interval) == str:
             interval = int(interval.split(' ')[0])
         query = """
-            SELECT time, instrument_token as token, open, close, high, low, volume
+            SELECT time, instrument_token as token, _open as open, _close as close, high, low, volume
             FROM (
                 SELECT date_trunc('hour', time) + date_part('minute', time)::int / %s * interval '%s min' as time,
                     instrument_token, 
-                    FIRST(open, time) open, LAST(close, time) close, 
+                    (array_agg(open ORDER BY time ASC))[1] as _open,
+                    (array_agg(close ORDER BY time DESC))[1] as _close,
                     MIN(low) low, MAX(high) high, SUM(volume) as volume
                 FROM ohlc_ticks
                 WHERE instrument_token = %s AND time >= %s and time <= %s 
@@ -89,11 +91,12 @@ class OHLCVCandle:
         if type(interval) == str:
             interval = int(interval.split(' ')[0])
         query = """
-            SELECT timestamp as time, instrument_token as token, open, close, high, low, volume
+            SELECT timestamp as time, instrument_token as token, _open as open, _close as close, high, low, volume
             FROM (
                 SELECT date_trunc('hour', last_trade_time) + date_part('minute', last_trade_time)::int / %s * interval '%s min' as timestamp,
                     instrument_token, 
-                    FIRST(last_price, last_trade_time) open, LAST(last_price, last_trade_time) close, 
+                    (array_agg(last_price ORDER BY last_trade_time ASC))[1] as _open,
+                    (array_agg(last_price ORDER BY last_trade_time DESC))[1] as _close,
                     MIN(last_price) low, MAX(last_price) high,
                     SUM(last_traded_quantity) as volume
                 FROM live_ticks
