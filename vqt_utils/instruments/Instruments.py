@@ -3,6 +3,7 @@ import json
 from vqt_utils.logger import logging
 from vqt_utils.config.config import get_server_config, get_timestamps_data, save_timestamps_data
 from vqt_utils.vqt_broker_login.zerodha.zerodha_login import VQTZerodhaLogin
+from time import sleep
 # from utils.Utils import Utils
 
 class Instruments:
@@ -54,7 +55,7 @@ class Instruments:
     Instruments.updateLastSavedTimestamp()
 
   @staticmethod
-  def fetchInstrumentsFromServer():
+  def fetchInstrumentsFromServer(retry=0):
     instrumentsList = []
     try:
       # Used VQT Zerodha credential to get the broker handle
@@ -68,6 +69,9 @@ class Instruments:
       logging.info(f'Fetched {len(instrumentsList)} instruments from server.')
     except Exception as e:
       logging.exception(f"Exception while fetching instruments from server {e}")
+      if retry != 3:
+        sleep(1)
+        return Instruments.fetchInstrumentsFromServer(retry=retry+1)
     return instrumentsList
 
   @staticmethod
