@@ -46,12 +46,12 @@ class ScheduleJobs:
         self.__is_start = True
         self.thread = threading.Thread(target=self.__run)
         self.thread.start()
-        self.handle_market_open()
+        # self.handle_market_open()
         hr, mn = Market.MARKET_START_TIME.split(':')
         if datetime.now().time() > time(int(hr), int(mn)):
             logging.critical('Market already started')
             # ToDo: Hari What we need to do here
-            self.handle_market_open()
+            # self.handle_market_open()
 
     def stop_scheduler(self):
         self.__is_start = False
