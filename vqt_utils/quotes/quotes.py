@@ -1,4 +1,4 @@
-from vqt_utils.logger import logging
+from vqt_utils.logger.logger import logging
 
 class Quotes:
   

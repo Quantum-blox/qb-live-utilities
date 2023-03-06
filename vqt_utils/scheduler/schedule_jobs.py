@@ -3,7 +3,7 @@ from vqt_utils.constants import Market
 import schedule
 from time import sleep
 from datetime import datetime, time
-import logging
+from vqt_utils.logger.logger import logging
 
 class ScheduleJobs:
 

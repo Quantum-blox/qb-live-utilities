@@ -1,6 +1,6 @@
 from vqt_utils.constants.OrderCategory import OrderCategory
 from vqt_utils.model.db_connector import DBConnector
-import logging
+from vqt_utils.logger.logger import logging
 
 class Order:
     def __init__(self, orderInputParams=None):

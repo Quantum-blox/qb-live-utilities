@@ -7,8 +7,8 @@ logging.getLogger('kafka').setLevel(logging.WARNING)
 logging.getLogger('kiteconnect').setLevel(logging.WARNING)
 logging.getLogger("requests").setLevel(logging.WARNING)
 logging.getLogger("urllib3").setLevel(logging.WARNING)
-# for key in logging.Logger.manager.loggerDict:
-#     print(key)
+for key in logging.Logger.manager.loggerDict:
+    print(key)
 # from utils.logger import 
 class log():
     
@@ -27,7 +27,7 @@ class log():
             os.makedirs("logs")
 
         file_formatter = logging.Formatter(
-            f'%(asctime)s: [{app}] : %(levelname)5s : %(filename)20s :%(lineno)3s:%(funcName)20s() : str(%(message)s)', app)
+            f'%(asctime)s: [{app}] : %(levelname)5s : %(filename)20s :%(lineno)3s:%(funcName)20s() : str(%(message)s)',  "%Y-%m-%d %H:%M:%S.%f")
 
         log_filename = f"logs/vqt.{app}.log.{datetime.now().strftime('%y-%m-%d-%H:%M:%S')}"
 
@@ -36,13 +36,14 @@ class log():
         file_handler.setFormatter(file_formatter)
 
         console_formatter = logging.Formatter(
-            f'%(levelname)5s : [{app}] %(filename)20s:%(lineno)3s:%(funcName)20s() : %(message)s')
+            f'%(asctime)s.%(msecs)03d: %(levelname)5s : [{app}] %(filename)20s:%(lineno)3s:%(funcName)20s() : %(message)s', "%Y-%m-%d %H:%M:%S")
 
         console_handler = logging.StreamHandler()
         console_handler.setLevel(logging.DEBUG)
         console_handler.setFormatter(console_formatter)
         
         log.logger = logging.getLogger()
+        
         log.logger.addHandler(file_handler)
         log.logger.addHandler(console_handler)
         log.logger.setLevel(logging.DEBUG)

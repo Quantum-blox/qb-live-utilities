@@ -1,9 +1,8 @@
 import psycopg2
-from vqt_utils.config.config import get_database_config
-import logging
+from vqt_utils.config.config import DatabaseConfig
+from vqt_utils.logger.logger import logging
 
 class DBConnector:
-    config = get_database_config()
 
     @staticmethod
     def get_connection():
@@ -13,11 +12,11 @@ class DBConnector:
             connection: psql connection object
         """
         conn = psycopg2.connect(
-            database=DBConnector.config['database'],
-            user=DBConnector.config['user'],
-            password=DBConnector.config['password'],
-            host=DBConnector.config['host'],
-            port=DBConnector.config['port']
+            database=DatabaseConfig.DB_NAME,
+            user=DatabaseConfig.USER,
+            password=DatabaseConfig.PASSWORD,
+            host=DatabaseConfig.HOST,
+            port=DatabaseConfig.PORT
         )
         conn.autocommit = True
         return conn

@@ -1,5 +1,5 @@
 from vqt_utils.model.db_connector import DBConnector
-import logging
+from vqt_utils.logger.logger import logging
 
 class OrderHistory:
     """ This class is used to maintain Order Logs 
