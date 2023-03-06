@@ -1,4 +1,4 @@
-import logging
+from vqt_utils.logger.logger import logging
 from kiteconnect import KiteConnect
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -22,7 +22,7 @@ class ZerodhaBroker:
         self.__request_token = None
         self.__access_token = None
         self.__broker_handle = KiteConnect(api_key=self.__api_key)
-
+        self.__is_token_refreshing = False
 
     def init_kite_handle_from_credential(self, client_id, password, totp):
         """Create request token and access token directly from credential.
@@ -61,6 +61,10 @@ class ZerodhaBroker:
         pin.send_keys(token)
 
         try:
+            while True:
+                if driver.find_element(By.CSS_SELECTOR, 'button[type=submit]').text != '':
+                    break
+                driver.implicitly_wait(10)
             driver.find_element(By.CSS_SELECTOR, 'button[type=submit]').click()
         except Exception as a:
             print('exception')
@@ -105,14 +109,22 @@ class ZerodhaBroker:
         self.__broker_handle.set_session_expiry_hook(self.__auto_refresh_access_token)
         
     def __auto_refresh_access_token(self):
-        logging.info('Zerodha auto refresh got triggered')
-        resp = self.__broker_handle.renew_access_token(
-            self.__request_token,
-            api_secret=self.__api_secret
-        )
-        
-        self.__access_token = resp["access_token"]
-        logging.info(f'Zerodha Login successful. accessToken = {resp["access_token"]}')
+        try:
+            if self.__is_token_refreshing:
+                logging.info('Refresh Token is already in progress')
+                return
+            self.__is_token_refreshing = True
+            logging.info('Zerodha auto refresh got triggered')
+            resp = self.__broker_handle.renew_access_token(
+                self.__request_token,
+                api_secret=self.__api_secret
+            )
+
+            self.__access_token = resp["access_token"]
+            logging.info(f'Zerodha Login successful. accessToken = {resp["access_token"]}')
+            self.__is_token_refreshing = False
+        except Exception as e:
+            logging.critical('Error is __auto_refresh_access_token : ',e)
     
     def get_broker_handle(self):
         """Getter function to get broker handle
