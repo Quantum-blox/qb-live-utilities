@@ -1,46 +1,21 @@
-import json
 import os
-import logging
+from os.path import join, dirname, exists
+from dotenv import load_dotenv
 
-def get_config():
-    with open('./config/config.json', 'r') as server:
-        return json.load(server)
-        
-def get_server_config():
-    config = get_config()
-    return config['server']
+if(exists('.env')):
+    dotenv_path = join('.env')
+    load_dotenv(dotenv_path)
 
-def get_system_config():
-    config = get_config()
-    return config['system']
+class DatabaseConfig:
+    USER = os.environ.get("DATABASE_USERNAME")
+    PASSWORD = os.environ.get("DATABASE_PASSWORD")
+    DB_NAME = os.environ.get("DATABASE_NAME")
+    HOST = os.environ.get("DATABASE_HOST")
+    PORT = os.environ.get("DATABASE_PORT")
 
-def get_broker_app_config():
-    config = get_config()
-    return config['broker_app']
+class KafkaConfig:
+    URL = os.environ.get("KAFKA_URL")
 
-def get_database_config():
-    config = get_config()
-    return config['database']
-
-def get_kafka():
-    config = get_config()
-    return config['kafka']
-
-def get_timestamps_data():
-    server_config = get_server_config()
-    timestamps_filepath = os.path.join(
-        server_config['deployDir'], 'timestamps.json')
-    if os.path.exists(timestamps_filepath) == False:
-        return {}
-    timestamps_file = open(timestamps_filepath, 'r')
-    timestamps = json.loads(timestamps_file.read())
-    return timestamps
-
-
-def save_timestamps_data(timestamps={}):
-    server_config = get_server_config()
-    timestamps_filepath = os.path.join(
-        server_config['deployDir'], 'timestamps.json')
-    with open(timestamps_filepath, 'w') as timestampsFile:
-        json.dump(timestamps, timestampsFile, indent=2)
-    logging.debug("saved timestamps data to file " + timestamps_filepath)
+class TelegramConfig:
+    API_TOKEN = os.environ.get("TELEGRAM_API_TOKEN")
+    VQT_ADMIN_ID = os.environ.get("TELEGRAM_VQT_ADMIN_ID")
