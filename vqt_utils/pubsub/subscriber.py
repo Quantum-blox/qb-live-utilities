@@ -1,15 +1,14 @@
 from kafka import KafkaConsumer  
 import json
-import logging
+from vqt_utils.logger.logger import logging
 import threading
-from vqt_utils.config.config import get_kafka
+from vqt_utils.config.config import KafkaConfig
 
 def subscribe(topic, listener):
     # Poll kafka
     logging.debug(f'topic : {topic}')
     def poll():
-        config = get_kafka()
-        BOOTSTRAP_SERVERS = [config['url']]
+        BOOTSTRAP_SERVERS = [KafkaConfig.URL]
         # Initialize consumer Instance
         consumer = KafkaConsumer(topic, bootstrap_servers=BOOTSTRAP_SERVERS)
         consumer.poll(timeout_ms=10)
