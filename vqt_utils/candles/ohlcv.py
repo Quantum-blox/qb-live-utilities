@@ -1,5 +1,7 @@
 from vqt_utils.model.db_connector import DBConnector
-
+from datetime import datetime
+from vqt_utils.logger.logger import logging
+from vqt_utils.vqt_broker_login.zerodha.zerodha_login import VQTZerodhaLogin
 
 class OHLCVCandle:
     """APIs to get OHLCV candle for live and history
@@ -24,10 +26,10 @@ class OHLCVCandle:
             interval (string): OHLC_Interval
             limit (number): limit
         """
-        
+
         if type(interval) == str:
             interval = int(interval.split(' ')[0])
-        
+
         # date_trunc('hour', now()) + date_part('minute', now())::int / 1 * interval '1 min'
         query = """
                 SELECT time, instrument_token as token, _open as open, _close as close, high, low, volume
@@ -61,9 +63,9 @@ class OHLCVCandle:
         if type(interval) == str:
             interval = int(interval.split(' ')[0])
         query = """
-            SELECT time, instrument_token as token, _open as open, _close as close, high, low, volume
+            SELECT date, instrument_token as token, _open as open, _close as close, high, low, volume
             FROM (
-                SELECT date_trunc('hour', time) + date_part('minute', time)::int / %s * interval '%s min' as time,
+                SELECT date_trunc('hour', time) + date_part('minute', time)::int / %s * interval '%s min' as date,
                     instrument_token, 
                     (array_agg(open ORDER BY time ASC))[1] as _open,
                     (array_agg(close ORDER BY time DESC))[1] as _close,
@@ -71,12 +73,13 @@ class OHLCVCandle:
                 FROM ohlc_ticks
                 WHERE instrument_token = %s AND time >= %s and time <= %s 
                 GROUP BY date_trunc('hour', time) + date_part('minute', time)::int / %s * interval '%s min' , instrument_token
-                ORDER BY time desc
+                ORDER BY date desc
                 LIMIT %s
             ) temp
-            ORDER BY time
+            ORDER BY date
         """
-        param = (interval, interval, token, range_start, range_end, interval, interval, limit)
+        param = (interval, interval, token, range_start,
+                 range_end, interval, interval, limit)
         return DBConnector.execute_query(query, param)
 
     @staticmethod
@@ -112,3 +115,128 @@ class OHLCVCandle:
 
         ohlcv = DBConnector.fetchall(query, param)
         return ohlcv
+
+    @staticmethod
+    def validate_ohlc_candles(token, candles1, candles2):
+
+        cmp_candles = {}
+        keys = ['open', 'high', 'close', 'low']
+        for candle in candles1:
+            dt: datetime = candle['date']
+            dt = dt.replace(tzinfo=None)
+            cmp_candles[dt] = {}
+            cmp_candles[dt]['candles1'] = candle
+            cmp_candles[dt]['candles2'] = None
+
+        """Move the VQT live candles to dict with the key of datetime
+        """
+        for candle in candles2:
+            dt: datetime = candle['date']
+            dt = dt.replace(tzinfo=None)
+            if cmp_candles.get(dt) == None:
+                cmp_candles[dt] = {}
+                cmp_candles[dt]['candles1'] = None
+            cmp_candles[dt]['candles2'] = candle
+
+        total_candles = 0
+        missing_candles = 0
+        invalid_candles = 0
+
+        report_csv = []
+        report_csv.append(['token', 'interval', 'time',
+                          'status', 'err', 'candle1', 'compare_with'])
+
+        """Compare the two candle values
+        """
+        for dt in cmp_candles:
+            total_candles = total_candles + 1
+            ohlc1 = cmp_candles[dt]['candles1']
+            ohlc2 = cmp_candles[dt]['candles2']
+
+            if ohlc1 is None:
+                missing_candles = missing_candles+1
+                invalid_candles = invalid_candles+1
+                logging.debug(
+                    f'Critical : There is no vqt candle generate on {dt}')
+                report_csv.append([token, dt, 'invalid', 'vqt is none', f"",
+                                   f"{ohlc2['open']},  {ohlc2['high']},  {ohlc2['low']},  {ohlc2['close']}"])
+                continue
+
+            if ohlc2 is None:
+                missing_candles = missing_candles+1
+                invalid_candles = invalid_candles+1
+                logging.debug(
+                    f'Critical : There is no zerdha candle generate on {dt}')
+                report_csv.append([token, dt, 'invalid', 'zerodha none',
+                                   f"{ohlc1['open']},  {ohlc1['high']},  {ohlc1['low']},  {ohlc1['close']}", ""])
+                continue
+
+            err = []
+            for key in keys:
+                if float(ohlc1[key]) != float(ohlc2[key]):
+                    err.append(key)
+
+            if len(err):
+                invalid_candles = invalid_candles+1
+                report_csv.append([
+                    token, dt, 'invalid', err,
+                    f"{ohlc1['open']},  {ohlc1['high']},  {ohlc1['low']},  {ohlc1['close']}",
+                    f"{ohlc2['open']},  {ohlc2['high']},  {ohlc2['low']},  {ohlc2['close']}"
+                ])
+            else:
+                report_csv.append([
+                    token, dt, 'valid', err, 
+                    f"{ohlc1['open']},  {ohlc1['high']},  {ohlc1['low']},  {ohlc1['close']}",
+                    f"{ohlc2['open']},  {ohlc2['high']},  {ohlc2['low']},  {ohlc2['close']}"
+                ])
+
+        return {
+            'total_candles': total_candles,
+            'invalid_candles': invalid_candles,
+            'missing_candles': missing_candles,
+            'report': report_csv
+        }
+
+    @staticmethod
+    def get_last_candle_generate_for_token(token):
+        query = """
+            SELECT * FROM ohlc_ticks WHERE instrument_token = %s ORDER BY time desc LIMIT 1
+        """
+        print('token : ',token)
+        param = (token, )
+        ohlcv = DBConnector.fetchone(query, param)
+        return ohlcv
+
+    @staticmethod
+    def pull_candle_from_kite(token, start_time, end_time):
+
+        broker_handle = VQTZerodhaLogin.get_instance().get_broker_handle()
+
+        kite_candles = broker_handle.historical_data(
+            token, start_time, end_time, 'minute')
+
+        params = ()
+        param_template = ""
+
+        for kite_candle in kite_candles:
+            dt = kite_candle['date'].replace(tzinfo=None)
+            params = params + (
+                dt,
+                token,
+                kite_candle['open'],
+                kite_candle['high'],
+                kite_candle['low'],
+                kite_candle['close'],
+                kite_candle['volume'],
+            )
+            param_template = param_template + "(%s, %s, %s, %s, %s, %s, %s),"
+
+        param_template = param_template[:-1]
+
+        query = """
+            INSERT INTO ohlc_ticks (time, instrument_token, open, high, low, close, volume)
+            VALUES
+        """ + param_template
+
+        ohlcv = DBConnector.execute_query(query, params)
+        print(ohlcv)
