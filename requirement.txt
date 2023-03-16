@@ -1,0 +1,9 @@
+kiteconnect
+selenium
+pyotp
+numpy
+psycopg2
+kafka-python
+schedule
+pandas
+python-dotenv
