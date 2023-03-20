@@ -15,7 +15,7 @@ class Utils:
   dateTimeFormat = "%Y-%m-%d %H:%M:%S"
 
   @staticmethod
-  def roundOff(price): # Round off to 2 decimal places
+  def round_off_price(price): # Round off to 2 decimal places
     return round(price, 2)
     
   @staticmethod
@@ -117,18 +117,18 @@ class Utils:
     if trade.trade_state == TradeState.ACTIVE:
       if trade.cmp > 0:
         if trade.direction == Direction.LONG:
-          trade.pnl = Utils.roundOff(trade.filled_qty * (trade.cmp - trade.entry))
+          trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.cmp - trade.entry))
         else:  
-          trade.pnl = Utils.roundOff(trade.filled_qty * (trade.entry - trade.cmp))
+          trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.entry - trade.cmp))
     else:
       if trade.exit > 0:
         if trade.direction == Direction.LONG:
-          trade.pnl = Utils.roundOff(trade.filled_qty * (trade.exit - trade.entry))
+          trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.exit - trade.entry))
         else:  
-          trade.pnl = Utils.roundOff(trade.filled_qty * (trade.entry - trade.exit))
+          trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.entry - trade.exit))
     tradeValue = trade.entry * trade.filled_qty
     if tradeValue > 0:
-      trade.pnl_percentage = Utils.roundOff(trade.pnl * 100 / tradeValue)
+      trade.pnl_percentage = Utils.round_off_price(trade.pnl * 100 / tradeValue)
     return trade
 
   @staticmethod

@@ -181,7 +181,8 @@ class Trade:
             filled_qty, entry_order_type, stop_loss_pct,initial_stop_loss,stop_loss, 
             sl_order_type,target,cmp,trade_state,timestamp,create_timestamp,
             start_timestamp,end_timestamp, pnl,pnl_percentage,exit,exit_reason
-            FROM live_trades where to_timestamp(create_timestamp)::date = CURRENT_DATE
+            FROM live_trades 
+            WHERE to_timestamp(create_timestamp)::date = CURRENT_DATE
         """
         records = DBConnector.fetchall(query)
         trades = []
@@ -241,7 +242,7 @@ class Trade:
     @staticmethod
     def get_live_trade_object_from_orderid(order_id):
         query = """SELECT live_trades.* FROM live_trades 
-            LEFT OUTER JOIN orders on trades.trade_id = orders.trade_id
+            LEFT OUTER JOIN live_orders on trades.trade_id = live_orders.trade_id
             WHERE order_id = %s
         """
         param = (order_id, )

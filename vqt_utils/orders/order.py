@@ -31,10 +31,11 @@ class Order:
         self.exchange_order_id = None
         self.instrument_token = None
         self.tag = None
+        self.is_live = True
 
     def save(self):
         try:
-            query = """ INSERT INTO orders(
+            query = """ INSERT INTO live_orders(
                     order_id, category, trade_id, 
                     user_id, tradingsymbol, exchange,
                     product_type, order_type, price, 
@@ -93,6 +94,7 @@ class Order:
         param = (order_id,)
         fields = DBConnector.fetchone(query, param)
         order = Order()
+        order.is_live = False
         order.load_from_dict(fields)
         return order
 
@@ -108,6 +110,7 @@ class Order:
         param = (trade_id, OrderCategory.ENTRY_ORDER)
         record = DBConnector.fetchone(query, param)
         order = Order()
+        order.is_live = False
         order.load_from_dict(record)
         return order
 
@@ -117,7 +120,9 @@ class Order:
         param = (trade_id, OrderCategory.ENTRY_ORDER)
         records = DBConnector.fetchall(query, param)
         entry_order = Order()
+        entry_order.is_live = False
         sl_order = Order()
+        sl_order.is_live = False
         for record in records:
             if record['category'] == OrderCategory.ENTRY_ORDER:
                 entry_order.load_from_dict(record)
@@ -174,6 +179,7 @@ class Order:
         param = (trade_id, OrderCategory.SL_ORDER)
         record = DBConnector.fetchone(query, param)
         order = Order()
+        order.is_live = True
         order.load_from_dict(record)
         return order
 
