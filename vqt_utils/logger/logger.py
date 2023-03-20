@@ -48,6 +48,10 @@ class log():
         log.logger.addHandler(console_handler)
         log.logger.setLevel(logging.DEBUG)
         
+        logging.getLogger('kafka').setLevel(logging.WARNING)
+        logging.getLogger('kiteconnect').setLevel(logging.WARNING)
+        logging.getLogger("requests").setLevel(logging.WARNING)
+        logging.getLogger("urllib3").setLevel(logging.WARNING)
     @staticmethod
     def get_logger():
         return log.logger
