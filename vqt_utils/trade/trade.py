@@ -242,7 +242,7 @@ class Trade:
     @staticmethod
     def get_live_trade_object_from_orderid(order_id):
         query = """SELECT live_trades.* FROM live_trades 
-            LEFT OUTER JOIN live_orders on trades.trade_id = live_orders.trade_id
+            LEFT OUTER JOIN live_orders on live_orders.trade_id = live_orders.trade_id
             WHERE order_id = %s
         """
         param = (order_id, )
