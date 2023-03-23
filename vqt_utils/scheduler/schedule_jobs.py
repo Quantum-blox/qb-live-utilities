@@ -67,7 +67,8 @@ class ScheduleJobs:
         if datetime.now().time() > time(int(hr), int(mn)):
             logging.critical('Market already started')
             # ToDo: Hari What we need to do here
-            # self.handle_market_open()
+            self.handle_market_open()
+            self.handle_market_ready()
 
     def stop_scheduler(self):
         self.__is_start = False
@@ -79,4 +80,4 @@ class ScheduleJobs:
     
     def is_today_holiday(self):
         weekno = datetime.today().weekday()
-        return weekno <= 4
+        return False #weekno <= 4
