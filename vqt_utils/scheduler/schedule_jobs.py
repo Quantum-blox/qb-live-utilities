@@ -80,4 +80,4 @@ class ScheduleJobs:
     
     def is_today_holiday(self):
         weekno = datetime.today().weekday()
-        return False #weekno <= 4
+        return weekno > 4
