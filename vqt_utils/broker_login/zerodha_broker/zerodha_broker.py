@@ -1,8 +1,8 @@
-from vqt_utils.logger.logger import logging
 from kiteconnect import KiteConnect
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from pyotp import TOTP
+from vqt_utils.logger.logger import logging
 import time
 
 class ZerodhaBroker:
@@ -66,9 +66,11 @@ class ZerodhaBroker:
                     break
                 driver.implicitly_wait(10)
             driver.find_element(By.CSS_SELECTOR, 'button[type=submit]').click()
+            driver.implicitly_wait(10)
         except Exception as a:
             print('exception')
         
+        print('driver.current_url : ',driver.current_url)
         self.__request_token = driver.current_url.split("request_token=")[1][:32]
         driver.quit()
         

@@ -40,7 +40,7 @@ class OrderHistory:
     @staticmethod
     def push_order_history_to_db(order_history: 'dict'):
         try:
-            query = """ INSERT INTO order_history (
+            query = """ INSERT INTO orders (
                 account_id,unfilled_quantity,checksum,placed_by,order_id,exchange_order_id,
                 parent_order_id,status,status_message,status_message_raw,order_timestamp,
                 exchange_update_timestamp,exchange_timestamp,variety,exchange,tradingsymbol,
