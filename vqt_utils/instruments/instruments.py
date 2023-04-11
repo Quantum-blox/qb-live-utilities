@@ -3,6 +3,7 @@ from vqt_utils.vqt_broker_login.zerodha.zerodha_login import VQTZerodhaLogin
 from vqt_utils.utils.utils import Utils
 from time import sleep
 from datetime import datetime, timedelta
+import json
 
 class Instruments:
   instruments_list = None
@@ -32,6 +33,14 @@ class Instruments:
     return instruments_list
 
   @staticmethod
+  def save_instruments(instruments = []):
+    instrumentsFilepath = 'instruments.json'
+    with open(instrumentsFilepath, 'w') as isdFile:
+      json.dump(instruments, isdFile, indent=2, default=str)
+    logging.info(f'Instruments: Saved {len(instruments)} instruments to file {instrumentsFilepath}')
+
+    
+  @staticmethod
   def load_instruments():
 
     #ToDo Sankar: Move fetched instruments to DB 
@@ -48,6 +57,9 @@ class Instruments:
       instrument_token = isd['instrument_token']
       Instruments.symbol_to_instrument_map[tradingsymbol] = isd
       Instruments.token_to_instrument_map[instrument_token] = isd
+      
+    if len(instruments_list) > 0:
+      Instruments.save_instruments(instruments_list)
     
     logging.info(f'Fetching instruments done. Instruments count = {len(instruments_list)}')
     return instruments_list

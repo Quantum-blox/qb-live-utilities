@@ -30,6 +30,12 @@ class Trade:
         self.requested_qty = 0  # Requested quantity
         self.filled_qty = 0  # In case partial fill qty is not equal to filled quantity
         self.entry_order_type = OrderType.LIMIT  # Defines the entry order type
+        
+        # TODO 8: Sankar - Need to add in db
+        self.has_stoploss = False
+        self.has_target = False
+        self.is_stoploss_placed = False
+        self.is_target_placed = False
 
         self.stop_loss_pct = 0  # The percentage of stoploss from entry price
         self.initial_stop_loss = 0  # Initial stop loss
