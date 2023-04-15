@@ -105,9 +105,9 @@ class Order:
             setattr(self, key, fields[key])
 
     @staticmethod
-    def get_entry_order_by_trade_id(trade_id):
-        query = """SELECT * FROM orders WHERE trade_id = %s and category = %s"""
-        param = (trade_id, OrderCategory.ENTRY_ORDER)
+    def get_entry_order_by_trade_id(trade_id, user_id):
+        query = """SELECT * FROM orders WHERE trade_id = %s and user_id = %s and category = %s"""
+        param = (trade_id, user_id, OrderCategory.ENTRY_ORDER)
         record = DBConnector.fetchone(query, param)
         order = Order()
         order.is_live = False
@@ -115,9 +115,9 @@ class Order:
         return order
 
     @staticmethod
-    def get_orders_by_trade_id(trade_id):
-        query = """SELECT * FROM orders WHERE trade_id = %s"""
-        param = (trade_id,)
+    def get_orders_by_trade_id(trade_id, user_id):
+        query = """SELECT * FROM orders WHERE trade_id = %s and user_id = %s"""
+        param = (trade_id, user_id)
         records = DBConnector.fetchall(query, param)
         entry_order = sl_order = None
         entry_order.is_live = False
@@ -133,36 +133,36 @@ class Order:
         return entry_order, sl_order
 
     @staticmethod
-    def get_sl_order_by_trade_id(trade_id):
-        query = """SELECT * FROM orders WHERE trade_id = %s and category = %s"""
-        param = (trade_id, OrderCategory.SL_ORDER)
+    def get_sl_order_by_trade_id(trade_id, user_id):
+        query = """SELECT * FROM orders WHERE trade_id = %s and user_id = %s and category = %s"""
+        param = (trade_id, user_id, OrderCategory.SL_ORDER)
         record = DBConnector.fetchone(query, param)
         order = Order()
         order.load_from_dict(record)
         return order
 
     @staticmethod
-    def get_live_order_by_id(order_id):
-        query = """SELECT * FROM live_orders WHERE order_id = %s"""
-        param = (order_id,)
+    def get_live_order_by_id(order_id, user_id):
+        query = """SELECT * FROM live_orders WHERE order_id = %s and user_id = %s"""
+        param = (order_id, user_id)
         fields = DBConnector.fetchone(query, param)
         order = Order()
         order.load_from_dict(fields)
         return order
 
     @staticmethod
-    def get_live_entry_order_by_trade_id(trade_id):
-        query = """SELECT * FROM live_orders WHERE trade_id = %s and category = %s"""
-        param = (trade_id, OrderCategory.ENTRY_ORDER)
+    def get_live_entry_order_by_trade_id(trade_id, user_id):
+        query = """SELECT * FROM live_orders WHERE trade_id = %s and user_id = %s and category = %s"""
+        param = (trade_id, user_id, OrderCategory.ENTRY_ORDER)
         record = DBConnector.fetchone(query, param)
         order = Order()
         order.load_from_dict(record)
         return order
 
     @staticmethod
-    def get_live_orders_by_trade_id(trade_id):
-        query = """SELECT * FROM live_orders WHERE trade_id = %s"""
-        param = (trade_id,)
+    def get_live_orders_by_trade_id(trade_id, user_id):
+        query = """SELECT * FROM live_orders WHERE trade_id = %s and user_id = %s"""
+        param = (trade_id, user_id)
         records = DBConnector.fetchall(query, param)
         entry_order = sl_order = None
         for record in records:
@@ -176,9 +176,9 @@ class Order:
         return entry_order, sl_order
 
     @staticmethod
-    def get_live_sl_order_by_trade_id(trade_id):
-        query = """SELECT * FROM live_orders WHERE trade_id = %s and category = %s"""
-        param = (trade_id, OrderCategory.SL_ORDER)
+    def get_live_sl_order_by_trade_id(trade_id, user_id):
+        query = """SELECT * FROM live_orders WHERE trade_id = %s and user_id = %s and category = %s"""
+        param = (trade_id, user_id, OrderCategory.SL_ORDER)
         record = DBConnector.fetchone(query, param)
         order = Order()
         order.is_live = True
