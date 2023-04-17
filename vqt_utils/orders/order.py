@@ -14,7 +14,7 @@ class Order:
         self.trigger_price = orderInputParams.trigger_price if orderInputParams != None else 0
         self.quantity = orderInputParams.qty if orderInputParams != None else 0
         self.order_id = None  # The order id received from broker after placing the order
-        self.order_status = None  # One of the status defined in ordermgmt.order_status
+        self.order_status = 'CREATED'  # One of the status defined in ordermgmt.order_status
         self.average_price = 0  # Average price at which the order is filled
         self.filled_quantity = 0  # Filled quantity
         self.pending_quantity = 0  # Qty - Filled quantity
@@ -32,6 +32,7 @@ class Order:
         self.instrument_token = None
         self.tag = None
         self.is_live = True
+        self.transaction_type = None #BUY/SELL
 
     def save(self):
         try:
@@ -97,6 +98,16 @@ class Order:
         order.is_live = False
         order.load_from_dict(fields)
         return order
+    
+    @staticmethod
+    def get_live_order_by_id(order_id):
+        query = """SELECT * FROM live_orders WHERE order_id = %s"""
+        param = (order_id,)
+        fields = DBConnector.fetchone(query, param)
+        order = Order()
+        order.is_live = True
+        order.load_from_dict(fields)
+        return order
 
     def load_from_dict(self, fields):
         if fields == None:
@@ -132,6 +143,18 @@ class Order:
 
         return entry_order, sl_order
 
+    @staticmethod
+    def get_all_live_orders(user_id):
+        query = """SELECT * FROM live_orders WHERE user_id = %s"""
+        param = (user_id,)
+        records = DBConnector.fetchall(query, param)
+        orders = []
+        for record in records:
+            order = Order()
+            order.load_from_dict(record)
+            orders.append(order)
+        return orders
+    
     @staticmethod
     def get_sl_order_by_trade_id(trade_id, user_id):
         query = """SELECT * FROM orders WHERE trade_id = %s and user_id = %s and category = %s"""
