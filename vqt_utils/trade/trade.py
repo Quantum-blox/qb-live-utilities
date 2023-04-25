@@ -230,9 +230,11 @@ class Trade:
         """
         param = (order_id, )
         record = DBConnector.fetchone(query, param)
-        trade = Trade()
-        trade.load_from_dict(record)
-        return trade
+        if record is not None:
+            trade = Trade()
+            trade.load_from_dict(record)
+            return trade
+        else: return None
 
     @staticmethod
     def get_trade_object_from_trade_id(trade_id):
@@ -241,9 +243,11 @@ class Trade:
         """
         param = (trade_id, )
         record = DBConnector.fetchone(query, param)
-        trade = Trade()
-        trade.load_from_dict(record)
-        return trade
+        if record is not None:
+            trade = Trade()
+            trade.load_from_dict(record)
+            return trade
+        else: return None
 
     @staticmethod
     def get_live_trade_object_from_orderid(order_id):
@@ -253,9 +257,11 @@ class Trade:
         """
         param = (order_id, )
         record = DBConnector.fetchone(query, param)
-        trade = Trade()
-        trade.load_from_dict(record)
-        return trade
+        if record is not None:
+            trade = Trade()
+            trade.load_from_dict(record)
+            return trade
+        else: return None
 
     @staticmethod
     def get_live_trade_object_from_trade_id(trade_id):
@@ -264,9 +270,11 @@ class Trade:
         """
         param = (trade_id, )
         record = DBConnector.fetchone(query, param)
-        trade = Trade()
-        trade.load_from_dict(record)
-        return trade
+        if record is not None:
+            trade = Trade()
+            trade.load_from_dict(record)
+            return trade
+        else: return None
 
     @staticmethod
     def move_live_trades_to_trade_history():
