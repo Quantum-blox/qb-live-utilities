@@ -1,6 +1,6 @@
 
 class OrderStatus:
-  CREATED = 'CREATE'
+  CREATED = 'CREATED'
   OPEN = "OPEN"
   COMPLETE = "COMPLETE"
   OPEN_PENDING = "OPEN PENDING"

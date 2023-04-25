@@ -2,6 +2,8 @@ from vqt_utils.constants.OrderCategory import OrderCategory
 from vqt_utils.model.db_connector import DBConnector
 from vqt_utils.logger.logger import logging
 
+from vqt_utils.constants.OrderStatus import OrderStatus
+
 class Order:
     def __init__(self, orderInputParams=None):
         self.tradingsymbol = orderInputParams.tradingsymbol if orderInputParams != None else ""
@@ -14,7 +16,7 @@ class Order:
         self.trigger_price = orderInputParams.trigger_price if orderInputParams != None else 0
         self.quantity = orderInputParams.qty if orderInputParams != None else 0
         self.order_id = None  # The order id received from broker after placing the order
-        self.order_status = 'CREATED'  # One of the status defined in ordermgmt.order_status
+        self.order_status = OrderStatus.CREATED  # One of the status defined in ordermgmt.order_status
         self.average_price = 0  # Average price at which the order is filled
         self.filled_quantity = 0  # Filled quantity
         self.pending_quantity = 0  # Qty - Filled quantity
