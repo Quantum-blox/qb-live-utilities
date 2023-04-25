@@ -4,4 +4,5 @@ class OrderType:
   MARKET = "MARKET"
   SL_MARKET = "SL_MARKET"
   SL_LIMIT = "SL_LIMIT"
+  SL = "SL"
   
