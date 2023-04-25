@@ -90,9 +90,9 @@ class Order:
             return False
 
     @staticmethod
-    def get_order_by_id(order_id):
-        query = """SELECT * FROM orders WHERE order_id = %s"""
-        param = (order_id,)
+    def get_order_by_id(order_id, user_id):
+        query = """SELECT * FROM orders WHERE order_id = %s and user_id = %s"""
+        param = (order_id, user_id)
         fields = DBConnector.fetchone(query, param)
         order = Order()
         order.is_live = False
@@ -100,9 +100,9 @@ class Order:
         return order
     
     @staticmethod
-    def get_live_order_by_id(order_id):
-        query = """SELECT * FROM live_orders WHERE order_id = %s"""
-        param = (order_id,)
+    def get_live_order_by_id(order_id, user_id):
+        query = """SELECT * FROM live_orders WHERE order_id = %s and user_id = %s"""
+        param = (order_id, user_id)
         fields = DBConnector.fetchone(query, param)
         order = Order()
         order.is_live = True
@@ -162,15 +162,6 @@ class Order:
         record = DBConnector.fetchone(query, param)
         order = Order()
         order.load_from_dict(record)
-        return order
-
-    @staticmethod
-    def get_live_order_by_id(order_id, user_id):
-        query = """SELECT * FROM live_orders WHERE order_id = %s and user_id = %s"""
-        param = (order_id, user_id)
-        fields = DBConnector.fetchone(query, param)
-        order = Order()
-        order.load_from_dict(fields)
         return order
 
     @staticmethod
