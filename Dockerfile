@@ -29,11 +29,11 @@ RUN rm requirement.txt
 
 RUN mkdir vqt_libs
 
-COPY ./dist_packages/*.whl vqt_libs/
+#COPY ./dist_packages/*.whl vqt_libs/
 
 #install vqt utilities library
 RUN pip3 install vqt_libs/vqt_utils*.whl
 #install vqt base strategy library
-RUN pip3 install vqt_libs/vqt_base_strategy*.whl
+#RUN pip3 install vqt_libs/vqt_base_strategy*.whl
 
 RUN pip3 uninstall -y kafka
