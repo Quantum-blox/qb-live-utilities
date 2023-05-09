@@ -66,7 +66,7 @@ class Instruments:
 
   @staticmethod
   def get_instrument_data_by_symbol(tradingsymbol):
-    print('Instruments.symbol_to_instrument_map : ',Instruments.symbol_to_instrument_map[tradingsymbol])
+    print('tradingsymbol: ',tradingsymbol)
     return Instruments.symbol_to_instrument_map[tradingsymbol]
 
   @staticmethod
