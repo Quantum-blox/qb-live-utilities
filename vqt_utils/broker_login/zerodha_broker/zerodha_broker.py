@@ -35,7 +35,7 @@ class ZerodhaBroker:
         """
         logging.debug(f'client_id : {client_id}, password : {password}, totp : {totp}')
         
-        service = webdriver.chrome.service.Service("./dependencies/chromedriver")
+        service = webdriver.chrome.service.Service("/usr/local/bin/chromedriver")
         service.start()
         options = webdriver.ChromeOptions()
         options.add_argument('--no-sandbox')

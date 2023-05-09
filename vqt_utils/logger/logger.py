@@ -32,7 +32,7 @@ class log():
         log_filename = f"logs/vqt.{app}.log.{datetime.now().strftime('%y-%m-%d-%H:%M:%S')}"
 
         file_handler = logging.FileHandler(log_filename)
-        file_handler.setLevel(logging.WARNING)
+        file_handler.setLevel(logging.DEBUG)
         file_handler.setFormatter(file_formatter)
 
         console_formatter = logging.Formatter(

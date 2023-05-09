@@ -29,7 +29,7 @@ RUN rm requirement.txt
 
 RUN mkdir vqt_libs
 
-#COPY ./dist_packages/*.whl vqt_libs/
+COPY ./dist_packages/*.whl vqt_libs/
 
 #install vqt utilities library
 RUN pip3 install vqt_libs/vqt_utils*.whl
