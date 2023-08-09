@@ -13,6 +13,12 @@ class Utils:
   dateFormat = "%Y-%m-%d"
   timeFormat = "%H:%M:%S"
   dateTimeFormat = "%Y-%m-%d %H:%M:%S"
+  
+  #(0- Monday, 1- Tuesday, ... 6- Sunday)
+  
+  NIFTY_EXPIRY_WEEKDAY = 3 #(Thursday)
+  BANKNIFTY_EXPIRY_WEEKDAY = 3 #(Thursday)
+  FINNIFTY_EXPIRY_WEEKDAY = 0 #(Monday)
 
   @staticmethod
   def round_off_price(price): # Round off to 2 decimal places
@@ -147,15 +153,15 @@ class Utils:
 
   @staticmethod
   def prepareWeeklyOptionsSymbol(inputSymbol, strike, option_type, numWeeksPlus = 0):
-    expiryDateTime = Utils.getWeeklyExpiryDayDate()
+    expiryDateTime = Utils.getWeeklyExpiryDayDate(inputSymbol)
     todayMarketStartTime = Utils.getMarketStartTime()
     expiryDayMarketEndTime = Utils.getMarketEndTime(expiryDateTime)
     if numWeeksPlus > 0:
       expiryDateTime = expiryDateTime + timedelta(days=numWeeksPlus * 7)
-      expiryDateTime = Utils.getWeeklyExpiryDayDate(expiryDateTime)
+      expiryDateTime = Utils.getWeeklyExpiryDayDate(inputSymbol, expiryDateTime)
     if todayMarketStartTime > expiryDayMarketEndTime:
       expiryDateTime = expiryDateTime + timedelta(days=6)
-      expiryDateTime = Utils.getWeeklyExpiryDayDate(expiryDateTime)
+      expiryDateTime = Utils.getWeeklyExpiryDayDate(inputSymbol, expiryDateTime)
     # Check if monthly and weekly expiry same
     expiryDateTimeMonthly = Utils.getMonthlyExpiryDayDate()
     weekAndMonthExpriySame = False
@@ -199,14 +205,22 @@ class Utils:
     return datetimeExpiryDay
 
   @staticmethod
-  def getWeeklyExpiryDayDate(dateTimeObj = None):
+  def getWeeklyExpiryDayDate(input_symbol, dateTimeObj = None) -> datetime:
     if dateTimeObj == None:
       dateTimeObj = datetime.now()
     daysToAdd = 0
-    if dateTimeObj.weekday() >= 3:
-      daysToAdd = -1 * (dateTimeObj.weekday() - 3)
+    if input_symbol == 'NIFTY':
+      expiry_day = Utils.NIFTY_EXPIRY_WEEKDAY
+    elif input_symbol == 'BANKNIFTY':
+      expiry_day = Utils.BANKNIFTY_EXPIRY_WEEKDAY
+    elif input_symbol == 'FINNIFTY':
+      expiry_day = Utils.FINNIFTY_EXPIRY_WEEKDAY
+      
+      
+    if dateTimeObj.weekday() >= expiry_day:
+      daysToAdd = -1 * (dateTimeObj.weekday() - expiry_day) + 7
     else:
-      daysToAdd = 3 - dateTimeObj.weekday()
+      daysToAdd = expiry_day - dateTimeObj.weekday()
     datetimeExpiryDay = dateTimeObj + timedelta(days=daysToAdd)
     while Utils.isHoliday(datetimeExpiryDay) == True:
       datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
