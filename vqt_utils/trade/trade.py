@@ -6,6 +6,7 @@ from vqt_utils.constants.ProductType import ProductType
 from vqt_utils.constants.OrderType import OrderType
 from vqt_utils.utils.utils import Utils
 from vqt_utils.orders.order import Order
+import pickle
 
 class Trade:
     def __init__(self, tradingsymbol=None):
@@ -32,6 +33,7 @@ class Trade:
         self.entry_order_type = OrderType.LIMIT  # Defines the entry order type
         
         # TODO 8: Sankar - Need to add in db
+        self.name = ""
         self.has_stoploss = False
         self.has_target = False
         self.is_stoploss_placed = False
@@ -85,11 +87,20 @@ class Trade:
         if self.timestamp != trade.timestamp:
             return False
         return True
+    
+    def save_state(self, filename):
+        with open(filename, 'wb') as file:
+            pickle.dump(self.__dict__, file)
+
+    def restore_state(self, filename):
+        with open(filename, 'rb') as file:
+            saved_state = pickle.load(file)
+        self.__dict__.update(saved_state)
 
     def save(self):
         try:
             query = """ INSERT INTO live_trades(
-                    trade_id,exchange,trade_type,
+                    trade_id,name,exchange,trade_type,
                     tradingsymbol,trading_token,strategy_id,
                     direction,product_type,is_futures,
                     is_options,option_type,is_place_market_order,
@@ -102,10 +113,11 @@ class Trade:
                     pnl,pnl_percentage,exit,
                     exit_reason
                 )
-                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 ON CONFLICT(trade_id)
                 DO
-                UPDATE SET exchange = EXCLUDED.exchange,
+                UPDATE SET name = EXCLUDED.name,
+                    exchange = EXCLUDED.exchange,
                     trade_type = EXCLUDED.trade_type,
                     tradingsymbol = EXCLUDED.tradingsymbol,
                     trading_token = EXCLUDED.trading_token,
@@ -140,7 +152,7 @@ class Trade:
 
                 """
             data = (
-                str(self.trade_id), self.exchange, self.trade_type,
+                str(self.trade_id), self.name, self.exchange, self.trade_type,
                 self.tradingsymbol, self.trading_token, self.strategy_id,
                 self.direction, self.product_type, self.is_futures,
                 self.is_options, self.option_type, self.is_place_market_order,

@@ -15,7 +15,7 @@ def subscribe(topic, listener):
         
         for msg in consumer:
             data = json.loads(msg.value.decode('utf8').replace("'", '"'))
-            listener(data, topic, msg)
+            listener(topic, data)
     
     t1 = threading.Thread(name= "kafka-topic-" + topic, target=poll)
     t1.start()

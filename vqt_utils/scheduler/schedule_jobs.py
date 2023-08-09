@@ -7,7 +7,7 @@ from vqt_utils.logger.logger import logging
 
 class ScheduleJobs:
 
-    def __init__(self, on_market_ready=None, on_market_open=None, on_market_close=None, on_post_market_close=None) -> None:
+    def __init__(self, on_market_ready=None, on_market_open=None, on_market_close=None, on_post_market_close=None, on_strategy_start=None, on_strategy_end=None) -> None:
         """Initiate the schedule jobs
 
         Args:
@@ -20,6 +20,8 @@ class ScheduleJobs:
         self.on_market_close = on_market_close
         self.on_market_ready = on_market_ready
         self.on_post_market_close = on_post_market_close
+        self.on_strategy_start = on_strategy_start
+        self.on_strategy_end = on_strategy_end
         self.__is_start = False
         schedule.every().day.at(Market.MARKET_READY_TIME).do(self.handle_market_ready)
         schedule.every().day.at(Market.MARKET_POST_CLOSE_TIME).do(self.handle_post_market_close)
@@ -66,7 +68,7 @@ class ScheduleJobs:
         hr, mn = Market.MARKET_START_TIME.split(':')
         if datetime.now().time() > time(int(hr), int(mn)):
             logging.critical('Market already started')
-            # ToDo: Hari What we need to do here
+            # TODO: Hari What we need to do here
             self.handle_market_open()
             self.handle_market_ready()
 

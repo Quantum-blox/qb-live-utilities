@@ -1,4 +1,4 @@
 
 class Direction:
-  LONG = "LONG"
-  SHORT = "SHORT"
+  LONG = "long"
+  SHORT = "short"

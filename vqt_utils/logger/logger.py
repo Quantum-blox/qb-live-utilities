@@ -4,6 +4,7 @@ import os
 # Change the kafka log level
 # 
 logging.getLogger('kafka').setLevel(logging.WARNING)
+logging.getLogger('aiokafka').setLevel(logging.WARNING)
 logging.getLogger('kiteconnect').setLevel(logging.WARNING)
 logging.getLogger("requests").setLevel(logging.WARNING)
 logging.getLogger("urllib3").setLevel(logging.WARNING)

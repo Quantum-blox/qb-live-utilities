@@ -4,6 +4,7 @@ from vqt_utils.utils.utils import Utils
 from time import sleep
 from datetime import datetime, timedelta
 import json
+import os
 
 class Instruments:
   instruments_list = None
@@ -39,30 +40,58 @@ class Instruments:
       json.dump(instruments, isdFile, indent=2, default=str)
     logging.info(f'Instruments: Saved {len(instruments)} instruments to file {instrumentsFilepath}')
 
-    
+  # @staticmethod
+  # def shouldFetchFromServer():
+  #   timestamps = get_timestamps_data()
+  #   if 'instrumentsLastSavedAt' not in timestamps:
+  #     return True
+  #   lastSavedTimestamp = timestamps['instrumentsLastSavedAt']
+  #   nowEpoch = Utils.getEpoch()
+  #   if nowEpoch - lastSavedTimestamp >= 24 * 60* 60:
+  #     logging.info("Instruments: shouldFetchFromServer() returning True as its been 24 hours since last fetch.")
+  #     return True
+  #   return False
+  
   @staticmethod
-  def load_instruments():
+  def fetch_instruments():
+    if Instruments.instruments_list:
+      return Instruments.instruments_list
 
-    #ToDo Sankar: Move fetched instruments to DB 
-    instruments_list = Instruments.fetch_instruments_from_server()
+    instruments_list = Instruments.load_instruments()
+    if len(instruments_list) == 0:
+      instruments_list = Instruments.fetch_instruments_from_server()
+      # Save instruments to file locally
+      if len(instruments_list) > 0:
+        Instruments.save_instruments(instruments_list)
 
     if len(instruments_list) == 0:
       logging.error("Could not fetch/load instruments data. Hence exiting the app.")
-      raise Exception("Could not fetch/load instruments data. Hence exiting the app.")
+      exit(-2)
     
     Instruments.symbol_to_instrument_map = {}
     Instruments.token_to_instrument_map = {}
     for isd in instruments_list:
       tradingsymbol = isd['tradingsymbol']
-      instrument_token = isd['instrument_token']
+      instrumentToken = isd['instrument_token']
+      # logging.info('%s = %d', tradingsymbol, instrumentToken)
       Instruments.symbol_to_instrument_map[tradingsymbol] = isd
-      Instruments.token_to_instrument_map[instrument_token] = isd
-      
-    if len(instruments_list) > 0:
-      Instruments.save_instruments(instruments_list)
+      Instruments.token_to_instrument_map[instrumentToken] = isd
     
     logging.info(f'Fetching instruments done. Instruments count = {len(instruments_list)}')
+    Instruments.instruments_list = instruments_list # assign the list to static variable
     return instruments_list
+   
+  @staticmethod
+  def load_instruments():
+    instrumentsFilepath = os.path.join('instruments.json')
+    if os.path.exists(instrumentsFilepath) == False:
+      logging.debug(f'Instruments: instrumentsFilepath %s does not exist {instrumentsFilepath}')
+      return [] # returns empty list
+
+    isdFile = open(instrumentsFilepath, 'r')
+    instruments = json.loads(isdFile.read())
+    logging.info(f'Instruments: loaded {len(instruments)} instruments from file {instrumentsFilepath}')
+    return instruments
 
   @staticmethod
   def get_instrument_data_by_symbol(tradingsymbol):
