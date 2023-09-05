@@ -263,6 +263,37 @@ class Trade:
         else: return None
 
     @staticmethod
+    def get_live_trade_object_from_trade_name(name):
+        trade = None
+        query = """SELECT * FROM live_trades 
+                WHERE name = %s
+            """
+        param = (name,)
+        record = DBConnector.fetchone(query, param)
+        if record is not None:
+            trade = Trade()
+            trade.load_from_dict(record)
+        return trade
+
+    @staticmethod
+    def get_live_trade_object_from_trade_name_like(like_name):
+        trades = []
+        query = """SELECT * FROM live_trades 
+                    WHERE name LIKE %s
+                """
+        param = (like_name,)
+        records = DBConnector.fetchall(query, param)
+        trades = []
+
+        for record in records:
+            trade = Trade()
+            trade.load_from_dict(record)
+            trades.append(trade)
+
+        return trades
+
+
+    @staticmethod
     def get_live_trade_object_from_orderid(order_id):
         query = """SELECT live_trades.* FROM live_trades 
             LEFT OUTER JOIN live_orders on live_trades.trade_id = live_orders.trade_id

@@ -9,95 +9,99 @@ from vqt_utils.logger import logging
 from vqt_utils.constants.Direction import Direction
 from vqt_utils.constants.TradeState import TradeState
 
+
 class Utils:
-  dateFormat = "%Y-%m-%d"
-  timeFormat = "%H:%M:%S"
-  dateTimeFormat = "%Y-%m-%d %H:%M:%S"
-  
-  #(0- Monday, 1- Tuesday, ... 6- Sunday)
-  
-  NIFTY_EXPIRY_WEEKDAY = 3 #(Thursday)
-  BANKNIFTY_EXPIRY_WEEKDAY = 3 #(Thursday)
-  FINNIFTY_EXPIRY_WEEKDAY = 0 #(Monday)
+    dateFormat = "%Y-%m-%d"
+    timeFormat = "%H:%M:%S"
+    dateTimeFormat = "%Y-%m-%d %H:%M:%S"
 
-  @staticmethod
-  def round_off_price(price): # Round off to 2 decimal places
-    return round(price, 2)
-    
-  @staticmethod
-  def roundToNSEPrice(price):
-    x = round(price, 2) * 20
-    y = math.ceil(x)
-    return y / 20
+    # (0- Monday, 1- Tuesday, ... 6- Sunday)
 
-  @staticmethod
-  def isMarketOpen():
-    if Utils.isTodayHoliday():
-      return False
-    now = datetime.now()
-    marketStartTime = Utils.getMarketStartTime()
-    marketEndTime = Utils.getMarketEndTime()
-    return now >= marketStartTime and now <= marketEndTime
+    NIFTY_EXPIRY_WEEKDAY = 3  # (Thursday)
+    BANKNIFTY_EXPIRY_WEEKDAY = 3  # (Thursday)
+    FINNIFTY_EXPIRY_WEEKDAY = 0  # (Monday)
 
-  @staticmethod
-  def isMarketClosedForTheDay():
-    # This method returns true if the current time is > marketEndTime
-    # Please note this will not return true if current time is < marketStartTime on a trading day
-    if Utils.isTodayHoliday():
-      return True
-    now = datetime.now()
-    marketEndTime = Utils.getMarketEndTime()
-    return now > marketEndTime
+    @staticmethod
+    def round_off_price(price):  # Round off to 2 decimal places
+        return round(price, 2)
 
-  @staticmethod
-  def waitTillMarketOpens(context):
-    nowEpoch = Utils.getEpoch(datetime.now())
-    marketStartTimeEpoch = Utils.getEpoch(Utils.getMarketStartTime())
-    waitSeconds = marketStartTimeEpoch - nowEpoch
-    if waitSeconds > 0:
-      logging.info(f"{context}: Waiting for {waitSeconds} seconds till market opens...")
-      time.sleep(waitSeconds)
+    @staticmethod
+    def roundToNSEPrice(price):
+        x = round(price, 2) * 20
+        y = math.ceil(x)
+        return y / 20
 
-  @staticmethod
-  def getEpoch(datetimeObj = None):
-    # This method converts given datetimeObj to epoch seconds
-    if datetimeObj == None:
-      datetimeObj = datetime.now()
-    epochSeconds = datetime.timestamp(datetimeObj)
-    return int(epochSeconds) # converting double to long
+    @staticmethod
+    def get_stoploss_price(entry, R, direction):
+        return (entry + R) if direction == Direction.SHORT else (entry - R)
+    @staticmethod
+    def isMarketOpen():
+        if Utils.isTodayHoliday():
+            return False
+        now = datetime.now()
+        marketStartTime = Utils.getMarketStartTime()
+        marketEndTime = Utils.getMarketEndTime()
+        return now >= marketStartTime and now <= marketEndTime
 
-  @staticmethod
-  def getMarketStartTime(dateTimeObj = None):
-    return Utils.getTimeOfDay(9, 15, 0, dateTimeObj)
+    @staticmethod
+    def isMarketClosedForTheDay():
+        # This method returns true if the current time is > marketEndTime
+        # Please note this will not return true if current time is < marketStartTime on a trading day
+        if Utils.isTodayHoliday():
+            return True
+        now = datetime.now()
+        marketEndTime = Utils.getMarketEndTime()
+        return now > marketEndTime
 
-  @staticmethod
-  def getMarketEndTime(dateTimeObj = None):
-    return Utils.getTimeOfDay(15, 30, 0, dateTimeObj)
+    @staticmethod
+    def waitTillMarketOpens(context):
+        nowEpoch = Utils.getEpoch(datetime.now())
+        marketStartTimeEpoch = Utils.getEpoch(Utils.getMarketStartTime())
+        waitSeconds = marketStartTimeEpoch - nowEpoch
+        if waitSeconds > 0:
+            logging.info(f"{context}: Waiting for {waitSeconds} seconds till market opens...")
+            time.sleep(waitSeconds)
 
-  @staticmethod
-  def getTimeOfDay(hours, minutes, seconds, dateTimeObj = None):
-    if dateTimeObj == None:
-      dateTimeObj = datetime.now()
-    dateTimeObj = dateTimeObj.replace(hour=hours, minute=minutes, second=seconds, microsecond=0)
-    return dateTimeObj
+    @staticmethod
+    def getEpoch(datetimeObj=None):
+        # This method converts given datetimeObj to epoch seconds
+        if datetimeObj == None:
+            datetimeObj = datetime.now()
+        epochSeconds = datetime.timestamp(datetimeObj)
+        return int(epochSeconds)  # converting double to long
 
-  @staticmethod
-  def getTimeOfToDay(hours, minutes, seconds):
-    return Utils.getTimeOfDay(hours, minutes, seconds, datetime.now())
+    @staticmethod
+    def getMarketStartTime(dateTimeObj=None):
+        return Utils.getTimeOfDay(9, 15, 0, dateTimeObj)
 
-  @staticmethod
-  def getTodayDateStr():
-    return Utils.convertToDateStr(datetime.now())
+    @staticmethod
+    def getMarketEndTime(dateTimeObj=None):
+        return Utils.getTimeOfDay(15, 30, 0, dateTimeObj)
 
-  @staticmethod
-  def convertToDateStr(datetimeObj):
-    return datetimeObj.strftime(Utils.dateFormat)
+    @staticmethod
+    def getTimeOfDay(hours, minutes, seconds, dateTimeObj=None):
+        if dateTimeObj == None:
+            dateTimeObj = datetime.now()
+        dateTimeObj = dateTimeObj.replace(hour=hours, minute=minutes, second=seconds, microsecond=0)
+        return dateTimeObj
 
-  @staticmethod
-  def isHoliday(datetimeObj):
+    @staticmethod
+    def getTimeOfToDay(hours, minutes, seconds):
+        return Utils.getTimeOfDay(hours, minutes, seconds, datetime.now())
 
-    return False
-    '''
+    @staticmethod
+    def getTodayDateStr():
+        return Utils.convertToDateStr(datetime.now())
+
+    @staticmethod
+    def convertToDateStr(datetimeObj):
+        return datetimeObj.strftime(Utils.dateFormat)
+
+    @staticmethod
+    def isHoliday(datetimeObj):
+
+        return False
+        '''
       dayOfWeek = calendar.day_name[datetimeObj.weekday()]
       if dayOfWeek == 'Saturday' or dayOfWeek == 'Sunday':
         return True
@@ -110,152 +114,152 @@ class Utils:
         return False
     '''
 
-  @staticmethod
-  def isTodayHoliday():
-    return Utils.isHoliday(datetime.now())
-    
-  @staticmethod
-  def generateTradeID():
-    return str(uuid.uuid4())
+    @staticmethod
+    def isTodayHoliday():
+        return Utils.isHoliday(datetime.now())
 
-  @staticmethod
-  def calculateTradePnl(trade):
-    if trade.trade_state == TradeState.ACTIVE:
-      if trade.cmp > 0:
-        if trade.direction == Direction.LONG:
-          trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.cmp - trade.entry))
-        else:  
-          trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.entry - trade.cmp))
-    else:
-      if trade.exit > 0:
-        if trade.direction == Direction.LONG:
-          trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.exit - trade.entry))
-        else:  
-          trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.entry - trade.exit))
-    tradeValue = trade.entry * trade.filled_qty
-    if tradeValue > 0:
-      trade.pnl_percentage = Utils.round_off_price(trade.pnl * 100 / tradeValue)
-    return trade
+    @staticmethod
+    def generateTradeID():
+        return str(uuid.uuid4())
 
-  @staticmethod
-  def prepareMonthlyExpiryFuturesSymbol(inputSymbol):
-    expiryDateTime = Utils.getMonthlyExpiryDayDate()
-    expiryDateMarketEndTime = Utils.getMarketEndTime(expiryDateTime)
-    now = datetime.now()
-    if now > expiryDateMarketEndTime:
-      # increasing today date by 20 days to get some day in next month passing to getMonthlyExpiryDayDate()
-      expiryDateTime = Utils.getMonthlyExpiryDayDate(now + timedelta(days=20))
-    year2Digits = str(expiryDateTime.year)[2:]
-    monthShort = calendar.month_name[expiryDateTime.month].upper()[0:3]
-    futureSymbol = inputSymbol + year2Digits + monthShort + 'FUT'
-    logging.info(f'prepareMonthlyExpiryFuturesSymbol[{inputSymbol}] = {futureSymbol}')  
-    return futureSymbol
+    @staticmethod
+    def calculateTradePnl(trade):
+        if trade.trade_state == TradeState.ACTIVE:
+            if trade.cmp > 0:
+                if trade.direction == Direction.LONG:
+                    trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.cmp - trade.entry))
+                else:
+                    trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.entry - trade.cmp))
+        else:
+            if trade.exit > 0:
+                if trade.direction == Direction.LONG:
+                    trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.exit - trade.entry))
+                else:
+                    trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.entry - trade.exit))
+        tradeValue = trade.entry * trade.filled_qty
+        if tradeValue > 0:
+            trade.pnl_percentage = Utils.round_off_price(trade.pnl * 100 / tradeValue)
+        return trade
 
-  @staticmethod
-  def prepareWeeklyOptionsSymbol(inputSymbol, strike, option_type, numWeeksPlus = 0):
-    expiryDateTime = Utils.getWeeklyExpiryDayDate(inputSymbol)
-    todayMarketStartTime = Utils.getMarketStartTime()
-    expiryDayMarketEndTime = Utils.getMarketEndTime(expiryDateTime)
-    if numWeeksPlus > 0:
-      expiryDateTime = expiryDateTime + timedelta(days=numWeeksPlus * 7)
-      expiryDateTime = Utils.getWeeklyExpiryDayDate(inputSymbol, expiryDateTime)
-    if todayMarketStartTime > expiryDayMarketEndTime:
-      expiryDateTime = expiryDateTime + timedelta(days=6)
-      expiryDateTime = Utils.getWeeklyExpiryDayDate(inputSymbol, expiryDateTime)
-    # Check if monthly and weekly expiry same
-    expiryDateTimeMonthly = Utils.getMonthlyExpiryDayDate()
-    weekAndMonthExpriySame = False
-    if expiryDateTime == expiryDateTimeMonthly:
-      weekAndMonthExpriySame = True
-      logging.info(f'Weekly and Monthly expiry is same for {expiryDateTime}')
-    year2Digits = str(expiryDateTime.year)[2:]
-    optionSymbol = None
-    if weekAndMonthExpriySame == True:
-      monthShort = calendar.month_name[expiryDateTime.month].upper()[0:3]
-      optionSymbol = inputSymbol + str(year2Digits) + monthShort + str(strike) + option_type.upper()
-    else:
-      m = expiryDateTime.month
-      d = expiryDateTime.day
-      mStr = str(m)
-      if m == 10:
-        mStr = "O"
-      elif m == 11:
-        mStr = "N"
-      elif m == 12:
-        mStr = "D"
-      dStr = ("0" + str(d)) if d < 10 else str(d)
-      optionSymbol = inputSymbol + str(year2Digits) + mStr + dStr + str(strike) + option_type.upper()
-    logging.info(f'prepareWeeklyOptionsSymbol[{inputSymbol}, {strike}, {option_type}, {numWeeksPlus}] = {optionSymbol}')  
-    return optionSymbol
+    @staticmethod
+    def prepareMonthlyExpiryFuturesSymbol(inputSymbol):
+        expiryDateTime = Utils.getMonthlyExpiryDayDate()
+        expiryDateMarketEndTime = Utils.getMarketEndTime(expiryDateTime)
+        now = datetime.now()
+        if now > expiryDateMarketEndTime:
+            # increasing today date by 20 days to get some day in next month passing to getMonthlyExpiryDayDate()
+            expiryDateTime = Utils.getMonthlyExpiryDayDate(now + timedelta(days=20))
+        year2Digits = str(expiryDateTime.year)[2:]
+        monthShort = calendar.month_name[expiryDateTime.month].upper()[0:3]
+        futureSymbol = inputSymbol + year2Digits + monthShort + 'FUT'
+        logging.info(f'prepareMonthlyExpiryFuturesSymbol[{inputSymbol}] = {futureSymbol}')
+        return futureSymbol
 
-  @staticmethod
-  def getMonthlyExpiryDayDate(datetimeObj = None):
-    if datetimeObj == None:
-      datetimeObj = datetime.now()
-    year = datetimeObj.year
-    month = datetimeObj.month
-    lastDay = calendar.monthrange(year, month)[1] # 2nd entry is the last day of the month
-    datetimeExpiryDay = datetime(year, month, lastDay)
-    while calendar.day_name[datetimeExpiryDay.weekday()] != 'Thursday':
-      datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
-    while Utils.isHoliday(datetimeExpiryDay) == True:
-      datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+    @staticmethod
+    def prepareWeeklyOptionsSymbol(inputSymbol, strike, option_type, numWeeksPlus=0):
+        expiryDateTime = Utils.getWeeklyExpiryDayDate(inputSymbol)
+        todayMarketStartTime = Utils.getMarketStartTime()
+        expiryDayMarketEndTime = Utils.getMarketEndTime(expiryDateTime)
+        if numWeeksPlus > 0:
+            expiryDateTime = expiryDateTime + timedelta(days=numWeeksPlus * 7)
+            expiryDateTime = Utils.getWeeklyExpiryDayDate(inputSymbol, expiryDateTime)
+        if todayMarketStartTime > expiryDayMarketEndTime:
+            expiryDateTime = expiryDateTime + timedelta(days=6)
+            expiryDateTime = Utils.getWeeklyExpiryDayDate(inputSymbol, expiryDateTime)
+        # Check if monthly and weekly expiry same
+        expiryDateTimeMonthly = Utils.getMonthlyExpiryDayDate()
+        weekAndMonthExpriySame = False
+        if expiryDateTime == expiryDateTimeMonthly:
+            weekAndMonthExpriySame = True
+            logging.info(f'Weekly and Monthly expiry is same for {expiryDateTime}')
+        year2Digits = str(expiryDateTime.year)[2:]
+        optionSymbol = None
+        if weekAndMonthExpriySame == True:
+            monthShort = calendar.month_name[expiryDateTime.month].upper()[0:3]
+            optionSymbol = inputSymbol + str(year2Digits) + monthShort + str(strike) + option_type.upper()
+        else:
+            m = expiryDateTime.month
+            d = expiryDateTime.day
+            mStr = str(m)
+            if m == 10:
+                mStr = "O"
+            elif m == 11:
+                mStr = "N"
+            elif m == 12:
+                mStr = "D"
+            dStr = ("0" + str(d)) if d < 10 else str(d)
+            optionSymbol = inputSymbol + str(year2Digits) + mStr + dStr + str(strike) + option_type.upper()
+        logging.info(
+            f'prepareWeeklyOptionsSymbol[{inputSymbol}, {strike}, {option_type}, {numWeeksPlus}] = {optionSymbol}')
+        return optionSymbol
 
-    datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
-    return datetimeExpiryDay
+    @staticmethod
+    def getMonthlyExpiryDayDate(datetimeObj=None):
+        if datetimeObj == None:
+            datetimeObj = datetime.now()
+        year = datetimeObj.year
+        month = datetimeObj.month
+        lastDay = calendar.monthrange(year, month)[1]  # 2nd entry is the last day of the month
+        datetimeExpiryDay = datetime(year, month, lastDay)
+        while calendar.day_name[datetimeExpiryDay.weekday()] != 'Thursday':
+            datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+        while Utils.isHoliday(datetimeExpiryDay) == True:
+            datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
 
-  @staticmethod
-  def getWeeklyExpiryDayDate(input_symbol, dateTimeObj = None) -> datetime:
-    if dateTimeObj == None:
-      dateTimeObj = datetime.now()
-    daysToAdd = 0
-    if input_symbol == 'NIFTY':
-      expiry_day = Utils.NIFTY_EXPIRY_WEEKDAY
-    elif input_symbol == 'BANKNIFTY':
-      expiry_day = Utils.BANKNIFTY_EXPIRY_WEEKDAY
-    elif input_symbol == 'FINNIFTY':
-      expiry_day = Utils.FINNIFTY_EXPIRY_WEEKDAY
-      
-      
-    if dateTimeObj.weekday() >= expiry_day:
-      daysToAdd = -1 * (dateTimeObj.weekday() - expiry_day) + 7
-    else:
-      daysToAdd = expiry_day - dateTimeObj.weekday()
-    datetimeExpiryDay = dateTimeObj + timedelta(days=daysToAdd)
-    while Utils.isHoliday(datetimeExpiryDay) == True:
-      datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+        datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
+        return datetimeExpiryDay
 
-    datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
-    return datetimeExpiryDay
+    @staticmethod
+    def getWeeklyExpiryDayDate(input_symbol, dateTimeObj=None) -> datetime:
+        if dateTimeObj == None:
+            dateTimeObj = datetime.now()
+        daysToAdd = 0
+        if input_symbol == 'NIFTY':
+            expiry_day = Utils.NIFTY_EXPIRY_WEEKDAY
+        elif input_symbol == 'BANKNIFTY':
+            expiry_day = Utils.BANKNIFTY_EXPIRY_WEEKDAY
+        elif input_symbol == 'FINNIFTY':
+            expiry_day = Utils.FINNIFTY_EXPIRY_WEEKDAY
 
-  @staticmethod
-  def isTodayWeeklyExpiryDay():
-    expiryDate = Utils.getWeeklyExpiryDayDate()
-    todayDate = Utils.getTimeOfToDay(0, 0, 0)
-    if expiryDate == todayDate:
-      return True
-    return False
+        if dateTimeObj.weekday() > expiry_day:
+            daysToAdd = -1 * (dateTimeObj.weekday() - expiry_day) + 7
+        else:
+            daysToAdd = expiry_day - dateTimeObj.weekday()
+        datetimeExpiryDay = dateTimeObj + timedelta(days=daysToAdd)
+        while Utils.isHoliday(datetimeExpiryDay) == True:
+            datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
 
-  @staticmethod
-  def isTodayOneDayBeforeWeeklyExpiryDay():
-    expiryDate = Utils.getWeeklyExpiryDayDate()
-    todayDate = Utils.getTimeOfToDay(0, 0, 0)
-    if expiryDate - timedelta(days=1) == todayDate:
-      return True  
-    return False
+        datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
+        return datetimeExpiryDay
 
-  @staticmethod
-  def getNearestStrikePrice(price, nearestMultiple = 50):
-    inputPrice = int(price)
-    remainder = int(inputPrice % nearestMultiple)
-    if remainder < int(nearestMultiple / 2):
-      return inputPrice - remainder
-    else:
-      return inputPrice + (nearestMultiple - remainder)
-  
-  @staticmethod  
-  def round_time(dt, rnd):
-    crt = dt.replace(second=0, microsecond=0)
-    min = crt.minute % rnd
-    dt = crt - timedelta(minutes=min)
-    return dt
+    @staticmethod
+    def isTodayWeeklyExpiryDay():
+        expiryDate = Utils.getWeeklyExpiryDayDate()
+        todayDate = Utils.getTimeOfToDay(0, 0, 0)
+        if expiryDate == todayDate:
+            return True
+        return False
+
+    @staticmethod
+    def isTodayOneDayBeforeWeeklyExpiryDay():
+        expiryDate = Utils.getWeeklyExpiryDayDate()
+        todayDate = Utils.getTimeOfToDay(0, 0, 0)
+        if expiryDate - timedelta(days=1) == todayDate:
+            return True
+        return False
+
+    @staticmethod
+    def getNearestStrikePrice(price, nearestMultiple=50):
+        inputPrice = int(price)
+        remainder = int(inputPrice % nearestMultiple)
+        if remainder < int(nearestMultiple / 2):
+            return inputPrice - remainder
+        else:
+            return inputPrice + (nearestMultiple - remainder)
+
+    @staticmethod
+    def round_time(dt, rnd):
+        crt = dt.replace(second=0, microsecond=0)
+        min = crt.minute % rnd
+        dt = crt - timedelta(minutes=min)
+        return dt
