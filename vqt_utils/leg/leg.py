@@ -53,33 +53,38 @@ class Leg:
 
     def __init__(self):
         self.leg_uid = Utils.generateTradeID()
+        self.key = None
         self.strategy_id = None
         self.index = None
         self.start_time = None
         self.end_time = None
         self.state = None
+        self.current_iteration = None
         self.iterations = []
 
     def load_from_dict(self, fields):
         for key in fields:
             setattr(self, key, fields[key])
 
+    @property
     def save(self):
         try:
             query = """ INSERT INTO leg(
-                    leg_uid,strategy_id,index,
-                    start_time, end_time, state
+                    leg_uid,key,strategy_id,index,
+                    start_time,end_time,state
                 )
                 VALUES(%s,%s,%s,%s,%s,%s)
                 ON CONFLICT(leg_uid)
                 DO
-                UPDATE SET strategy_id = EXCLUDED.strategy_id,
-                    index = EXCLUDED.index
-                    start_time = EXCLUDED.start_time
-                    end_time = EXCLUDED.end_time
-                    state = EXCLUDED.state
+                UPDATE SET key = EXCLUDED.key,
+                    strategy_id = EXCLUDED.strategy_id,
+                    index = EXCLUDED.index,
+                    start_time = EXCLUDED.start_time,
+                    end_time = EXCLUDED.end_time,
+                    state = EXCLUDED.state,
+                    current_iteration = EXCLUDED.current_iteration
                 """
-            data = (str(self.leg_uid), self.strategy_id, self.index, self.start_time, self.end_time, self.state)
+            data = (str(self.leg_uid), self.key, self.strategy_id, self.index, self.start_time, self.end_time, self.state, self.current_iteration)
             DBConnector.execute_query(query, data)
 
             for iteration in self.iterations:
