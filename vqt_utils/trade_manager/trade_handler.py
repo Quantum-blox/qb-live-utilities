@@ -27,6 +27,6 @@ class TradeHandle:
 
         # Save the trade to DB
         if is_save:
-            trade.save
+            trade.save()
 
         return trade

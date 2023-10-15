@@ -7,12 +7,12 @@ from vqt_utils.utils.utils import Utils
 
 class LegIteration:
     def __init__(self):
-        self.leg_uid = None
+        self.key = None
         self.iteration = None
         self.strike_symbol = None
         self.strike_token = None
-        self.premium = None
         self.lots = None
+        self.premium = None
         self.direction = None
         self.state = None
 
@@ -22,16 +22,15 @@ class LegIteration:
 
     def save(self):
         try:
-            query = """ INSERT INTO leg_iteration(
-                    leg_uid, iteration, strike_symbol, 
+            query = """ INSERT INTO leg_iterations(
+                    key, iteration, strike_symbol, 
                     strike_token, lots, premium, direction, 
                     state
                 )
                 VALUES(%s,%s,%s,%s,%s,%s,%s,%s)
                 ON CONFLICT(iteration)
                 DO
-                UPDATE SET leg_uid = EXCLUDED.leg_uid,
-                    iteration = EXCLUDED.iteration,
+                UPDATE SET key = EXCLUDED.key,
                     strike_symbol = EXCLUDED.strike_symbol,
                     strike_token = EXCLUDED.strike_token,
                     lots = EXCLUDED.lots,
@@ -39,20 +38,18 @@ class LegIteration:
                     direction = EXCLUDED.direction,
                     state = EXCLUDED.state
                 """
-            data = (str(self.leg_uid), self.iteration, self.strike_symbol, self.strike_token,
+            data = (self.key, self.iteration, self.strike_symbol, self.strike_token,
                     self.lots, self.premium, self.direction, self.state)
             DBConnector.execute_query(query, data)
-            return True
         except Exception as e:
             logging.exception(e)
             return False
-        pass
+        return True
 
 
 class Leg:
 
     def __init__(self):
-        self.leg_uid = Utils.generateTradeID()
         self.key = None
         self.strategy_id = None
         self.index = None
@@ -66,25 +63,24 @@ class Leg:
         for key in fields:
             setattr(self, key, fields[key])
 
-    @property
     def save(self):
         try:
-            query = """ INSERT INTO leg(
-                    leg_uid,key,strategy_id,index,
-                    start_time,end_time,state
+            query = """ INSERT INTO legs(
+                    key, strategy_id, index,
+                    start_time, end_time, state,
+                    current_iteration
                 )
-                VALUES(%s,%s,%s,%s,%s,%s)
-                ON CONFLICT(leg_uid)
+                VALUES(%s,%s,%s,%s,%s,%s,%s)
+                ON CONFLICT(key)
                 DO
-                UPDATE SET key = EXCLUDED.key,
-                    strategy_id = EXCLUDED.strategy_id,
+                UPDATE SET strategy_id = EXCLUDED.strategy_id,
                     index = EXCLUDED.index,
                     start_time = EXCLUDED.start_time,
                     end_time = EXCLUDED.end_time,
                     state = EXCLUDED.state,
                     current_iteration = EXCLUDED.current_iteration
                 """
-            data = (str(self.leg_uid), self.key, self.strategy_id, self.index, self.start_time, self.end_time, self.state, self.current_iteration)
+            data = (self.key, self.strategy_id, self.index, self.start_time, self.end_time, self.state, self.current_iteration)
             DBConnector.execute_query(query, data)
 
             for iteration in self.iterations:
@@ -96,23 +92,23 @@ class Leg:
             return False
 
     @staticmethod
-    def fetch_leg_from_db(uid):
+    def fetch_leg_from_db(key):
         leg = None
-        query = """SELECT * FROM leg where leg_uid = %s
+        query = """SELECT * FROM legs where key = %s
                         """
-        record = DBConnector.fetchone(query, (uid,))
+        record = DBConnector.fetchone(query, (key,))
         if record is not None:
             leg = Leg()
             leg.load_from_dict(record)
-            leg.iteration = Leg.fetch_leg_iterations_from_db(uid)
+            leg.iteration = Leg.fetch_leg_iterations_from_db(key)
         return leg
 
     @staticmethod
-    def fetch_leg_iterations_from_db(uid):
+    def fetch_leg_iterations_from_db(key):
 
-        query = """SELECT * FROM leg_iterations where leg_uid = %s
+        query = """SELECT * FROM leg_iterations where key = %s
                 """
-        records = DBConnector.fetchall(query, (uid,))
+        records = DBConnector.fetchall(query, (key,))
         iterations = []
 
         for record in records:
@@ -124,27 +120,27 @@ class Leg:
     @staticmethod
     def fetch_all_legs_with_strategy_id(strategy_id):
         leg = None
-        query = """SELECT * FROM leg where strategy_id = %s"""
+        query = """SELECT * FROM legs where strategy_id = %s"""
         records = DBConnector.fetchall(query, (strategy_id,))
         legs = []
 
         for record in records:
             leg = Leg()
             leg.load_from_dict(record)
-            leg.iteration = Leg.fetch_leg_iterations_from_db(leg.leg_uid)
+            leg.iteration = Leg.fetch_leg_iterations_from_db(leg.key)
             legs.append(leg)
         return legs
 
     @staticmethod
     def fetch_open_legs_with_strategy_id(strategy_id):
         leg = None
-        query = """SELECT * FROM leg where strategy_id = %s and status != %s"""
+        query = """SELECT * FROM legs where strategy_id = %s and state != %s"""
         records = DBConnector.fetchall(query, (strategy_id, 'COMPLETE'))
         legs = []
 
         for record in records:
             leg = Leg()
             leg.load_from_dict(record)
-            leg.iteration = Leg.fetch_leg_iterations_from_db(leg.leg_uid)
+            leg.iteration = Leg.fetch_leg_iterations_from_db(leg.key)
             legs.append(leg)
         return legs
