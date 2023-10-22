@@ -1,8 +1,8 @@
 import os
 import json
-from logger import logging
-from config.config import get_server_config, get_timestamps_data, save_timestamps_data
-from qb_broker_login.zerodha.zerodha_login import QBZerodhaLogin
+from qb_utilities.logger import logging
+from qb_utilities.config.config import get_server_config, get_timestamps_data, save_timestamps_data
+from qb_utilities.qb_broker_login.zerodha.zerodha_login import QBZerodhaLogin
 from time import sleep
 # from utils.Utils import Utils
 

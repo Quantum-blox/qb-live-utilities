@@ -1,7 +1,7 @@
-from model.db_connector import DBConnector
+from qb_utilities.model.db_connector import DBConnector
 from datetime import datetime
-from logger.logger import logging
-from qb_broker_login.zerodha.zerodha_login import QBZerodhaLogin
+from qb_utilities.logger.logger import logging
+from qb_utilities.qb_broker_login.zerodha.zerodha_login import QBZerodhaLogin
 
 class OHLCVCandle:
     """APIs to get OHLCV candle for live and history

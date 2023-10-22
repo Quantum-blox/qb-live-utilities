@@ -1,11 +1,11 @@
-from logger import logging
+from qb_utilities.logger import logging
 from datetime import datetime
-from model.db_connector import DBConnector
-from constants.TradeState import TradeState
-from constants.ProductType import ProductType
-from constants.OrderType import OrderType
-from utils.utils import Utils
-from orders.order import Order
+from qb_utilities.model.db_connector import DBConnector
+from qb_utilities.constants.TradeState import TradeState
+from qb_utilities.constants.ProductType import ProductType
+from qb_utilities.constants.OrderType import OrderType
+from qb_utilities.utils.utils import Utils
+from qb_utilities.orders.order import Order
 import pickle
 
 class Trade:

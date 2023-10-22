@@ -1,4 +1,4 @@
-from config.config import TelegramConfig
+from qb_utilities.config.config import TelegramConfig
 import requests
 
 class Telegram:

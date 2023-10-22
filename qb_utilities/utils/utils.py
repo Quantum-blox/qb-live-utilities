@@ -4,10 +4,12 @@ import time
 
 import calendar
 from datetime import datetime, timedelta
-from logger import logging
+from qb_utilities.logger import logging
 # from qb_utilities.config.config import getHolidays
-from constants.Direction import Direction
-from constants.TradeState import TradeState
+from qb_utilities.constants.Direction import Direction
+from qb_utilities.constants.TradeState import TradeState
+
+
 
 
 class Utils:

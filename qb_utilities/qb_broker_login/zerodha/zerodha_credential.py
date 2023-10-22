@@ -1,6 +1,6 @@
 from datetime import datetime
-from model.db_connector import DBConnector
-from logger import logging
+from qb_utilities.model.db_connector import DBConnector
+from qb_utilities.logger import logging
 
 
 class QBZerodhaCredential:

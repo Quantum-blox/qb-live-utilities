@@ -1,10 +1,10 @@
 
 import threading
-from constants import Market
+from qb_utilities.constants import Market
 import schedule
 from time import sleep
 from datetime import datetime, time
-from logger.logger import logging
+from qb_utilities.logger.logger import logging
 
 class ScheduleJobs:
 

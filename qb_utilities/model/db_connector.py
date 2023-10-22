@@ -1,6 +1,6 @@
 import psycopg2
-from config.config import DatabaseConfig
-from logger.logger import logging
+from qb_utilities.config.config import DatabaseConfig
+from qb_utilities.logger.logger import logging
 
 class DBConnector:
 

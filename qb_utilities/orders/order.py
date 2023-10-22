@@ -1,8 +1,8 @@
-from constants.OrderCategory import OrderCategory
-from model.db_connector import DBConnector
-from logger.logger import logging
+from qb_utilities.constants.OrderCategory import OrderCategory
+from qb_utilities.model.db_connector import DBConnector
+from qb_utilities.logger.logger import logging
 
-from constants.OrderStatus import OrderStatus
+from qb_utilities.constants.OrderStatus import OrderStatus
 
 class Order:
     def __init__(self, orderInputParams=None):

@@ -1,5 +1,5 @@
-from model.db_connector import DBConnector
-from logger.logger import logging
+from qb_utilities.model.db_connector import DBConnector
+from qb_utilities.logger.logger import logging
 
 class OrderHistory:
     """ This class is used to maintain Order Logs 

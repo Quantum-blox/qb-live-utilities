@@ -1,8 +1,6 @@
 import logging
 
-from leg.leg_parameters import WaitAndTrade, MultipleEntry, Trail, StopLoss, Target
-from model.db_connector import DBConnector
-from utils.utils import Utils
+from qb_utilities.model.db_connector import DBConnector
 
 
 class LegIteration:

@@ -1,5 +1,5 @@
-from constants.TradeState import TradeState
-from trade.trade import Trade
+from qb_utilities.constants.TradeState import TradeState
+from qb_utilities.trade.trade import Trade
 
 
 class TradeHandle:

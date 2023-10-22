@@ -1,6 +1,6 @@
 from json import dumps  
 from kafka import KafkaProducer  
-from config.config import KafkaConfig
+from qb_utilities.config.config import KafkaConfig
 
 class Publisher:
 

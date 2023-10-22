@@ -1,6 +1,6 @@
 import json
-from model.db_connector import DBConnector
-from logger import logging
+from qb_utilities.model.db_connector import DBConnector
+from qb_utilities.logger import logging
 
 class UserSubscription:
     def __init__(self, user_id, strategies, **args):

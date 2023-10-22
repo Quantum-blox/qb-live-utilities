@@ -1,6 +1,6 @@
 import json
-from model.db_connector import DBConnector
-from logger import logging
+from qb_utilities.model.db_connector import DBConnector
+from qb_utilities.logger import logging
 
 class UserZerodhaToken:
     def __init__(self, api_key: 'str', api_secret: 'str', request_token=None, access_token=None):

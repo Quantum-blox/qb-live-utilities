@@ -1,6 +1,6 @@
 
-from constants.Segment import Segment
-from constants.ProductType import ProductType
+from qb_utilities.constants.Segment import Segment
+from qb_utilities.constants.ProductType import ProductType
 
 class OrderInputParams:
   def __init__(self, tradingsymbol):

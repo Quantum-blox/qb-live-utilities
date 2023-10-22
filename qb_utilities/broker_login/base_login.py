@@ -1,4 +1,3 @@
-
 class BaseLogin:
 
     # Derived class should implement login function and return redirect url

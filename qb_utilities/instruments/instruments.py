@@ -1,6 +1,6 @@
-from logger import logging
-from qb_broker_login.zerodha.zerodha_login import QBZerodhaLogin
-from utils.utils import Utils
+from qb_utilities.logger import logging
+from qb_utilities.qb_broker_login.zerodha.zerodha_login import QBZerodhaLogin
+from qb_utilities.utils.utils import Utils
 from time import sleep
 from datetime import datetime, timedelta
 import json

@@ -3,7 +3,7 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 from pyotp import TOTP
-from logger.logger import logging
+from qb_utilities.logger.logger import logging
 import platform
 import time
 import os
@@ -37,31 +37,20 @@ class ZerodhaBroker:
             totp (_type_): zerodha totp pin
 
         """
-        script_directory = os.path.dirname(os.path.abspath(__file__))
-        relative_binary_path = '../..'
-        binary_path = os.path.join(script_directory, relative_binary_path)
+
+        chrome_driver_path = '/usr/bin/chromedriver'
         logging.debug(f'client_id : {client_id}, password : {password}, totp : {totp}')
-        os_type = platform.system()
-        if os_type == "Windows":
-            print("This is a Windows operating system.")
-        elif os_type == "Linux":
-            print("This is a Linux operating system.")
-            chrome_driver_path = os.path.join(binary_path, "dependencies/linux_os/chromedriver")
-        elif os_type == "Darwin":
-            print("This is a macOS operating system.")
-            chrome_driver_path = os.path.join(binary_path, "dependencies/mac_os/chromedriver")
-        else:
-            print("This is an unknown operating system.")
 
         options = Options()
         options.headless = True
         options.add_argument("--no-sandbox")
         options.add_argument('--disable-gpu')
         options.add_argument("--disable-dev-shm-usage")
-
+        print(chrome_driver_path)
         driver = webdriver.Chrome(executable_path=chrome_driver_path, options=options)
         driver.get(self.__broker_handle.login_url())
         driver.implicitly_wait(30)
+
         logging.debug(f"self.__brokerHandle.login_url() : {self.__broker_handle.login_url()}")
         driver.find_element(By.ID, 'password').send_keys(password)
         driver.find_element(By.ID, 'userid').send_keys(client_id)

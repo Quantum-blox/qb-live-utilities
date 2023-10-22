@@ -1,8 +1,8 @@
 from kafka import KafkaConsumer  
 import json
-from logger.logger import logging
+from qb_utilities.logger.logger import logging
 import threading
-from config.config import KafkaConfig
+from qb_utilities.config.config import KafkaConfig
 
 def subscribe(topic, listener):
     # Poll kafka

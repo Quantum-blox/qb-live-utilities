@@ -1,7 +1,7 @@
 from datetime import datetime
-from logger import logging
+from qb_utilities.logger import logging
 from .zerodha_credential import QBZerodhaCredential
-from broker_login.zerodha_broker.zerodha_broker import ZerodhaBroker
+from qb_utilities.broker_login.zerodha_broker.zerodha_broker import ZerodhaBroker
 
 class QBZerodhaLogin:
     __instance = None

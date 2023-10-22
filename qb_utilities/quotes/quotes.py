@@ -1,4 +1,4 @@
-from logger.logger import logging
+from qb_utilities.logger.logger import logging
 
 class Quotes:
   
