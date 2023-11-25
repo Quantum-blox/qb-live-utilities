@@ -20,7 +20,7 @@ class Utils:
     # (0- Monday, 1- Tuesday, ... 6- Sunday)
 
     NIFTY_EXPIRY_WEEKDAY = 3  # (Thursday)
-    BANKNIFTY_EXPIRY_WEEKDAY = 3  # (Thursday)
+    BANKNIFTY_EXPIRY_WEEKDAY = 2  # (Thursday)
     FINNIFTY_EXPIRY_WEEKDAY = 0  # (Monday)
 
     @staticmethod
@@ -216,10 +216,16 @@ class Utils:
         if dateTimeObj == None:
             dateTimeObj = datetime.now()
         daysToAdd = 0
+        
+        # Check if it's the last week of the month
+        is_last_week = (dateTimeObj + timedelta(days=7)).month != dateTimeObj.month
+        
         if input_symbol == 'NIFTY':
             expiry_day = Utils.NIFTY_EXPIRY_WEEKDAY
         elif input_symbol == 'BANKNIFTY':
             expiry_day = Utils.BANKNIFTY_EXPIRY_WEEKDAY
+            if is_last_week:
+                expiry_day = 3  # Thursday
         elif input_symbol == 'FINNIFTY':
             expiry_day = Utils.FINNIFTY_EXPIRY_WEEKDAY
 
