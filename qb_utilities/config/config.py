@@ -13,6 +13,13 @@ class DatabaseConfig:
     HOST = os.environ.get("DATABASE_HOST")
     PORT = os.environ.get("DATABASE_PORT")
 
+'''class TickDatabaseConfig:
+    USER = os.environ.get("TICK_DATABASE_USERNAME")
+    PASSWORD = os.environ.get("TICK_DATABASE_PASSWORD")
+    DB_NAME = os.environ.get("TICK_DATABASE_NAME")
+    HOST = os.environ.get("TICK_DATABASE_HOST")
+    PORT = os.environ.get("TICK_DATABASE_PORT")'''
+
 class KafkaConfig:
     URL = os.environ.get("KAFKA_URL")
 

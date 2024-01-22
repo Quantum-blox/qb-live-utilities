@@ -1,0 +1,39 @@
+Metadata-Version: 2.1
+Name: qb_utilities
+Version: 1.0.0
+Summary: A package template
+Author: Hari,Sankar
+Author-email: admin@quantum-blox.com
+Classifier: Programming Language :: Python :: 3
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: OS Independent
+Requires-Python: >=3.6
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Requires-Dist: numpy
+Requires-Dist: kiteconnect
+Requires-Dist: selenium
+Requires-Dist: pyotp
+Requires-Dist: psycopg2
+Requires-Dist: kafka-python
+Requires-Dist: telegram
+
+# vqt_utilities
+
+## Getting started
+
+This project has the common functions used accross vqt modules such as controller, trade manager, strategies and order management
+
+To build the library run the rebuild.sh
+
+To create the parent vqt core image run following command
+
+docker build -t vqt_core_base_image:1.0 .
+
+$ aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin 633903123465.dkr.ecr.ap-south-1.amazonaws.com
+
+$ docker build -t vqt-core-base-image:1.0 .
+
+$ docker tag vqt-core-base-image:1.0 633903123465.dkr.ecr.ap-south-1.amazonaws.com/vqt-core-base-image:1.0
+
+$ docker push 633903123465.dkr.ecr.ap-south-1.amazonaws.com/vqt-core-base-image:1.0

@@ -1,7 +1,6 @@
-from json import dumps  
-from kafka import KafkaProducer  
+from json import dumps
+from kafka import KafkaProducer
 from qb_utilities.config.config import KafkaConfig
-
 class Publisher:
 
     @staticmethod

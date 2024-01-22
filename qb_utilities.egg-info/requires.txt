@@ -1,0 +1,7 @@
+numpy
+kiteconnect
+selenium
+pyotp
+psycopg2
+kafka-python
+telegram

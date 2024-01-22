@@ -1,4 +1,4 @@
-from kafka import KafkaConsumer  
+from kafka import KafkaConsumer
 import json
 from qb_utilities.logger.logger import logging
 import threading
@@ -19,3 +19,4 @@ def subscribe(topic, listener):
     
     t1 = threading.Thread(name= "kafka-topic-" + topic, target=poll)
     t1.start()
+
