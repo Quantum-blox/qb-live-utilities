@@ -2,6 +2,8 @@ import psycopg2
 from qb_utilities.config.config import DatabaseConfig
 from qb_utilities.logger.logger import logging
 
+
+
 class DBConnector:
 
     @staticmethod
@@ -11,15 +13,25 @@ class DBConnector:
         Returns:
             connection: psql connection object
         """
+
         conn = psycopg2.connect(
+
             database=DatabaseConfig.DB_NAME,
+
             user=DatabaseConfig.USER,
+
             password=DatabaseConfig.PASSWORD,
+
             host=DatabaseConfig.HOST,
+
             port=DatabaseConfig.PORT
+
         )
+
         conn.autocommit = True
+
         return conn
+
 
     @staticmethod
     def execute_query(query, param=None):
