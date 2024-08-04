@@ -2,9 +2,6 @@ LICENSE
 README.md
 pyproject.toml
 setup.cfg
-pubsub/__init__.py
-pubsub/publisher.py
-pubsub/subscriber.py
 qb_utilities/__init__.py
 qb_utilities.egg-info/PKG-INFO
 qb_utilities.egg-info/SOURCES.txt
@@ -50,6 +47,9 @@ qb_utilities/orders/order.py
 qb_utilities/orders/order_history.py
 qb_utilities/orders/order_input_params.py
 qb_utilities/orders/order_modify_params.py
+qb_utilities/pubsub/__init__.py
+qb_utilities/pubsub/publisher.py
+qb_utilities/pubsub/subscriber.py
 qb_utilities/qb_broker_login/__init__.py
 qb_utilities/qb_broker_login/base_login.py
 qb_utilities/qb_broker_login/zerodha/__init__.py

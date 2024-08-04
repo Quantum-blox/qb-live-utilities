@@ -23,6 +23,7 @@ class Utils:
     BANKNIFTY_EXPIRY_WEEKDAY = 2  # (Thursday)
     FINNIFTY_EXPIRY_WEEKDAY = 0  # (Monday)
 
+
     @staticmethod
     def round_off_price(price):  # Round off to 2 decimal places
         return round(price, 2)
@@ -145,7 +146,7 @@ class Utils:
 
     @staticmethod
     def prepareMonthlyExpiryFuturesSymbol(inputSymbol):
-        expiryDateTime = Utils.getMonthlyExpiryDayDate()
+        expiryDateTime = Utils.getMonthlyExpiryDayDate(inputSymbol)
         expiryDateMarketEndTime = Utils.getMarketEndTime(expiryDateTime)
         now = datetime.now()
         if now > expiryDateMarketEndTime:
@@ -169,8 +170,9 @@ class Utils:
             expiryDateTime = expiryDateTime + timedelta(days=6)
             expiryDateTime = Utils.getWeeklyExpiryDayDate(inputSymbol, expiryDateTime)
         # Check if monthly and weekly expiry same
-        expiryDateTimeMonthly = Utils.getMonthlyExpiryDayDate()
+        expiryDateTimeMonthly = Utils.getMonthlyExpiryDayDate(inputSymbol)
         weekAndMonthExpriySame = False
+        logging.info(f'checking Weekly{expiryDateTime} and Monthly{expiryDateTimeMonthly} expiry is same')
         if expiryDateTime == expiryDateTimeMonthly:
             weekAndMonthExpriySame = True
             logging.info(f'Weekly and Monthly expiry is same for {expiryDateTime}')
@@ -196,17 +198,53 @@ class Utils:
         return optionSymbol
 
     @staticmethod
-    def getMonthlyExpiryDayDate(datetimeObj=None):
+    def getMonthlyExpiryDayDate(inputSymbol=None,datetimeObj=None):
         if datetimeObj == None:
             datetimeObj = datetime.now()
         year = datetimeObj.year
         month = datetimeObj.month
         lastDay = calendar.monthrange(year, month)[1]  # 2nd entry is the last day of the month
         datetimeExpiryDay = datetime(year, month, lastDay)
-        while calendar.day_name[datetimeExpiryDay.weekday()] != 'Thursday':
-            datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+        logging.info(f'datetimeExpiryDay {datetimeExpiryDay}')
+        if inputSymbol=='NIFTY':
+            while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
+                datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+                logging.info(f'datetimeExpiryDay1 {datetimeExpiryDay}')
+
+                # Check if datetimeExpiryDay is already completed
+                if datetimeExpiryDay < datetimeObj:
+                    # Move to the next month
+                    next_month = month + 1 if month < 12 else 1
+                    next_year = year if month < 12 else year + 1
+                    lastDay_next_month = calendar.monthrange(next_year, next_month)[1]
+                    datetimeExpiryDay = datetime(next_year, next_month, lastDay_next_month)
+
+                    # Find the last Thursday of the next month
+                    while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
+                        datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+                    logging.info(f'Adjusted to last Thursday of next month: {datetimeExpiryDay}')
+
+        if inputSymbol=='BANKNIFTY':
+            while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[2]:
+                datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+                logging.info(f'datetimeExpiryDay1 {datetimeExpiryDay}')
+
+                # Check if datetimeExpiryDay is already completed
+                if datetimeExpiryDay < datetimeObj:
+                    # Move to the next month
+                    next_month = month + 1 if month < 12 else 1
+                    next_year = year if month < 12 else year + 1
+                    lastDay_next_month = calendar.monthrange(next_year, next_month)[1]
+                    datetimeExpiryDay = datetime(next_year, next_month, lastDay_next_month)
+
+                    # Find the last Thursday of the next month
+                    while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[2]:
+                        datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+                    logging.info(f'Adjusted to last Wednesday of next month: {datetimeExpiryDay}')
+
         while Utils.isHoliday(datetimeExpiryDay) == True:
             datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+            logging.info(f'datetimeExpiryDay2 {datetimeExpiryDay}')
 
         datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
         return datetimeExpiryDay
@@ -216,16 +254,19 @@ class Utils:
         if dateTimeObj == None:
             dateTimeObj = datetime.now()
         daysToAdd = 0
-        
+
         # Check if it's the last week of the month
-        is_last_week = (dateTimeObj + timedelta(days=7)).month != dateTimeObj.month
-        
+        #is_last_week = (dateTimeObj + timedelta(days=7)).month != dateTimeObj.month
+        # Check if it's the last week of the month
+        #is_last_week = (dateTimeObj + timedelta(days=7)).month != dateTimeObj.month and dateTimeObj.month == (dateTimeObj + timedelta(days=7)).month
+
+
         if input_symbol == 'NIFTY':
             expiry_day = Utils.NIFTY_EXPIRY_WEEKDAY
         elif input_symbol == 'BANKNIFTY':
             expiry_day = Utils.BANKNIFTY_EXPIRY_WEEKDAY
-            if is_last_week:
-                expiry_day = 3  # Thursday
+            # if is_last_week:
+            #     expiry_day = 3  # Thursday
         elif input_symbol == 'FINNIFTY':
             expiry_day = Utils.FINNIFTY_EXPIRY_WEEKDAY
 

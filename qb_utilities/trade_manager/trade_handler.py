@@ -5,7 +5,7 @@ from qb_utilities.trade.trade import Trade
 class TradeHandle:
 
     @staticmethod
-    def generate_trade(strategy_id, name, symbol, token, entry, entry_order_type, quantity, stoploss_price,
+    def generate_trade(strategy_id, name, symbol, token, entry,price, entry_order_type, quantity, stoploss_price,
                        stoploss_order_type,
                        trade_type, direction, start_timestamp, is_save=True):
 
@@ -15,7 +15,7 @@ class TradeHandle:
         trade.direction = direction
         trade.trading_token = token
         trade.requested_entry = entry
-        trade.entry = entry
+        trade.entry = price
         trade.requested_qty = quantity
         trade.entry_order_type = entry_order_type
         trade.initial_stop_loss = stoploss_price

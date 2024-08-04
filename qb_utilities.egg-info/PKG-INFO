@@ -14,7 +14,7 @@ Requires-Dist: numpy
 Requires-Dist: kiteconnect
 Requires-Dist: selenium
 Requires-Dist: pyotp
-Requires-Dist: psycopg2
+Requires-Dist: psycopg2-binary
 Requires-Dist: kafka-python
 Requires-Dist: telegram
 

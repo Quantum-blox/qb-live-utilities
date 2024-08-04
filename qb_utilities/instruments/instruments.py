@@ -2,7 +2,7 @@ from qb_utilities.logger import logging
 from qb_utilities.qb_broker_login.zerodha.zerodha_login import QBZerodhaLogin
 from qb_utilities.utils.utils import Utils
 from time import sleep
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
 import json
 import os
 
@@ -39,6 +39,10 @@ class Instruments:
     with open(instrumentsFilepath, 'w') as isdFile:
       json.dump(instruments, isdFile, indent=2, default=str)
     logging.info(f'Instruments: Saved {len(instruments)} instruments to file {instrumentsFilepath}')
+    # Save the current date to a file
+    with open('instruments_date.txt', 'w') as date_file:
+      date_file.write(date.today().strftime('%Y-%m-%d'))
+    logging.info('Instruments: Saved the current date to instruments_date.txt')
 
   # @staticmethod
   # def shouldFetchFromServer():
@@ -54,11 +58,22 @@ class Instruments:
   
   @staticmethod
   def fetch_instruments():
-    if Instruments.instruments_list:
+    date_file = 'instruments_date.txt'
+    current_date = date.today()
+
+    if os.path.exists(date_file):
+      with open(date_file, 'r') as f:
+        saved_date_str = f.read().strip()
+        saved_date = datetime.strptime(saved_date_str, '%Y-%m-%d').date()
+    else:
+      saved_date = None
+    if Instruments.instruments_list and saved_date == current_date:
       return Instruments.instruments_list
 
     instruments_list = Instruments.load_instruments()
-    if len(instruments_list) == 0:
+    #if len(instruments_list) == 0:
+    if not instruments_list or saved_date != current_date:
+      logging.info("Instruments list is empty or data is not from the current date, fetching new data from server.")
       instruments_list = Instruments.fetch_instruments_from_server()
       # Save instruments to file locally
       if len(instruments_list) > 0:

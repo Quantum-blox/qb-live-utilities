@@ -1,6 +1,6 @@
 FROM python:3.8-slim-bullseye
 
-RUN apt-get update 
+RUN apt-get update
 RUN apt-get install -y apt-file
 RUN apt-get install -y python3-dev build-essential
 RUN apt-get install -y libpq-dev
@@ -18,8 +18,19 @@ RUN apt-get install -y google-chrome-stable
 
 # install chromedriver
 RUN apt-get install -y unzip
-RUN wget -O /tmp/chromedriver.zip http://chromedriver.storage.googleapis.com/`curl -sS chromedriver.storage.googleapis.com/LATEST_RELEASE`/chromedriver_linux64.zip
-RUN unzip /tmp/chromedriver.zip chromedriver -d /usr/local/bin/
+#RUN wget -O /tmp/chromedriver.zip http://chromedriver.storage.googleapis.com/`curl -sS chromedriver.storage.googleapis.com/LATEST_RELEASE`/chromedriver_linux64.zip
+RUN wget -O /tmp/chromedriver.zip https://storage.googleapis.com/chrome-for-testing-public/127.0.6533.72/linux64/chromedriver-linux64.zip
+# List the contents of the ZIP file
+RUN unzip -l /tmp/chromedriver.zip
+# Extract the contents to a temporary directory
+RUN unzip /tmp/chromedriver.zip -d /tmp/chromedriver
+
+# Move the ChromeDriver executable to /usr/bin/
+RUN mv /tmp/chromedriver/chromedriver-linux64/chromedriver /usr/bin/chromedriver
+
+#RUN unzip /tmp/chromedriver.zip chromedriver -d /usr/bin/
+
+RUN chromedriver --version
 
 COPY requirement.txt requirement.txt
 
@@ -28,7 +39,6 @@ RUN pip3 install -r requirement.txt
 RUN rm requirement.txt
 
 RUN mkdir qb_libs
-RUN
 
 COPY ./dist_packages/*.whl qb_libs/
 

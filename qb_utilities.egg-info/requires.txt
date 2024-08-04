@@ -2,6 +2,6 @@ numpy
 kiteconnect
 selenium
 pyotp
-psycopg2
+psycopg2-binary
 kafka-python
 telegram
