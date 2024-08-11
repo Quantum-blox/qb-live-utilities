@@ -102,7 +102,10 @@ class Utils:
 
     @staticmethod
     def isHoliday(datetimeObj):
-
+        holiday_list=['2024-08-15 00:00:00']
+        print("holiday check date :",datetimeObj)
+        if str(datetimeObj) in holiday_list:
+            return True
         return False
         '''
       dayOfWeek = calendar.day_name[datetimeObj.weekday()]
@@ -242,6 +245,7 @@ class Utils:
                         datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
                     logging.info(f'Adjusted to last Wednesday of next month: {datetimeExpiryDay}')
 
+        datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
         while Utils.isHoliday(datetimeExpiryDay) == True:
             datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
             logging.info(f'datetimeExpiryDay2 {datetimeExpiryDay}')
@@ -275,10 +279,14 @@ class Utils:
         else:
             daysToAdd = expiry_day - dateTimeObj.weekday()
         datetimeExpiryDay = dateTimeObj + timedelta(days=daysToAdd)
+
+        datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
         while Utils.isHoliday(datetimeExpiryDay) == True:
             datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
 
         datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
+        print("datetimeExpiryDay :",datetimeExpiryDay)
+
         return datetimeExpiryDay
 
     @staticmethod
