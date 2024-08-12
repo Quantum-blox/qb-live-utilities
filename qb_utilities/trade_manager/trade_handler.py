@@ -7,7 +7,7 @@ class TradeHandle:
     @staticmethod
     def generate_trade(strategy_id, name, symbol, token, entry,price, entry_order_type, quantity, stoploss_price,
                        stoploss_order_type,
-                       trade_type, direction, start_timestamp, is_save=True):
+                       trade_type, direction, start_timestamp,exit_price, is_save=True):
 
         trade = Trade(tradingsymbol=symbol)
         trade.name = name
@@ -24,6 +24,7 @@ class TradeHandle:
         trade.trade_type = trade_type
         trade.trade_state = TradeState.CREATED
         trade.start_timestamp = int(start_timestamp.timestamp())
+        trade.exit=exit_price
 
         # Save the trade to DB
         if is_save:
