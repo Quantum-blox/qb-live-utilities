@@ -1,5 +1,8 @@
+import logging
+
 from qb_utilities.constants.TradeState import TradeState
 from qb_utilities.trade.trade import Trade
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 
 class TradeHandle:
@@ -26,7 +29,10 @@ class TradeHandle:
         trade.start_timestamp = int(start_timestamp.timestamp())
         trade.exit=exit_price
 
+        logging.info(f"Checking is_save T or F {is_save}")
+
         # Save the trade to DB
         if is_save:
             trade.save()
+            logging.info(f"trade saved successfully {vars(trade)}")
         return trade
