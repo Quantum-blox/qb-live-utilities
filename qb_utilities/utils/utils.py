@@ -105,7 +105,7 @@ class Utils:
         # Fetch all holiday dates from the database
         results = DBConnector.fetchall(query)
         # Convert results to a list of formatted strings
-        holiday_list = [row.get('holiday_date') for row in results]
+        holiday_list = [row.get('holiday_date').strftime('%Y-%m-%d %H:%M:%S') for row in results]
         dayOfWeek = calendar.day_name[datetimeObj.weekday()]
         if (str(datetimeObj) in holiday_list) or (dayOfWeek == 'Saturday' or dayOfWeek == 'Sunday'):
             return True
@@ -260,7 +260,7 @@ class Utils:
             logging.info(f'datetimeExpiryDay2 {datetimeExpiryDay}')
 
         datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
-        print("retuern datetimeExpiryDay :",datetimeExpiryDay)
+        print("return datetimeExpiryDay :",datetimeExpiryDay)
         return datetimeExpiryDay
 
     @staticmethod
