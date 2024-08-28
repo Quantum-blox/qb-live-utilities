@@ -8,8 +8,7 @@ from qb_utilities.logger import logging
 # from qb_utilities.config.config import getHolidays
 from qb_utilities.constants.Direction import Direction
 from qb_utilities.constants.TradeState import TradeState
-
-
+from qb_utilities.model.db_connector import DBConnector
 
 
 class Utils:
@@ -102,11 +101,21 @@ class Utils:
 
     @staticmethod
     def isHoliday(datetimeObj):
-        holiday_list=['2024-08-15 00:00:00']
-        print("holiday check date :",datetimeObj)
-        if str(datetimeObj) in holiday_list:
+        query = """SELECT holiday_date FROM holidays"""
+        # Fetch all holiday dates from the database
+        results = DBConnector.fetchall(query)
+        # Convert results to a list of formatted strings
+        holiday_list = [row.get('holiday_date') for row in results]
+        dayOfWeek = calendar.day_name[datetimeObj.weekday()]
+        if (str(datetimeObj) in holiday_list) or (dayOfWeek == 'Saturday' or dayOfWeek == 'Sunday'):
             return True
         return False
+        # holiday_list=['2024-08-15 00:00:00']
+        # print("holiday check date :",datetimeObj)
+        # dayOfWeek = calendar.day_name[datetimeObj.weekday()]
+        # if (str(datetimeObj) in holiday_list) or (dayOfWeek == 'Saturday' or dayOfWeek == 'Sunday'):
+        #     return True
+        # return False
         '''
       dayOfWeek = calendar.day_name[datetimeObj.weekday()]
       if dayOfWeek == 'Saturday' or dayOfWeek == 'Sunday':
@@ -215,7 +224,7 @@ class Utils:
                 logging.info(f'datetimeExpiryDay1 {datetimeExpiryDay}')
 
                 # Check if datetimeExpiryDay is already completed
-                if datetimeExpiryDay < datetimeObj:
+                if datetimeExpiryDay.date() < datetimeObj.date():
                     # Move to the next month
                     next_month = month + 1 if month < 12 else 1
                     next_year = year if month < 12 else year + 1
@@ -230,10 +239,10 @@ class Utils:
         if inputSymbol=='BANKNIFTY':
             while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[2]:
                 datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
-                logging.info(f'datetimeExpiryDay1 {datetimeExpiryDay}')
+                logging.info(f'datetimeExpiryDay1 {datetimeExpiryDay}{datetimeObj}')
 
                 # Check if datetimeExpiryDay is already completed
-                if datetimeExpiryDay < datetimeObj:
+                if datetimeExpiryDay.date() <datetimeObj.date():
                     # Move to the next month
                     next_month = month + 1 if month < 12 else 1
                     next_year = year if month < 12 else year + 1
@@ -251,6 +260,7 @@ class Utils:
             logging.info(f'datetimeExpiryDay2 {datetimeExpiryDay}')
 
         datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
+        print("retuern datetimeExpiryDay :",datetimeExpiryDay)
         return datetimeExpiryDay
 
     @staticmethod
