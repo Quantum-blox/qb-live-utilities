@@ -107,7 +107,8 @@ class Utils:
         # Convert results to a list of formatted strings
         holiday_list = [row.get('holiday_date').strftime('%Y-%m-%d %H:%M:%S') for row in results]
         dayOfWeek = calendar.day_name[datetimeObj.weekday()]
-        if (str(datetimeObj) in holiday_list) or (dayOfWeek == 'Saturday' or dayOfWeek == 'Sunday'):
+        print(dayOfWeek,type(dayOfWeek))
+        if (str(datetimeObj) in holiday_list) or (dayOfWeek == 'Saturday') or (dayOfWeek == 'Sunday'):
             return True
         return False
         # holiday_list=['2024-08-15 00:00:00']
@@ -221,7 +222,7 @@ class Utils:
         if inputSymbol=='NIFTY':
             while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
                 datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
-                logging.info(f'datetimeExpiryDay1 {datetimeExpiryDay}')
+                logging.info(f'datetimeExpiryDay1 {datetimeExpiryDay}{datetimeObj}')
 
                 # Check if datetimeExpiryDay is already completed
                 if datetimeExpiryDay.date() < datetimeObj.date():
