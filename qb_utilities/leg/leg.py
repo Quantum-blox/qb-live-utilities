@@ -1,3 +1,4 @@
+import json
 import logging
 
 from qb_utilities.model.db_connector import DBConnector
@@ -58,6 +59,7 @@ class Leg:
         self.multiple_entry=None
         self.current_iteration = None
         self.direction=None
+        self.multiple_entry=None
         self.iterations = []
 
     def load_from_dict(self, fields):
@@ -66,12 +68,16 @@ class Leg:
 
     def save(self):
         try:
+            # Re-serialize multiple_entry if it's not None and is a dict
+            if isinstance(self.multiple_entry, dict):
+                self.multiple_entry = json.dumps(self.multiple_entry)
+
             query = """ INSERT INTO legs(
                     key, strategy_id, index,
                     start_time, end_time, state,
-                    current_iteration,direction
+                    current_iteration,direction,multiple_entry
                 )
-                VALUES(%s,%s,%s,%s,%s,%s,%s,%s)
+                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 ON CONFLICT(key,strategy_id)
                 DO
                 UPDATE SET 
@@ -80,9 +86,11 @@ class Leg:
                     end_time = EXCLUDED.end_time,
                     state = EXCLUDED.state,
                     current_iteration = EXCLUDED.current_iteration,
-                    direction=EXCLUDED.direction
+                    direction=EXCLUDED.direction,
+                    multiple_entry=EXCLUDED.multiple_entry
                 """
-            data = (self.key, self.strategy_id, self.index, self.start_time, self.end_time, self.state, self.current_iteration,self.direction)
+
+            data = (self.key, self.strategy_id, self.index, self.start_time, self.end_time, self.state, self.current_iteration,self.direction,self.multiple_entry)
 
             DBConnector.execute_query(query, data)
 
