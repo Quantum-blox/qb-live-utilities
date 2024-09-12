@@ -1,6 +1,8 @@
+import io
+
 from qb_utilities.logger import logging
 from qb_utilities.qb_broker_login.zerodha.zerodha_login import QBZerodhaLogin
-from qb_utilities.utils.utils import Utils
+from qb_utilities.utils.utils import Utils,DBConnector
 from time import sleep
 from datetime import datetime, timedelta, date
 import json
@@ -10,6 +12,7 @@ class Instruments:
   instruments_list = None
   symbol_to_instrument_map = None
   token_to_instrument_map = None
+  fetched_today = False  # Flag to indicate if instruments were fetched today
 
   @staticmethod
   def fetch_instruments_from_server(retry=0):
@@ -35,14 +38,59 @@ class Instruments:
 
   @staticmethod
   def save_instruments(instruments = []):
-    instrumentsFilepath = 'instruments.json'
-    with open(instrumentsFilepath, 'w') as isdFile:
-      json.dump(instruments, isdFile, indent=2, default=str)
-    logging.info(f'Instruments: Saved {len(instruments)} instruments to file {instrumentsFilepath}')
+    # instrumentsFilepath = 'instruments.json'
+    # with open(instrumentsFilepath, 'w') as isdFile:
+    #   json.dump(instruments, isdFile, indent=2, default=str)
+    # logging.info(f'Instruments: Saved {len(instruments)} instruments to file {instrumentsFilepath}')
+    conn = DBConnector.get_connection()
+    cursor = conn.cursor()
+
+    # Prepare data for bulk insert
+    buffer = io.StringIO()
+    for instrument in instruments:
+      expiry = instrument.get('expiry', None)
+      if expiry == "":
+        expiry = None  # Set expiry to None if it is an empty string
+
+      row = (
+        instrument.get('instrument_token'),
+        instrument.get('exchange_token'),
+        instrument.get('tradingsymbol'),
+        instrument.get('name'),
+        instrument.get('last_price', 0.0),
+        expiry,  # Handle empty expiry by storing as NULL
+        instrument.get('strike', 0.0),
+        instrument.get('tick_size', 0.0),
+        instrument.get('lot_size', 0),
+        instrument.get('instrument_type'),
+        instrument.get('segment'),
+        instrument.get('exchange')
+      )
+      # Convert row to a CSV-style line
+      buffer.write('\t'.join([str(x) if x is not None else '\\N' for x in row]) + '\n')
+
+    buffer.seek(0)  # Move cursor to start of the buffer
+
+    # Perform the COPY operation from the in-memory buffer
+    try:
+      cursor.copy_from(buffer, 'instruments', sep='\t', null='\\N', columns=(
+        'instrument_token', 'exchange_token', 'tradingsymbol', 'name', 'last_price', 'expiry',
+        'strike', 'tick_size', 'lot_size', 'instrument_type', 'segment', 'exchange'
+      ))
+      conn.commit()
+      logging.info(f'Successfully saved {len(instruments)} instruments to the database.')
+    except Exception as e:
+      logging.error(f"Error during bulk insert: {e}")
+      conn.rollback()
+    finally:
+      cursor.close()
+      conn.close()
+
     # Save the current date to a file
     with open('instruments_date.txt', 'w') as date_file:
       date_file.write(date.today().strftime('%Y-%m-%d'))
     logging.info('Instruments: Saved the current date to instruments_date.txt')
+
 
   # @staticmethod
   # def shouldFetchFromServer():
@@ -73,7 +121,12 @@ class Instruments:
     instruments_list = Instruments.load_instruments()
     #if len(instruments_list) == 0:
     if not instruments_list or saved_date != current_date:
-      logging.info("Instruments list is empty or data is not from the current date, fetching new data from server.")
+      conn = DBConnector.get_connection()
+      cursor = conn.cursor()
+      cursor.execute("DELETE FROM instruments")
+      cursor.close()
+      conn.close()
+      logging.info("Instruments deleted from db due to data is not from the current date, fetching new data from server.")
       instruments_list = Instruments.fetch_instruments_from_server()
       # Save instruments to file locally
       if len(instruments_list) > 0:
@@ -98,15 +151,40 @@ class Instruments:
    
   @staticmethod
   def load_instruments():
-    instrumentsFilepath = os.path.join('instruments.json')
-    if os.path.exists(instrumentsFilepath) == False:
-      logging.debug(f'Instruments: instrumentsFilepath %s does not exist {instrumentsFilepath}')
-      return [] # returns empty list
+    # instrumentsFilepath = os.path.join('instruments.json')
+    # if os.path.exists(instrumentsFilepath) == False:
+    #   logging.debug(f'Instruments: instrumentsFilepath %s does not exist {instrumentsFilepath}')
+    #   return [] # returns empty list
+    #
+    # isdFile = open(instrumentsFilepath, 'r')
+    # instruments = json.loads(isdFile.read())
+    conn = DBConnector.get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM instruments")
+    instruments = cursor.fetchall()
+    cursor.close()
+    conn.close()
 
-    isdFile = open(instrumentsFilepath, 'r')
-    instruments = json.loads(isdFile.read())
-    logging.info(f'Instruments: loaded {len(instruments)} instruments from file {instrumentsFilepath}')
-    return instruments
+    instruments_list = []
+    for row in instruments:
+      instruments_list.append({
+        'instrument_token': row[0],
+        'exchange_token': row[1],
+        'tradingsymbol': row[2],
+        'name': row[3],
+        'last_price': row[4],
+        'expiry': row[5] if row[5] is not None else "",  # Convert NULL expiry back to an empty string
+        'strike': row[6],
+        'tick_size': row[7],
+        'lot_size': row[8],
+        'instrument_type': row[9],
+        'segment': row[10],
+        'exchange': row[11]
+      })
+    logging.info(f'Loaded {len(instruments_list)} instruments from DB.')
+    return instruments_list
+    # logging.info(f'Instruments: loaded {len(instruments)} instruments from file {instrumentsFilepath}')
+    # return instruments
 
   @staticmethod
   def get_instrument_data_by_symbol(tradingsymbol):
