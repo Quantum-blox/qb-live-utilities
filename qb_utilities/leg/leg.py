@@ -56,10 +56,10 @@ class Leg:
         self.start_time = None
         self.end_time = None
         self.state = None
-        self.multiple_entry=None
         self.current_iteration = None
-        self.direction=None
-        self.multiple_entry=None
+        self.direction = None
+        self.multiple_entry = None
+        self.wait_and_trade = None
         self.iterations = []
 
     def load_from_dict(self, fields):
@@ -72,12 +72,15 @@ class Leg:
             if isinstance(self.multiple_entry, dict):
                 self.multiple_entry = json.dumps(self.multiple_entry)
 
+            if isinstance(self.wait_and_trade, dict):
+                self.wait_and_trade = json.dumps(self.wait_and_trade)
+
             query = """ INSERT INTO legs(
                     key, strategy_id, index,
                     start_time, end_time, state,
-                    current_iteration,direction,multiple_entry
+                    current_iteration,direction,multiple_entry,wait_and_trade
                 )
-                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 ON CONFLICT(key,strategy_id)
                 DO
                 UPDATE SET 
@@ -86,11 +89,12 @@ class Leg:
                     end_time = EXCLUDED.end_time,
                     state = EXCLUDED.state,
                     current_iteration = EXCLUDED.current_iteration,
-                    direction=EXCLUDED.direction,
-                    multiple_entry=EXCLUDED.multiple_entry
+                    direction = EXCLUDED.direction,
+                    multiple_entry = EXCLUDED.multiple_entry,
+                    wait_and_trade = EXCLUDED.wait_and_trade
                 """
 
-            data = (self.key, self.strategy_id, self.index, self.start_time, self.end_time, self.state, self.current_iteration,self.direction,self.multiple_entry)
+            data = (self.key, self.strategy_id, self.index, self.start_time, self.end_time, self.state, self.current_iteration,self.direction,self.multiple_entry,self.wait_and_trade)
 
             DBConnector.execute_query(query, data)
 
