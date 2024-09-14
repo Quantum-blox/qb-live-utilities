@@ -4,3 +4,7 @@ class LegEvents:
     RUNNING = 'Running'
     COMPLETE = 'Complete'
     RESTARTING = 'Restarting'
+
+
+class LegStates:
+    CREATED = 'created'
