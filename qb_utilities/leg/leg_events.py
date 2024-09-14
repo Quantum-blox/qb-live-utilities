@@ -6,5 +6,4 @@ class LegEvents:
     RESTARTING = 'Restarting'
 
 
-class LegStates:
-    CREATED = 'created'
+

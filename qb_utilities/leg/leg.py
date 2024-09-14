@@ -52,14 +52,14 @@ class LegIteration:
 
 class Leg:
 
-    def __init__(self, key, strategy_id, start, end, config):
+    def __init__(self, key, strategy_id, start, end, config, iteration=0):
         self.key = key
         self.strategy_id = strategy_id
         self.index = config['index']
         self.start_time = start
         self.end_time = end
         self.state = LegStates.CREATED
-        self.current_iteration = None
+        self.current_iteration = iteration
         self.direction = config['action-type']
         self.iterations: List[LegIteration] = []
         self.target = Leg.get_target(config)
