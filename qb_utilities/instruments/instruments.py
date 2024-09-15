@@ -1,132 +1,216 @@
+import io
+
 from qb_utilities.logger import logging
 from qb_utilities.qb_broker_login.zerodha.zerodha_login import QBZerodhaLogin
-from qb_utilities.utils.utils import Utils
+from qb_utilities.utils.utils import Utils, DBConnector
 from time import sleep
 from datetime import datetime, timedelta, date
 import json
 import os
 
+
 class Instruments:
-  instruments_list = None
-  symbol_to_instrument_map = None
-  token_to_instrument_map = None
+    instruments_list = None
+    symbol_to_instrument_map = None
+    token_to_instrument_map = None
+    fetched_today = False  # Flag to indicate if instruments were fetched today
 
-  @staticmethod
-  def fetch_instruments_from_server(retry=0):
-    instruments_list = []
-    try:
-      # Used QB Zerodha credential to get the broker handle
-      QBZerodhaLogin.get_instance().init_login()
-      broker_handle = QBZerodhaLogin.get_instance().get_broker_handle()
-      logging.info('Going to fetch instruments from server...')
-      instruments_list_nse = broker_handle.instruments('NSE')
-      instruments_list_nfo = broker_handle.instruments('NFO')
-      # Add FnO instrument list to the main list
-      instruments_list.extend(instruments_list_nse)
-      instruments_list.extend(instruments_list_nfo)
-      logging.info(f'Fetched {len(instruments_list)} instruments from server.')
-      
-    except Exception as e:
-      logging.exception(f"Exception while fetching instruments from server {e}")
-      if retry != 3:
-        sleep(1)
-        return Instruments.fetch_instruments_from_server(retry=retry+1)
-    return instruments_list
+    @staticmethod
+    def fetch_instruments_from_server(retry=0):
+        instruments_list = []
+        try:
+            # Used QB Zerodha credential to get the broker handle
+            QBZerodhaLogin.get_instance().init_login()
+            broker_handle = QBZerodhaLogin.get_instance().get_broker_handle()
+            logging.info('Going to fetch instruments from server...')
+            instruments_list_nse = broker_handle.instruments('NSE')
+            instruments_list_nfo = broker_handle.instruments('NFO')
+            # Add FnO instrument list to the main list
+            instruments_list.extend(instruments_list_nse)
+            instruments_list.extend(instruments_list_nfo)
+            logging.info(f'Fetched {len(instruments_list)} instruments from server.')
 
-  @staticmethod
-  def save_instruments(instruments = []):
-    instrumentsFilepath = 'instruments.json'
-    with open(instrumentsFilepath, 'w') as isdFile:
-      json.dump(instruments, isdFile, indent=2, default=str)
-    logging.info(f'Instruments: Saved {len(instruments)} instruments to file {instrumentsFilepath}')
-    # Save the current date to a file
-    with open('instruments_date.txt', 'w') as date_file:
-      date_file.write(date.today().strftime('%Y-%m-%d'))
-    logging.info('Instruments: Saved the current date to instruments_date.txt')
+        except Exception as e:
+            logging.exception(f"Exception while fetching instruments from server {e}")
+            if retry != 3:
+                sleep(1)
+                return Instruments.fetch_instruments_from_server(retry=retry + 1)
+        return instruments_list
 
-  # @staticmethod
-  # def shouldFetchFromServer():
-  #   timestamps = get_timestamps_data()
-  #   if 'instrumentsLastSavedAt' not in timestamps:
-  #     return True
-  #   lastSavedTimestamp = timestamps['instrumentsLastSavedAt']
-  #   nowEpoch = Utils.getEpoch()
-  #   if nowEpoch - lastSavedTimestamp >= 24 * 60* 60:
-  #     logging.info("Instruments: shouldFetchFromServer() returning True as its been 24 hours since last fetch.")
-  #     return True
-  #   return False
-  
-  @staticmethod
-  def fetch_instruments():
-    date_file = 'instruments_date.txt'
-    current_date = date.today()
+    @staticmethod
+    def save_instruments(instruments=[]):
+        # instrumentsFilepath = 'instruments.json'
+        # with open(instrumentsFilepath, 'w') as isdFile:
+        #   json.dump(instruments, isdFile, indent=2, default=str)
+        # logging.info(f'Instruments: Saved {len(instruments)} instruments to file {instrumentsFilepath}')
+        conn = DBConnector.get_connection()
+        cursor = conn.cursor()
 
-    if os.path.exists(date_file):
-      with open(date_file, 'r') as f:
-        saved_date_str = f.read().strip()
-        saved_date = datetime.strptime(saved_date_str, '%Y-%m-%d').date()
-    else:
-      saved_date = None
-    if Instruments.instruments_list and saved_date == current_date:
-      return Instruments.instruments_list
+        # Prepare data for bulk insert
+        buffer = io.StringIO()
+        for instrument in instruments:
+            expiry = instrument.get('expiry', None)
+            if expiry == "":
+                expiry = None  # Set expiry to None if it is an empty string
 
-    instruments_list = Instruments.load_instruments()
-    #if len(instruments_list) == 0:
-    if not instruments_list or saved_date != current_date:
-      logging.info("Instruments list is empty or data is not from the current date, fetching new data from server.")
-      instruments_list = Instruments.fetch_instruments_from_server()
-      # Save instruments to file locally
-      if len(instruments_list) > 0:
-        Instruments.save_instruments(instruments_list)
+            row = (
+                instrument.get('instrument_token'),
+                instrument.get('exchange_token'),
+                instrument.get('tradingsymbol'),
+                instrument.get('name'),
+                instrument.get('last_price', 0.0),
+                expiry,  # Handle empty expiry by storing as NULL
+                instrument.get('strike', 0.0),
+                instrument.get('tick_size', 0.0),
+                instrument.get('lot_size', 0),
+                instrument.get('instrument_type'),
+                instrument.get('segment'),
+                instrument.get('exchange')
+            )
+            # Convert row to a CSV-style line
+            buffer.write('\t'.join([str(x) if x is not None else '\\N' for x in row]) + '\n')
 
-    if len(instruments_list) == 0:
-      logging.error("Could not fetch/load instruments data. Hence exiting the app.")
-      exit(-2)
-    
-    Instruments.symbol_to_instrument_map = {}
-    Instruments.token_to_instrument_map = {}
-    for isd in instruments_list:
-      tradingsymbol = isd['tradingsymbol']
-      instrumentToken = isd['instrument_token']
-      # logging.info('%s = %d', tradingsymbol, instrumentToken)
-      Instruments.symbol_to_instrument_map[tradingsymbol] = isd
-      Instruments.token_to_instrument_map[instrumentToken] = isd
-    
-    logging.info(f'Fetching instruments done. Instruments count = {len(instruments_list)}')
-    Instruments.instruments_list = instruments_list # assign the list to static variable
-    return instruments_list
-   
-  @staticmethod
-  def load_instruments():
-    instrumentsFilepath = os.path.join('instruments.json')
-    if os.path.exists(instrumentsFilepath) == False:
-      logging.debug(f'Instruments: instrumentsFilepath %s does not exist {instrumentsFilepath}')
-      return [] # returns empty list
+        buffer.seek(0)  # Move cursor to start of the buffer
 
-    isdFile = open(instrumentsFilepath, 'r')
-    instruments = json.loads(isdFile.read())
-    logging.info(f'Instruments: loaded {len(instruments)} instruments from file {instrumentsFilepath}')
-    return instruments
+        # Perform the COPY operation from the in-memory buffer
+        try:
+            cursor.copy_from(buffer, 'instruments', sep='\t', null='\\N', columns=(
+                'instrument_token', 'exchange_token', 'tradingsymbol', 'name', 'last_price', 'expiry',
+                'strike', 'tick_size', 'lot_size', 'instrument_type', 'segment', 'exchange'
+            ))
+            conn.commit()
+            logging.info(f'Successfully saved {len(instruments)} instruments to the database.')
+        except Exception as e:
+            logging.error(f"Error during bulk insert: {e}")
+            conn.rollback()
+        finally:
+            cursor.close()
+            conn.close()
 
-  @staticmethod
-  def get_instrument_data_by_symbol(tradingsymbol):
-    print('tradingsymbol: ',tradingsymbol)
-    return Instruments.symbol_to_instrument_map[tradingsymbol]
+        # Save the current date to a file
+        with open('instruments_date.txt', 'w') as date_file:
+            date_file.write(date.today().strftime('%Y-%m-%d'))
+        logging.info('Instruments: Saved the current date to instruments_date.txt')
 
-  @staticmethod
-  def get_instrument_data_by_token(instrument_token):
-    return Instruments.token_to_instrument_map[instrument_token]
-  
-  @staticmethod
-  def get_monthly_expiry_future_symbol(input_symbol):
-    expiry_datetime = Utils.getMonthlyExpiryDayDate()
-    expiry_marketendtime = Utils.getMarketEndTime(expiry_datetime)
-    now = datetime.now()
-    if now > expiry_marketendtime:
-      # increasing today date by 20 days to get some day in next month passing to getMonthlyExpiryDayDate()
-      expiry_datetime = Utils.getMonthlyExpiryDayDate(now + timedelta(days=20))
-        
-    symbol = input_symbol + expiry_datetime.strftime('%y%b').upper()+ 'FUT'
-    logging.info(f'prepareMonthlyExpiryFuturesSymbol[{input_symbol}] = {symbol}')  
-    return symbol
-    
+    # @staticmethod
+    # def shouldFetchFromServer():
+    #   timestamps = get_timestamps_data()
+    #   if 'instrumentsLastSavedAt' not in timestamps:
+    #     return True
+    #   lastSavedTimestamp = timestamps['instrumentsLastSavedAt']
+    #   nowEpoch = Utils.getEpoch()
+    #   if nowEpoch - lastSavedTimestamp >= 24 * 60* 60:
+    #     logging.info("Instruments: shouldFetchFromServer() returning True as its been 24 hours since last fetch.")
+    #     return True
+    #   return False
+
+    @staticmethod
+    def fetch_instruments():
+        date_file = 'instruments_date.txt'
+        current_date = date.today()
+
+        if os.path.exists(date_file):
+            with open(date_file, 'r') as f:
+                saved_date_str = f.read().strip()
+                saved_date = datetime.strptime(saved_date_str, '%Y-%m-%d').date()
+        else:
+            saved_date = None
+        if Instruments.instruments_list and saved_date == current_date:
+            return Instruments.instruments_list
+
+        if saved_date != current_date:
+            query = "DELETE FROM instruments"
+            DBConnector.fetchall(query)
+            logging.info(
+                "Instruments deleted from db due to data is not from the current date, fetching new data from server.")
+            instruments_list = Instruments.fetch_instruments_from_server()
+            # Save instruments to file locally
+            if len(instruments_list) > 0:
+                Instruments.save_instruments(instruments_list)
+
+        instruments_list = Instruments.load_instruments()
+        if len(instruments_list) == 0:
+            logging.error("Could not fetch/load instruments data. Hence exiting the app.")
+            exit(-2)
+
+        Instruments.symbol_to_instrument_map = {}
+        Instruments.token_to_instrument_map = {}
+        for isd in instruments_list:
+            tradingsymbol = isd['tradingsymbol']
+            instrumentToken = isd['instrument_token']
+            # logging.info('%s = %d', tradingsymbol, instrumentToken)
+            Instruments.symbol_to_instrument_map[tradingsymbol] = isd
+            Instruments.token_to_instrument_map[instrumentToken] = isd
+
+        logging.info(f'Fetching instruments done. Instruments count = {len(instruments_list)}')
+        Instruments.instruments_list = instruments_list  # assign the list to static variable
+
+        return instruments_list
+
+    @staticmethod
+    def load_instruments():
+        # instrumentsFilepath = os.path.join('instruments.json')
+        # if os.path.exists(instrumentsFilepath) == False:
+        #   logging.debug(f'Instruments: instrumentsFilepath %s does not exist {instrumentsFilepath}')
+        #   return [] # returns empty list
+        #
+        # isdFile = open(instrumentsFilepath, 'r')
+        # instruments = json.loads(isdFile.read())
+        query = "SELECT * FROM instruments"
+        instruments = DBConnector.fetchall(query)
+
+        instruments_list = []
+        for row in instruments:
+            instruments_list.append({
+                'instrument_token': row[0],
+                'exchange_token': row[1],
+                'tradingsymbol': row[2],
+                'name': row[3],
+                'last_price': row[4],
+                'expiry': row[5] if row[5] is not None else "",  # Convert NULL expiry back to an empty string
+                'strike': row[6],
+                'tick_size': row[7],
+                'lot_size': row[8],
+                'instrument_type': row[9],
+                'segment': row[10],
+                'exchange': row[11]
+            })
+        logging.info(f'Loaded {len(instruments_list)} instruments from DB.')
+        return instruments_list
+        # logging.info(f'Instruments: loaded {len(instruments)} instruments from file {instrumentsFilepath}')
+        # return instruments
+
+    def select_instruments(self, name, expiry, is_token=True):
+        instrument_list = []
+        query = "SELECT * FROM instruments"
+        records = DBConnector.fetchall(query)
+        #print(records[0])
+        for instrument in records:
+            if instrument['name'] == name and str(instrument['expiry']) == expiry:
+                if is_token:
+                    instrument_list.append(int(instrument['instrument_token']))
+                else:
+                    instrument_list.append(instrument['tradingsymbol'])
+        return instrument_list
+
+    @staticmethod
+    def get_instrument_data_by_symbol(tradingsymbol):
+        print('tradingsymbol: ', tradingsymbol)
+        return Instruments.symbol_to_instrument_map[tradingsymbol]
+
+    @staticmethod
+    def get_instrument_data_by_token(instrument_token):
+        return Instruments.token_to_instrument_map[instrument_token]
+
+    @staticmethod
+    def get_monthly_expiry_future_symbol(input_symbol):
+        expiry_datetime = Utils.getMonthlyExpiryDayDate()
+        expiry_marketendtime = Utils.getMarketEndTime(expiry_datetime)
+        now = datetime.now()
+        if now > expiry_marketendtime:
+            # increasing today date by 20 days to get some day in next month passing to getMonthlyExpiryDayDate()
+            expiry_datetime = Utils.getMonthlyExpiryDayDate(now + timedelta(days=20))
+
+        symbol = input_symbol + expiry_datetime.strftime('%y%b').upper() + 'FUT'
+        logging.info(f'prepareMonthlyExpiryFuturesSymbol[{input_symbol}] = {symbol}')
+        return symbol
