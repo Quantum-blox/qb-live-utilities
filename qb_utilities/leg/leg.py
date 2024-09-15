@@ -7,6 +7,7 @@ from qb_utilities.leg.leg_parameters import Target, Trail, StopLoss, WaitAndTrad
 from qb_utilities.leg.constants import LegStates
 from qb_utilities.constants.OptionLegExecutorConstants import ClosestPremiumType
 from qb_utilities.constants.OptionLegExecutorConstants import EntryType
+from qb_utilities.instruments.instruments import Instruments
 from qb_utilities.utils.utils import Utils
 
 
@@ -66,9 +67,11 @@ class Leg:
         self.base = config['base']
         self.lot = config['lot']
         # TODO: Calculate the symbol, token & lot size.
-        # self.base_symbol = if self.base is 'spot'
-        # self.base_token =
-        # self.lot_size =
+        index_fut_symbol = Utils.prepareMonthlyExpiryFuturesSymbol(self.index)
+        base_symbol = index_fut_symbol if self.base == "future" else self.index
+        self.base_token = Instruments.get_instrument_data_by_symbol(base_symbol)['instrument_token']
+
+        self.lot_size =1
         self.expiry = config['expiry']
         self.option_type = config['option-type']
         self.entry_type = config['entry_type']
@@ -170,7 +173,7 @@ class Leg:
                             selected_price = min_val
 
             logging.info(f'selected ltp {selected_price}')
-            logging.info(f'strike = {min_strike}{option_type}')
+            logging.info(f'strike = {min_strike}{self.option_type}')
 
         if self.entry_type == EntryType.ATM_POINTS:
             strike_price = Utils.getNearestStrikePrice(
