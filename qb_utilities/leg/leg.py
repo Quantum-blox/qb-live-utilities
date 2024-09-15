@@ -4,7 +4,10 @@ from typing import List
 
 from qb_utilities.model.db_connector import DBConnector
 from qb_utilities.leg.leg_parameters import Target, Trail, StopLoss, WaitAndTrade, MultipleEntry
-from qb_utilities.leg.leg_events import LegStates
+from qb_utilities.leg.constants import LegStates
+from qb_utilities.constants.OptionLegExecutorConstants import ClosestPremiumType
+from qb_utilities.constants.OptionLegExecutorConstants import EntryType
+from qb_utilities.utils.utils import Utils
 
 
 class LegIteration:
@@ -26,14 +29,14 @@ class LegIteration:
     def save(self):
         try:
             query = """ INSERT INTO leg_iterations(
-                    key,strategy_id, iteration, strike_symbol, 
-                    strike_token, lots, premium, direction, 
+                    key,strategy_id, iteration, strike_symbol,
+                    strike_token, lots, premium, direction,
                     state
                 )
                 VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 ON CONFLICT(key,strategy_id,iteration)
                 DO
-                UPDATE SET 
+                UPDATE SET
                     strike_symbol = EXCLUDED.strike_symbol,
                     strike_token = EXCLUDED.strike_token,
                     lots = EXCLUDED.lots,
@@ -51,7 +54,6 @@ class LegIteration:
 
 
 class Leg:
-
     def __init__(self, key, strategy_id, start, end, config, iteration=0):
         self.key = key
         self.strategy_id = strategy_id
@@ -60,13 +62,32 @@ class Leg:
         self.end_time = end
         self.state = LegStates.CREATED
         self.current_iteration = iteration
+        self.segment = config['segment']
+        self.base = config['base']
+        self.lot = config['lot']
+        # TODO: Calculate the symbol, token & lot size.
+        # self.base_symbol = if self.base is 'spot'
+        # self.base_token =
+        # self.lot_size =
+        self.expiry = config['expiry']
+        self.option_type = config['option-type']
+        self.entry_type = config['entry_type']
         self.direction = config['action-type']
-        self.iterations: List[LegIteration] = []
         self.target = Leg.get_target(config)
         self.stop_loss = Leg.get_stop_loss(config)
         self.trail = Leg.get_trail(config)
         self.wait_and_trade = Leg.get_wait_and_trade(config)
         self.multiple_entry = Leg.get_multiple_entry(config)
+        if self.entry_type in (EntryType.ATM_POINTS, EntryType.ATM_PERCENTAGE):
+            self.strike = config["strike"]
+            self.premium_value = None
+            self.closest_premium_type = None
+        elif self.entry_type == EntryType.CLOSEST_PREMIUM:
+            self.premium_value = config["premium-value"]
+            self.closest_premium_type = config["closest-premium-type"]
+            self.strike = None
+
+        self.iterations: List[LegIteration] = []
 
     def load_from_dict(self, fields):
         for key in fields:
@@ -86,7 +107,7 @@ class Leg:
                 VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 ON CONFLICT(key,strategy_id)
                 DO
-                UPDATE SET 
+                UPDATE SET
                     index = EXCLUDED.index,
                     start_time = EXCLUDED.start_time,
                     end_time = EXCLUDED.end_time,
@@ -108,6 +129,59 @@ class Leg:
             logging.exception(e)
             return False
         return True
+
+    def calculate_strike_price(self, _base_price, nearest_multiple, option_chain):
+        selected_price = None
+
+        if self.entry_type in [EntryType.ATM_POINTS, EntryType.ATM_PERCENTAGE]:
+            if self.strike == 'atm':
+                strike_value = 0
+            elif '+' in self.strike:
+                offset = int(self.strike.split('+')[1])
+                strike_value = offset
+            elif '-' in self.strike:
+                offset = int(self.strike.split('-')[1])
+                strike_value = -offset
+            else:
+                strike_value = None
+        elif self.entry_type == EntryType.CLOSEST_PREMIUM:
+            min_strike = None
+            max_val = float('inf')
+            min_val = float('-inf')
+            # Iterate through the option chain to find the closest premium strike
+            for strike, prices in option_chain.items():
+                ltp = float(prices[f"{self.option_type}_ltp"])
+                if ltp is not None:
+                    if self.closest_premium_type == ClosestPremiumType.APPROX:
+                        diff = abs(ltp - self.premium_value)
+                        if diff < max_val:
+                            max_val = diff
+                            min_strike = strike
+                            selected_price = ltp
+                    elif self.closest_premium_type == ClosestPremiumType.GREATEROREQUAL and ltp >= self.premium_value:
+                        if ltp < max_val:
+                            max_val = ltp
+                            min_strike = strike
+                            selected_price = max_val
+                    elif self.closest_premium_type == ClosestPremiumType.LESSEROREQUAL and ltp <= self.premium_value:
+                        if ltp > min_val:
+                            min_val = ltp
+                            min_strike = strike
+                            selected_price = min_val
+
+            logging.info(f'selected ltp {selected_price}')
+            logging.info(f'strike = {min_strike}{option_type}')
+
+        if self.entry_type == EntryType.ATM_POINTS:
+            strike_price = Utils.getNearestStrikePrice(
+                _base_price, nearest_multiple) + strike_value
+        elif self.entry_type == EntryType.ATM_PERCENTAGE:
+            strike_price = Utils.getNearestStrikePrice(
+                _base_price * (1 + strike_value / 100), nearest_multiple)
+        elif self.entry_type == EntryType.CLOSEST_PREMIUM:
+            strike_price = min_strike
+
+        return strike_price, selected_price
 
     @staticmethod
     def fetch_leg_from_db(key):
