@@ -158,40 +158,30 @@ class Instruments:
         # instruments = json.loads(isdFile.read())
         query = "SELECT * FROM instruments"
         instruments = DBConnector.fetchall(query)
+        logging.info(f'instruments {instruments[0]} {type(instruments)}')
 
         instruments_list = []
         for row in instruments:
             instruments_list.append({
-                'instrument_token': row[0],
-                'exchange_token': row[1],
-                'tradingsymbol': row[2],
-                'name': row[3],
-                'last_price': row[4],
-                'expiry': row[5] if row[5] is not None else "",  # Convert NULL expiry back to an empty string
-                'strike': row[6],
-                'tick_size': row[7],
-                'lot_size': row[8],
-                'instrument_type': row[9],
-                'segment': row[10],
-                'exchange': row[11]
+                'instrument_token': row['instrument_token'],
+                'exchange_token': row['exchange_token'],
+                'tradingsymbol': row['tradingsymbol'],
+                'name': row['name'],
+                'last_price': row['last_price'],
+                'expiry': row['expiry'] if row['expiry'] is not None else "",
+                # Convert NULL expiry back to an empty string
+                'strike': row['strike'],
+                'tick_size': row['tick_size'],
+                'lot_size': row['lot_size'],
+                'instrument_type': row['instrument_type'],
+                'segment': row['segment'],
+                'exchange': row['exchange']
             })
         logging.info(f'Loaded {len(instruments_list)} instruments from DB.')
         return instruments_list
         # logging.info(f'Instruments: loaded {len(instruments)} instruments from file {instrumentsFilepath}')
         # return instruments
 
-    def select_instruments(self, name, expiry, is_token=True):
-        instrument_list = []
-        query = "SELECT * FROM instruments"
-        records = DBConnector.fetchall(query)
-        #print(records[0])
-        for instrument in records:
-            if instrument['name'] == name and str(instrument['expiry']) == expiry:
-                if is_token:
-                    instrument_list.append(int(instrument['instrument_token']))
-                else:
-                    instrument_list.append(instrument['tradingsymbol'])
-        return instrument_list
 
     @staticmethod
     def get_instrument_data_by_symbol(tradingsymbol):
