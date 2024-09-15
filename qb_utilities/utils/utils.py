@@ -166,6 +166,11 @@ class Utils:
                 trade.pnl * 100 / tradeValue)
         return trade
 
+    # TODO: Sai to write a function by understanding instrument token of zerodha and create a spot symbol for the indices
+    @staticmethod
+    def prepareSpotSymbol(inputSymbol):
+        pass
+
     @staticmethod
     def prepareMonthlyExpiryFuturesSymbol(inputSymbol):
         expiryDateTime = Utils.getMonthlyExpiryDayDate(inputSymbol)
@@ -346,7 +351,8 @@ class Utils:
         return False
 
     @staticmethod
-    def getNearestStrikePrice(price, nearestMultiple=50):
+    def getNearestStrikePrice(price, index):
+        nearestMultiple = Utils.get_nearest_multiple(index)
         inputPrice = int(price)
         remainder = int(inputPrice % nearestMultiple)
         if remainder < int(nearestMultiple / 2):
@@ -361,11 +367,10 @@ class Utils:
         dt = crt - timedelta(minutes=min)
         return dt
 
+    # TODO: Write these methods to return the lot_size and nearest_multiple for a particular index.
     @staticmethod
-    def get_index_details(index):
-        index_mapping = {
-            INDICES.NIFTY50: (50, 25, 'NIFTY'),
-            INDICES.NIFTYBANK: (100, 15, 'BANKNIFTY'),
-            INDICES.NIFTYFIN: (50, 50, 'FINNIFTY')
-        }
-        return index_mapping.get(index, (None, None, None))
+    def get_lot_size(index):
+        pass
+
+    def get_nearest_multiple(index):
+        pass

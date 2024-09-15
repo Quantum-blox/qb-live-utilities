@@ -4,14 +4,17 @@ class WaitAndTradeType:
     INCREASEINPT = 'increase-in-pt'
     DECREASEINPT = 'decrease-in-pt'
 
+
 class StrategyType:
     INTRADAY = 'intraday'
     POSITIONAL = 'positional'
+
 
 class EntryType:
     ATM_POINTS = 'atm-points'
     ATM_PERCENTAGE = 'atm-percentage'
     CLOSEST_PREMIUM = 'closest-premium'
+
 
 class PriceType:
     POINTS = 'points'
@@ -31,9 +34,9 @@ class ClosestPremiumType:
 
 
 class INDICES:
-    NIFTY50 = "NIFTY 50"
-    NIFTYBANK = "NIFTY BANK"
-    NIFTYFIN = "NIFTY FIN"
+    NIFTY50 = "NIFTY"
+    NIFTYBANK = "BANKNIFTY"
+    NIFTYFIN = "FINNIFTY"
 
 
 class MultipleEntryType:

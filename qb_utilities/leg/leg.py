@@ -67,11 +67,11 @@ class Leg:
         self.base = config['base']
         self.lot = config['lot']
         # TODO: Calculate the symbol, token & lot size.
-        index_fut_symbol = Utils.prepareMonthlyExpiryFuturesSymbol(self.index)
-        base_symbol = index_fut_symbol if self.base == "future" else self.index
-        self.base_token = Instruments.get_instrument_data_by_symbol(base_symbol)['instrument_token']
-
-        self.lot_size =1
+        self.base_symbol = Utils.prepareMonthlyExpiryFuturesSymbol(
+            self.index) if self.base == "future" else Utils.prepareSpotSymbol(self.index)
+        self.base_token = Instruments.get_instrument_data_by_symbol(self.base_symbol)[
+            'instrument_token']
+        # self.lot_size = Utils.get_lot_size(self.base_symbol)
         self.expiry = config['expiry']
         self.option_type = config['option-type']
         self.entry_type = config['entry_type']
@@ -96,6 +96,7 @@ class Leg:
         for key in fields:
             setattr(self, key, fields[key])
 
+    # TODO: Rewrite the save functions with new attribute.
     def save(self):
         try:
             # Re-serialize multiple_entry if it's not None and is a dict
@@ -133,7 +134,7 @@ class Leg:
             return False
         return True
 
-    def calculate_strike_price(self, _base_price, nearest_multiple, option_chain):
+    def calculate_strike_price(self, _base_price, option_chain):
         selected_price = None
 
         if self.entry_type in [EntryType.ATM_POINTS, EntryType.ATM_PERCENTAGE]:
@@ -177,10 +178,10 @@ class Leg:
 
         if self.entry_type == EntryType.ATM_POINTS:
             strike_price = Utils.getNearestStrikePrice(
-                _base_price, nearest_multiple) + strike_value
+                _base_price, self.index) + strike_value
         elif self.entry_type == EntryType.ATM_PERCENTAGE:
             strike_price = Utils.getNearestStrikePrice(
-                _base_price * (1 + strike_value / 100), nearest_multiple)
+                _base_price * (1 + strike_value / 100), self.index)
         elif self.entry_type == EntryType.CLOSEST_PREMIUM:
             strike_price = min_strike
 
