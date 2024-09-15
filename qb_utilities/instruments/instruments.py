@@ -37,7 +37,7 @@ class Instruments:
     return instruments_list
 
   @staticmethod
-  def save_instruments(instruments = []):
+  def save_instruments(instruments=[]):
     # instrumentsFilepath = 'instruments.json'
     # with open(instrumentsFilepath, 'w') as isdFile:
     #   json.dump(instruments, isdFile, indent=2, default=str)
@@ -91,7 +91,6 @@ class Instruments:
       date_file.write(date.today().strftime('%Y-%m-%d'))
     logging.info('Instruments: Saved the current date to instruments_date.txt')
 
-
   # @staticmethod
   # def shouldFetchFromServer():
   #   timestamps = get_timestamps_data()
@@ -118,20 +117,16 @@ class Instruments:
     if Instruments.instruments_list and saved_date == current_date:
       return Instruments.instruments_list
 
-    instruments_list = Instruments.load_instruments()
-    #if len(instruments_list) == 0:
-    if not instruments_list or saved_date != current_date:
-      conn = DBConnector.get_connection()
-      cursor = conn.cursor()
-      cursor.execute("DELETE FROM instruments")
-      cursor.close()
-      conn.close()
+    if saved_date != current_date:
+      query = "DELETE FROM instruments"
+      DBConnector.fetchall(query)
       logging.info("Instruments deleted from db due to data is not from the current date, fetching new data from server.")
       instruments_list = Instruments.fetch_instruments_from_server()
       # Save instruments to file locally
       if len(instruments_list) > 0:
         Instruments.save_instruments(instruments_list)
 
+    instruments_list = Instruments.load_instruments()
     if len(instruments_list) == 0:
       logging.error("Could not fetch/load instruments data. Hence exiting the app.")
       exit(-2)
@@ -147,6 +142,7 @@ class Instruments:
     
     logging.info(f'Fetching instruments done. Instruments count = {len(instruments_list)}')
     Instruments.instruments_list = instruments_list # assign the list to static variable
+
     return instruments_list
    
   @staticmethod
@@ -158,12 +154,8 @@ class Instruments:
     #
     # isdFile = open(instrumentsFilepath, 'r')
     # instruments = json.loads(isdFile.read())
-    conn = DBConnector.get_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM instruments")
-    instruments = cursor.fetchall()
-    cursor.close()
-    conn.close()
+    query = "SELECT * FROM instruments"
+    instruments = DBConnector.fetchall(query)
 
     instruments_list = []
     for row in instruments:
