@@ -11,6 +11,8 @@ from qb_utilities.constants.TradeState import TradeState
 from qb_utilities.model.db_connector import DBConnector
 from qb_utilities.constants.OptionLegExecutorConstants import INDICES
 
+from utilities.qb_utilities.constants.constants import LOT_SIZE_NEAREST_MULTIPLE
+
 
 class Utils:
     dateFormat = "%Y-%m-%d"
@@ -368,9 +370,13 @@ class Utils:
         return dt
 
     # TODO: Write these methods to return the lot_size and nearest_multiple for a particular index.
+
+
     @staticmethod
     def get_lot_size(index):
-        pass
+        return LOT_SIZE_NEAREST_MULTIPLE.LOT_SIZE_MAP.get(index, None)
 
+    @staticmethod
     def get_nearest_multiple(index):
-        pass
+        return LOT_SIZE_NEAREST_MULTIPLE.NEAREST_MULTIPLE_MAP.get(index, None)
+

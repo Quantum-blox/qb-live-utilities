@@ -71,7 +71,7 @@ class Leg:
             self.index) if self.base == "future" else Utils.prepareSpotSymbol(self.index)
         self.base_token = Instruments.get_instrument_data_by_symbol(self.base_symbol)[
             'instrument_token']
-        # self.lot_size = Utils.get_lot_size(self.base_symbol)
+        self.lot_size = Utils.get_lot_size(self.base_symbol)
         self.expiry = config['expiry']
         self.option_type = config['option-type']
         self.entry_type = config['entry_type']
@@ -97,33 +97,36 @@ class Leg:
             setattr(self, key, fields[key])
 
     # TODO: Rewrite the save functions with new attribute.
+    #we are adding to db only what we need further.
     def save(self):
         try:
             # Re-serialize multiple_entry if it's not None and is a dict
             if isinstance(self.multiple_entry, dict):
                 self.multiple_entry = json.dumps(self.multiple_entry)
 
+            if isinstance(self.wait_and_trade, dict):
+                self.wait_and_trade = json.dumps(self.wait_and_trade)
+
             query = """ INSERT INTO legs(
                     key, strategy_id, index,
                     start_time, end_time, state,
-                    current_iteration,direction,multiple_entry
+                    current_iteration,direction,multiple_entry,wait_and_trade
                 )
-                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 ON CONFLICT(key,strategy_id)
                 DO
-                UPDATE SET
+                UPDATE SET 
                     index = EXCLUDED.index,
                     start_time = EXCLUDED.start_time,
                     end_time = EXCLUDED.end_time,
                     state = EXCLUDED.state,
                     current_iteration = EXCLUDED.current_iteration,
-                    direction=EXCLUDED.direction,
-                    multiple_entry=EXCLUDED.multiple_entry
+                    direction = EXCLUDED.direction,
+                    multiple_entry = EXCLUDED.multiple_entry,
+                    wait_and_trade = EXCLUDED.wait_and_trade
                 """
 
-            data = (self.key, self.strategy_id, self.index, self.start_time, self.end_time,
-                    self.state, self.current_iteration, self.direction, self.multiple_entry)
-
+            data = (self.key, self.strategy_id, self.index, self.start_time, self.end_time, self.state, self.current_iteration,self.direction,self.multiple_entry,self.wait_and_trade)
             DBConnector.execute_query(query, data)
 
             for iteration in self.iterations:
@@ -133,7 +136,6 @@ class Leg:
             logging.exception(e)
             return False
         return True
-
     def calculate_strike_price(self, _base_price, option_chain):
         selected_price = None
 

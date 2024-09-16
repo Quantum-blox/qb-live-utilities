@@ -21,4 +21,17 @@ class OHLC_INTERVAL:
     # OHLC_3MIN = "3 MIN"
     # OHLC_4MIN = "4 MIN"
     OHLC_5MIN = "5 MIN"
+
+class LOT_SIZE_NEAREST_MULTIPLE:
+    LOT_SIZE_MAP = {
+        'NIFTY': 25,
+        'BANKNIFTY': 15,
+        'FINNIFTY': 50
+    }
+    NEAREST_MULTIPLE_MAP = {
+        'NIFTY': 25,
+        'BANKNIFTY': 15,
+        'FINNIFTY': 50
+    }
+
     
