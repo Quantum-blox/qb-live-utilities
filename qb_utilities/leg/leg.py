@@ -1,5 +1,6 @@
 import json
 import logging
+from datetime import tzinfo
 from typing import List
 
 from qb_utilities.model.db_connector import DBConnector
@@ -55,42 +56,82 @@ class LegIteration:
 
 
 class Leg:
-    def __init__(self, key, strategy_id, start, end, config, iteration=0):
-        self.key = key
-        self.strategy_id = strategy_id
-        self.index = config['index']
-        self.start_time = start
-        self.end_time = end
-        self.state = LegStates.CREATED
-        self.current_iteration = iteration
-        self.segment = config['segment']
-        self.base = config['base']
-        self.lot = config['lot']
-        # TODO: Calculate the symbol, token & lot size.
-        self.base_symbol = Utils.prepareMonthlyExpiryFuturesSymbol(
-            self.index) if self.base == "future" else Utils.prepareSpotSymbol(self.index)
-        self.base_token = Instruments.get_instrument_data_by_symbol(self.base_symbol)[
-            'instrument_token']
-        self.lot_size = Utils.get_lot_size(self.base_symbol)
-        self.expiry = config['expiry']
-        self.option_type = config['option-type']
-        self.entry_type = config['entry_type']
-        self.direction = config['action-type']
-        self.target = Leg.get_target(config)
-        self.stop_loss = Leg.get_stop_loss(config)
-        self.trail = Leg.get_trail(config)
-        self.wait_and_trade = Leg.get_wait_and_trade(config)
-        self.multiple_entry = Leg.get_multiple_entry(config)
-        if self.entry_type in (EntryType.ATM_POINTS, EntryType.ATM_PERCENTAGE):
-            self.strike = config["strike"]
-            self.premium_value = None
-            self.closest_premium_type = None
-        elif self.entry_type == EntryType.CLOSEST_PREMIUM:
-            self.premium_value = config["premium-value"]
-            self.closest_premium_type = config["closest-premium-type"]
-            self.strike = None
+    def __init__(self, key=None, strategy_id=None, start=None, end=None, config=None, iteration=0):
+        if key is not None and strategy_id is not None and start is not None and end is not None and config is not None:
+            logging.info(f"Initializing Leg with config:")
+            self.key = key
+            self.strategy_id = strategy_id
+            self.start_time = start.replace(tzinfo=None)
 
-        self.iterations: List[LegIteration] = []
+            self.end_time = end.replace(tzinfo=None)
+            self.state = LegStates.CREATED
+            self.current_iteration = iteration
+            self.index = config['index']
+            self.segment = config['segment']
+            self.base = config['base']
+            self.lot = config['lot']
+            # TODO: Calculate the symbol, token & lot size.
+            index_spot_symbol = self.index
+            self.index_symbol = Utils.get_index_symbol(self.index)
+            print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! index symbol",self.index_symbol,self.index)
+            self.base_symbol = Utils.prepareMonthlyExpiryFuturesSymbol(self.index_symbol) if self.base == "future" else index_spot_symbol
+            self.base_token = Instruments.get_instrument_data_by_symbol(self.base_symbol)['instrument_token']
+            self.lot_size = Utils.get_lot_size(self.base_symbol)
+            self.expiry = config['expiry']
+            self.option_type = config['option-type']
+            self.entry_type = config['entry_type']
+            self.direction = config['action-type']
+            self.target = Leg.get_target(config)
+            self.stop_loss = Leg.get_stop_loss(config)
+            self.trail = Leg.get_trail(config)
+            self.wait_and_trade = Leg.get_wait_and_trade(config)
+            self.multiple_entry = Leg.get_multiple_entry(config)
+            if self.entry_type in (EntryType.ATM_POINTS, EntryType.ATM_PERCENTAGE):
+                self.strike = config["strike"]
+                self.premium_value = None
+                self.closest_premium_type = None
+            elif self.entry_type == EntryType.CLOSEST_PREMIUM:
+                self.premium_value = config["premium-value"]
+                self.closest_premium_type = config["closest-premium-type"]
+                self.strike = None
+            self.iterations: List[LegIteration] = []
+
+            if hasattr(self.target, 'to_dict'):
+                self.target = json.dumps(self.target.to_dict())
+                logging.info(f'target type: {type(self.target)}')
+            else:
+                logging.warning(f"Invalid target type: {type(self.target)}")
+                self.target = None
+
+            if hasattr(self.stop_loss, 'to_dict'):
+                self.stop_loss = json.dumps(self.stop_loss.to_dict())
+                logging.info(f'stop_loss type: {type(self.stop_loss)}')
+            else:
+                logging.warning(f"Invalid stop_loss type: {type(self.stop_loss)}")
+                self.stop_loss = None
+
+            if hasattr(self.trail, 'to_dict'):
+                self.trail = json.dumps(self.trail.to_dict())
+                logging.info(f'trail type: {type(self.trail)}')
+            else:
+                logging.warning(f"Invalid trail type: {type(self.trail)}")
+                self.trail = None
+
+            # leg.multiple_entry = multiple_entry
+            # Convert multiple_entry to JSON if it's a dictionary or a custom object
+            if hasattr(self.multiple_entry, 'to_dict'):
+                self.multiple_entry = json.dumps(self.multiple_entry.to_dict())
+                logging.info(f'multiple_entry type: {type(self.multiple_entry)}')
+            else:
+                logging.warning(f"Invalid multiple_entry type: {type(self.multiple_entry)}")
+                self.multiple_entry = None
+
+            if hasattr(self.wait_and_trade, 'to_dict'):
+                self.wait_and_trade = json.dumps(self.wait_and_trade.to_dict())
+                logging.info(f'multiple_entry type: {type(self.wait_and_trade)}')
+            else:
+                logging.warning(f"Invalid multiple_entry type: {type(self.wait_and_trade)}")
+                self.wait_and_trade = None
 
     def load_from_dict(self, fields):
         for key in fields:
@@ -107,12 +148,21 @@ class Leg:
             if isinstance(self.wait_and_trade, dict):
                 self.wait_and_trade = json.dumps(self.wait_and_trade)
 
+            if isinstance(self.target, dict):
+                self.target = json.dumps(self.target)
+
+            if isinstance(self.stop_loss, dict):
+                    self.stop_loss = json.dumps(self.stop_loss)
+            if isinstance(self.trail, dict):
+                self.trail = json.dumps(self.trail)
+
+
             query = """ INSERT INTO legs(
                     key, strategy_id, index,
                     start_time, end_time, state,
-                    current_iteration,direction,multiple_entry,wait_and_trade
+                    current_iteration, direction, multiple_entry, wait_and_trade, target, stop_loss, trail
                 )
-                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 ON CONFLICT(key,strategy_id)
                 DO
                 UPDATE SET 
@@ -123,10 +173,13 @@ class Leg:
                     current_iteration = EXCLUDED.current_iteration,
                     direction = EXCLUDED.direction,
                     multiple_entry = EXCLUDED.multiple_entry,
-                    wait_and_trade = EXCLUDED.wait_and_trade
+                    wait_and_trade = EXCLUDED.wait_and_trade,
+                    target = EXCLUDED.target,
+                    stop_loss = EXCLUDED.stop_loss,
+                    trail = EXCLUDED.trail
                 """
 
-            data = (self.key, self.strategy_id, self.index, self.start_time, self.end_time, self.state, self.current_iteration,self.direction,self.multiple_entry,self.wait_and_trade)
+            data = (self.key, self.strategy_id, self.index, self.start_time, self.end_time, self.state, self.current_iteration,self.direction,self.multiple_entry,self.wait_and_trade,self.target,self.stop_loss,self.trail)
             DBConnector.execute_query(query, data)
 
             for iteration in self.iterations:
@@ -179,8 +232,7 @@ class Leg:
             logging.info(f'strike = {min_strike}{self.option_type}')
 
         if self.entry_type == EntryType.ATM_POINTS:
-            strike_price = Utils.getNearestStrikePrice(
-                _base_price, self.index) + strike_value
+            strike_price = Utils.getNearestStrikePrice(_base_price, self.index) + strike_value
         elif self.entry_type == EntryType.ATM_PERCENTAGE:
             strike_price = Utils.getNearestStrikePrice(
                 _base_price * (1 + strike_value / 100), self.index)

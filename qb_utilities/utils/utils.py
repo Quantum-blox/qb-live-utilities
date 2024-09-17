@@ -11,7 +11,6 @@ from qb_utilities.constants.TradeState import TradeState
 from qb_utilities.model.db_connector import DBConnector
 from qb_utilities.constants.OptionLegExecutorConstants import INDICES
 
-from utilities.qb_utilities.constants.constants import LOT_SIZE_NEAREST_MULTIPLE
 
 
 class Utils:
@@ -354,6 +353,7 @@ class Utils:
 
     @staticmethod
     def getNearestStrikePrice(price, index):
+        print("!!!!!!!!!!!!!!!!!!!!!!!!! ",price,index)
         nearestMultiple = Utils.get_nearest_multiple(index)
         inputPrice = int(price)
         remainder = int(inputPrice % nearestMultiple)
@@ -371,12 +371,30 @@ class Utils:
 
     # TODO: Write these methods to return the lot_size and nearest_multiple for a particular index.
 
+    @staticmethod
+    def get_nearest_multiple(index):
+        index_mapping = {
+            INDICES.NIFTY50: 50,
+            INDICES.NIFTYBANK: 100,
+            INDICES.NIFTYFIN: 50
+        }
+        return index_mapping.get(index, None)
 
     @staticmethod
     def get_lot_size(index):
-        return LOT_SIZE_NEAREST_MULTIPLE.LOT_SIZE_MAP.get(index, None)
+        index_mapping = {
+            INDICES.NIFTY50: 25,
+            INDICES.NIFTYBANK: 15,
+            INDICES.NIFTYFIN: 50
+        }
+        return index_mapping.get(index, None)
 
     @staticmethod
-    def get_nearest_multiple(index):
-        return LOT_SIZE_NEAREST_MULTIPLE.NEAREST_MULTIPLE_MAP.get(index, None)
+    def get_index_symbol(index):
+        index_mapping = {
+            INDICES.NIFTY50: 'NIFTY',
+            INDICES.NIFTYBANK: 'BANKNIFTY',
+            INDICES.NIFTYFIN: 'FINNIFTY'
+        }
+        return index_mapping.get(index, None)
 

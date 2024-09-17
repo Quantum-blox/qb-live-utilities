@@ -34,9 +34,9 @@ class ClosestPremiumType:
 
 
 class INDICES:
-    NIFTY50 = "NIFTY"
-    NIFTYBANK = "BANKNIFTY"
-    NIFTYFIN = "FINNIFTY"
+    NIFTY50 = "NIFTY 50"
+    NIFTYBANK = "NIFTY BANK"
+    NIFTYFIN = "NIFTY FIN"
 
 
 class MultipleEntryType:
