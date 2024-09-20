@@ -112,7 +112,6 @@ class Utils:
         holiday_list = [row.get('holiday_date').strftime(
             '%Y-%m-%d %H:%M:%S') for row in results]
         dayOfWeek = calendar.day_name[datetimeObj.weekday()]
-        print(dayOfWeek, type(dayOfWeek))
         if (str(datetimeObj) in holiday_list) or (dayOfWeek == 'Saturday') or (dayOfWeek == 'Sunday'):
             return True
         return False
@@ -297,7 +296,6 @@ class Utils:
             logging.info(f'datetimeExpiryDay2 {datetimeExpiryDay}')
 
         datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
-        print("return datetimeExpiryDay :", datetimeExpiryDay)
         return datetimeExpiryDay
 
     @staticmethod
@@ -331,8 +329,6 @@ class Utils:
             datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
 
         datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
-        print("datetimeExpiryDay :", datetimeExpiryDay)
-
         return datetimeExpiryDay
 
     @staticmethod
@@ -353,7 +349,6 @@ class Utils:
 
     @staticmethod
     def getNearestStrikePrice(price, index):
-        print("!!!!!!!!!!!!!!!!!!!!!!!!! ",price,index)
         nearestMultiple = Utils.get_nearest_multiple(index)
         inputPrice = int(price)
         remainder = int(inputPrice % nearestMultiple)

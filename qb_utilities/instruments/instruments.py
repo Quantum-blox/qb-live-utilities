@@ -5,8 +5,11 @@ from qb_utilities.qb_broker_login.zerodha.zerodha_login import QBZerodhaLogin
 from qb_utilities.utils.utils import Utils, DBConnector
 from time import sleep
 from datetime import datetime, timedelta, date
+
 import json
 import os
+
+from twisted.names.client import query
 
 
 class Instruments:
@@ -18,6 +21,8 @@ class Instruments:
     @staticmethod
     def fetch_instruments_from_server(retry=0):
         instruments_list = []
+        current_date = date.today() #- timedelta(days=1)
+
         try:
             # Used QB Zerodha credential to get the broker handle
             QBZerodhaLogin.get_instance().init_login()
@@ -28,6 +33,10 @@ class Instruments:
             # Add FnO instrument list to the main list
             instruments_list.extend(instruments_list_nse)
             instruments_list.extend(instruments_list_nfo)
+            query = "DELETE FROM instruments_fetch"
+            DBConnector.execute_query(query)
+            query = "INSERT INTO instruments_fetch (fetched_date) VALUES (%s)"
+            DBConnector.execute_query(query,(current_date,))
             logging.info(f'Fetched {len(instruments_list)} instruments from server.')
 
         except Exception as e:
@@ -45,6 +54,7 @@ class Instruments:
         # logging.info(f'Instruments: Saved {len(instruments)} instruments to file {instrumentsFilepath}')
         conn = DBConnector.get_connection()
         cursor = conn.cursor()
+
 
         # Prepare data for bulk insert
         buffer = io.StringIO()
@@ -87,10 +97,7 @@ class Instruments:
             cursor.close()
             conn.close()
 
-        # Save the current date to a file
-        with open('instruments_date.txt', 'w') as date_file:
-            date_file.write(date.today().strftime('%Y-%m-%d'))
-        logging.info('Instruments: Saved the current date to instruments_date.txt')
+
 
     # @staticmethod
     # def shouldFetchFromServer():
@@ -106,23 +113,25 @@ class Instruments:
 
     @staticmethod
     def fetch_instruments():
-        date_file = 'instruments_date.txt'
-        current_date = date.today()
+        #date_file = 'instruments_date.txt'
+        current_date = date.today() #- timedelta(days=1)
+        query="SELECT fetched_date FROM instruments_fetch"
+        result=DBConnector.fetchone(query)
+        saved_date = result['fetched_date']
 
-        if os.path.exists(date_file):
-            with open(date_file, 'r') as f:
-                saved_date_str = f.read().strip()
-                saved_date = datetime.strptime(saved_date_str, '%Y-%m-%d').date()
-        else:
-            saved_date = None
+        # if os.path.exists(date_file):
+        #     with open(date_file, 'r') as f:
+        #         saved_date_str = f.read().strip()
+        #         saved_date = datetime.strptime(saved_date_str, '%Y-%m-%d').date()
+        # else:
+        #     saved_date = None
         if Instruments.instruments_list and saved_date == current_date:
             return Instruments.instruments_list
 
         if saved_date != current_date:
             query = "DELETE FROM instruments"
             DBConnector.fetchall(query)
-            logging.info(
-                "Instruments deleted from db due to data is not from the current date, fetching new data from server.")
+            logging.info("Instruments deleted from db due to data is not from the current date, fetching new data from server.")
             instruments_list = Instruments.fetch_instruments_from_server()
             # Save instruments to file locally
             if len(instruments_list) > 0:
@@ -142,7 +151,7 @@ class Instruments:
             Instruments.symbol_to_instrument_map[tradingsymbol] = isd
             Instruments.token_to_instrument_map[instrumentToken] = isd
 
-        logging.info(f'Fetching instruments done. Instruments count = {len(instruments_list)}')
+        logging.info(f'Fetching instruments done. Instruments count = {len(instruments_list)}, Instruments saved_date = {saved_date}')
         Instruments.instruments_list = instruments_list  # assign the list to static variable
 
         return instruments_list
@@ -185,7 +194,7 @@ class Instruments:
 
     @staticmethod
     def get_instrument_data_by_symbol(tradingsymbol):
-        print('tradingsymbol: ', tradingsymbol)
+        logging.info(f'tradingsymbol: {tradingsymbol}')
         return Instruments.symbol_to_instrument_map[tradingsymbol]
 
     @staticmethod

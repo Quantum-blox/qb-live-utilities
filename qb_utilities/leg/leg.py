@@ -73,7 +73,6 @@ class Leg:
             # TODO: Calculate the symbol, token & lot size.
             index_spot_symbol = self.index
             self.index_symbol = Utils.get_index_symbol(self.index)
-            print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! index symbol",self.index_symbol,self.index)
             self.base_symbol = Utils.prepareMonthlyExpiryFuturesSymbol(self.index_symbol) if self.base == "future" else index_spot_symbol
             self.base_token = Instruments.get_instrument_data_by_symbol(self.base_symbol)['instrument_token']
             self.lot_size = Utils.get_lot_size(self.base_symbol)
@@ -91,7 +90,7 @@ class Leg:
                 self.premium_value = None
                 self.closest_premium_type = None
             elif self.entry_type == EntryType.CLOSEST_PREMIUM:
-                self.premium_value = config["premium-value"]
+                self.premium_value = float(config["premium-value"])
                 self.closest_premium_type = config["closest-premium-type"]
                 self.strike = None
             self.iterations: List[LegIteration] = []
@@ -160,9 +159,9 @@ class Leg:
             query = """ INSERT INTO legs(
                     key, strategy_id, index,
                     start_time, end_time, state,
-                    current_iteration, direction, multiple_entry, wait_and_trade, target, stop_loss, trail
+                    current_iteration, direction, multiple_entry, wait_and_trade, target, stop_loss, trail, base_token
                 )
-                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 ON CONFLICT(key,strategy_id)
                 DO
                 UPDATE SET 
@@ -176,10 +175,11 @@ class Leg:
                     wait_and_trade = EXCLUDED.wait_and_trade,
                     target = EXCLUDED.target,
                     stop_loss = EXCLUDED.stop_loss,
-                    trail = EXCLUDED.trail
+                    trail = EXCLUDED.trail,
+                    base_token = EXCLUDED.base_token
                 """
 
-            data = (self.key, self.strategy_id, self.index, self.start_time, self.end_time, self.state, self.current_iteration,self.direction,self.multiple_entry,self.wait_and_trade,self.target,self.stop_loss,self.trail)
+            data = (self.key, self.strategy_id, self.index, self.start_time, self.end_time, self.state, self.current_iteration,self.direction,self.multiple_entry,self.wait_and_trade,self.target,self.stop_loss,self.trail,self.base_token)
             DBConnector.execute_query(query, data)
 
             for iteration in self.iterations:
