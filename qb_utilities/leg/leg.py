@@ -213,6 +213,8 @@ class Leg:
             iterations.append(iteration)
         return iterations
 
+
+
     @staticmethod
     def fetch_all_legs_with_strategy_id(strategy_id):
         leg = None
@@ -228,6 +230,12 @@ class Leg:
         return legs
 
     @staticmethod
+    def fetch_leg_states(key, strategy_id):
+        query = """SELECT key, state, current_iteration FROM legs where key = %s and strategy_id = %s and state != %s"""
+        records = DBConnector.fetchall(query, (key, strategy_id, 'COMPLETE'))
+        return records
+
+    @staticmethod
     def fetch_open_legs_with_strategy_id(key, strategy_id, start, end, leg_param):
         leg = None
         query = """SELECT * FROM legs where strategy_id = %s and state != %s"""
@@ -239,6 +247,16 @@ class Leg:
             leg.iterations = Leg.fetch_leg_iterations_from_db(leg.key, strategy_id)
             legs.append(leg)
         return legs
+
+    @staticmethod
+    def update_state_and_iteration(leg, fetched_leg):
+        if fetched_leg:
+            for record in fetched_leg:
+                leg.state = record['state']
+                leg.current_iteration = record['current_iteration']
+                logging.info(f"Updated leg: key={leg.key}, state={leg.state}, iteration={leg.current_iteration}")
+        else:
+            logging.info(f"No active leg found for key={leg.key}, strategy_id={leg.strategy_id}")
 
     @staticmethod
     def get_target(config):
