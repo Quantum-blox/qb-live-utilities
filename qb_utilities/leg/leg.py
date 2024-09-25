@@ -96,42 +96,7 @@ class Leg:
         self.iterations: List[LegIteration] = []
         print(self.wait_and_trade,self.target,self.stop_loss,self.multiple_entry,self.trail,self.base_token)
 
-            # if hasattr(self.target, 'to_dict'):
-            #     self.target = json.dumps(self.target.to_dict())
-            #     logging.info(f'target type: {type(self.target)}')
-            # else:
-            #     logging.warning(f"Invalid target type: {type(self.target)}")
-            #     self.target = None
-            #
-            # if hasattr(self.stop_loss, 'to_dict'):
-            #     self.stop_loss = json.dumps(self.stop_loss.to_dict())
-            #     logging.info(f'stop_loss type: {type(self.stop_loss)}')
-            # else:
-            #     logging.warning(f"Invalid stop_loss type: {type(self.stop_loss)}")
-            #     self.stop_loss = None
-            #
-            # if hasattr(self.trail, 'to_dict'):
-            #     self.trail = json.dumps(self.trail.to_dict())
-            #     logging.info(f'trail type: {type(self.trail)}')
-            # else:
-            #     logging.warning(f"Invalid trail type: {type(self.trail)}")
-            #     self.trail = None
-            #
-            # # leg.multiple_entry = multiple_entry
-            # # Convert multiple_entry to JSON if it's a dictionary or a custom object
-            # if hasattr(self.multiple_entry, 'to_dict'):
-            #     self.multiple_entry = json.dumps(self.multiple_entry.to_dict())
-            #     logging.info(f'multiple_entry type: {type(self.multiple_entry)}')
-            # else:
-            #     logging.warning(f"Invalid multiple_entry type: {type(self.multiple_entry)}")
-            #     self.multiple_entry = None
-            #
-            # if hasattr(self.wait_and_trade, 'to_dict'):
-            #     self.wait_and_trade = json.dumps(self.wait_and_trade.to_dict())
-            #     logging.info(f'multiple_entry type: {type(self.wait_and_trade)}')
-            # else:
-            #     logging.warning(f"Invalid multiple_entry type: {type(self.wait_and_trade)}")
-            #     self.wait_and_trade = None
+
 
     def load_from_dict(self, fields):
         for key in fields:
@@ -143,21 +108,6 @@ class Leg:
     #we are adding to db only what we need further.
     def save(self):
         try:
-            # Re-serialize multiple_entry if it's not None and is a dict
-            # if isinstance(self.multiple_entry, dict):
-            #     self.multiple_entry = json.dumps(self.multiple_entry)
-            #
-            # if isinstance(self.wait_and_trade, dict):
-            #     self.wait_and_trade = json.dumps(self.wait_and_trade)
-            #
-            # if isinstance(self.target, dict):
-            #     self.target = json.dumps(self.target)
-            #
-            # if isinstance(self.stop_loss, dict):
-            #         self.stop_loss = json.dumps(self.stop_loss)
-            # if isinstance(self.trail, dict):
-            #     self.trail = json.dumps(self.trail)
-
 
             query = """ INSERT INTO legs(
                     key, strategy_id, index,
@@ -286,8 +236,7 @@ class Leg:
         for record in records:
             leg = Leg(key, strategy_id, start, end, leg_param)
             leg.load_from_dict(record)
-            leg.iterations = Leg.fetch_leg_iterations_from_db(
-                leg.key, strategy_id)
+            leg.iterations = Leg.fetch_leg_iterations_from_db(leg.key, strategy_id)
             legs.append(leg)
         return legs
 
