@@ -26,8 +26,8 @@ class Trade:
         # Can be strategy specific. Some can square off at 15:00:00 some can at 15:15:00 etc.
         self.intraday_squareoff_timestamp = None
 
-        self.requested_entry = 0  # Requested entry
-        self.entry = 0  # Actual entry. This will be different from requested_entry if the order placed is Market order
+        self.reference_price = 0  # Requested entry
+        self.entry = 0  # Actual entry. This will be different from reference_price if the order placed is Market order
         self.requested_qty = 0  # Requested quantity
         self.filled_qty = 0  # In case partial fill qty is not equal to filled quantity
         self.entry_order_type = OrderType.LIMIT  # Defines the entry order type
@@ -80,7 +80,7 @@ class Trade:
             return False
         if self.product_type != trade.product_type:
             return False
-        if self.requested_entry != trade.requested_entry:
+        if self.reference_price != trade.reference_price:
             return False
         if self.qty != trade.qty:
             return False
@@ -104,7 +104,7 @@ class Trade:
                     tradingsymbol,trading_token,strategy_id,
                     direction,product_type,is_futures,
                     is_options,option_type,is_place_market_order,
-                    intraday_squareoff_timestamp,requested_entry,
+                    intraday_squareoff_timestamp,reference_price,
                     entry,requested_qty,filled_qty,
                     entry_order_type,stop_loss_pct,initial_stop_loss,
                     stop_loss,sl_order_type,target,
@@ -129,7 +129,7 @@ class Trade:
                     option_type = EXCLUDED.option_type,
                     is_place_market_order = EXCLUDED.is_place_market_order,
                     intraday_squareoff_timestamp = EXCLUDED.intraday_squareoff_timestamp,
-                    requested_entry = EXCLUDED.requested_entry,
+                    reference_price = EXCLUDED.reference_price,
                     entry = EXCLUDED.entry,
                     requested_qty = EXCLUDED.requested_qty,
                     filled_qty = EXCLUDED.filled_qty,
@@ -157,7 +157,7 @@ class Trade:
                 self.direction, self.product_type, self.is_futures,
                 self.is_options, self.option_type, self.is_place_market_order,
                 self.intraday_squareoff_timestamp,
-                self.requested_entry,
+                self.reference_price,
                 self.entry, self.requested_qty, self.filled_qty,
                 self.entry_order_type, self.stop_loss_pct, self.initial_stop_loss,
                 self.stop_loss, self.sl_order_type, self.target,
@@ -196,7 +196,7 @@ class Trade:
         query = """SELECT trade_id, exchange, trade_type, tradingsymbol,
             trading_token, strategy_id, direction, product_type, is_futures,
             is_options, option_type, is_place_market_order,
-            intraday_squareoff_timestamp, requested_entry,entry, requested_qty,
+            intraday_squareoff_timestamp, reference_price,entry, requested_qty,
             filled_qty, entry_order_type, stop_loss_pct,initial_stop_loss,stop_loss, 
             sl_order_type,target,cmp,trade_state,timestamp,create_timestamp,
             start_timestamp,end_timestamp, pnl,pnl_percentage,exit,exit_reason
@@ -218,7 +218,7 @@ class Trade:
         query = """SELECT trade_id, exchange, trade_type, tradingsymbol,
             trading_token, strategy_id, direction, product_type, is_futures,
             is_options, option_type, is_place_market_order,
-            intraday_squareoff_timestamp, requested_entry,entry, requested_qty,
+            intraday_squareoff_timestamp, reference_price,entry, requested_qty,
             filled_qty, entry_order_type, stop_loss_pct,initial_stop_loss,stop_loss,
             sl_order_type,target,cmp,trade_state,timestamp,create_timestamp,
             start_timestamp,end_timestamp, pnl,pnl_percentage,exit,exit_reason
@@ -325,7 +325,7 @@ class Trade:
         move_query = """ INSERT INTO trades (trade_id, exchange, trade_type, tradingsymbol,
             trading_token, strategy_id, direction, product_type, is_futures,
             is_options, option_type, is_place_market_order,
-            intraday_squareoff_timestamp, requested_entry,entry, requested_qty,
+            intraday_squareoff_timestamp, reference_price,entry, requested_qty,
             filled_qty, entry_order_type, stop_loss_pct,initial_stop_loss,stop_loss,
             sl_order_type,target,cmp,trade_state,timestamp,create_timestamp,
             start_timestamp,end_timestamp, pnl,pnl_percentage,exit,exit_reason
@@ -333,7 +333,7 @@ class Trade:
         SELECT trade_id, exchange, trade_type, tradingsymbol,
             trading_token, strategy_id, direction, product_type, is_futures,
             is_options, option_type, is_place_market_order,
-            intraday_squareoff_timestamp, requested_entry,entry, requested_qty,
+            intraday_squareoff_timestamp, reference_price,entry, requested_qty,
             filled_qty, entry_order_type, stop_loss_pct,initial_stop_loss,stop_loss,
             sl_order_type,target,cmp,trade_state,timestamp,create_timestamp,
             start_timestamp,end_timestamp, pnl,pnl_percentage,exit,exit_reason
@@ -353,7 +353,7 @@ class Trade:
             option_type = EXCLUDED.option_type,
             is_place_market_order = EXCLUDED.is_place_market_order,
             intraday_squareoff_timestamp = EXCLUDED.intraday_squareoff_timestamp,
-            requested_entry = EXCLUDED.requested_entry,
+            reference_price = EXCLUDED.reference_price,
             entry = EXCLUDED.entry,
             requested_qty = EXCLUDED.requested_qty,
             filled_qty = EXCLUDED.filled_qty,

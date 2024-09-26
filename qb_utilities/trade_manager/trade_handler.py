@@ -17,7 +17,7 @@ class TradeHandle:
         trade.strategy_id = strategy_id
         trade.direction = direction
         trade.trading_token = token
-        trade.requested_entry = entry
+        trade.reference_price = entry
         trade.entry = price
         trade.requested_qty = quantity
         trade.entry_order_type = entry_order_type
