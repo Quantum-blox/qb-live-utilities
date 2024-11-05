@@ -1,0 +1,26 @@
+image: atlassian/default-image:4
+pipelines:
+  branches:
+    release:
+      - step:
+          name: Build and Push to ECR
+          oidc: true
+          script:
+            - >-
+              export AWS_REGION=ap-south-1 &&
+              export AWS_ROLE_ARN=$OIDC_ROLE_ARN &&
+              export AWS_WEB_IDENTITY_TOKEN_FILE=$(pwd)/web-identity-token &&
+              echo $BITBUCKET_STEP_OIDC_TOKEN > $(pwd)/web-identity-token
+            - >-
+              aws ecr get-login-password 
+                --region ap-south-1
+                | docker login --username AWS --password-stdin 
+                  739275468734.dkr.ecr.ap-south-1.amazonaws.com
+            - docker build -t 739275468734.dkr.ecr.ap-south-1.amazonaws.com/algo/base-image:latest .
+            - >-
+              docker tag algo/base-image:latest 
+              739275468734.dkr.ecr.ap-south-1.amazonaws.com/algo/base-image:$BITBUCKET_BUILD_NUMBER
+            - docker push 739275468734.dkr.ecr.ap-south-1.amazonaws.com/algo/base-image:latest
+            - docker push 739275468734.dkr.ecr.ap-south-1.amazonaws.com/algo/base-image:$BITBUCKET_BUILD_NUMBER
+          services:
+            - docker
