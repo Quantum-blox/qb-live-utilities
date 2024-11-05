@@ -39,6 +39,7 @@ RUN pip3 install -r requirement.txt \
 
 # Create directory and copy wheel files
 RUN mkdir qb_libs
+RUN bash rebuild.sh
 COPY ./dist_packages/*.whl qb_libs/
 
 # Install QB utilities
