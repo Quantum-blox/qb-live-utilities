@@ -13,9 +13,9 @@ pipelines:
               echo $BITBUCKET_STEP_OIDC_TOKEN > $(pwd)/web-identity-token
             - >-
               aws ecr get-login-password 
-                --region ap-south-1
-                | docker login --username AWS --password-stdin 
-                  739275468734.dkr.ecr.ap-south-1.amazonaws.com
+              --region ap-south-1
+              | docker login --username AWS --password-stdin 
+              739275468734.dkr.ecr.ap-south-1.amazonaws.com
             - docker build -t 739275468734.dkr.ecr.ap-south-1.amazonaws.com/algo/base-image:latest .
             - >-
               docker tag algo/base-image:latest 
