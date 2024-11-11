@@ -24,3 +24,5 @@ pipelines:
             - docker push 739275468734.dkr.ecr.ap-south-1.amazonaws.com/algo/base-image:$BITBUCKET_BUILD_NUMBER
           services:
             - docker
+          caches:
+            - docker
