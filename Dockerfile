@@ -36,6 +36,7 @@ FROM chrome-setup AS python-setup
 # Copy and install Python requirements
 COPY requirement.txt requirement.txt
 RUN pip3 install -r requirement.txt \
+    && pip3 install build \
     && rm requirement.txt
 
 RUN mkdir /qb_libs \
