@@ -18,7 +18,7 @@ pipelines:
               739275468734.dkr.ecr.ap-south-1.amazonaws.com
             - docker build -t 739275468734.dkr.ecr.ap-south-1.amazonaws.com/algo/base-image:latest .
             - >-
-              docker tag algo/base-image:latest 
+              docker tag 739275468734.dkr.ecr.ap-south-1.amazonaws.com/algo/base-image:latest 
               739275468734.dkr.ecr.ap-south-1.amazonaws.com/algo/base-image:$BITBUCKET_BUILD_NUMBER
             - docker push 739275468734.dkr.ecr.ap-south-1.amazonaws.com/algo/base-image:latest
             - docker push 739275468734.dkr.ecr.ap-south-1.amazonaws.com/algo/base-image:$BITBUCKET_BUILD_NUMBER
