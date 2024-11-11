@@ -34,8 +34,10 @@ RUN wget -O /tmp/chromedriver.zip https://storage.googleapis.com/chrome-for-test
 # Stage 3: Python dependencies and final setup
 FROM chrome-setup AS python-setup
 # Copy and install Python requirements
-COPY requirement.txt requirement.txt
-RUN pip3 install -r requirement.txt \
+
+COPY . /build
+RUN cd /build \
+    && pip3 install -r requirement.txt \
     && pip3 install build \
     && rm requirement.txt
 
