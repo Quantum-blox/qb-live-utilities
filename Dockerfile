@@ -41,7 +41,8 @@ RUN cd /build \
     && pip3 install build \
     && rm requirement.txt
 
-RUN mkdir /qb_libs \
+RUN cd /build \
+    && mkdir /qb_libs \
     && python3 -m build \
     && cp dist/*.whl /qb_libs/
 
