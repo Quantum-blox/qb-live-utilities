@@ -18,6 +18,7 @@ ENV TZ=Asia/Kolkata
 
 FROM base-setup AS chrome-setup
 ARG CHROME_DRIVER_VERSION=127.0.6533.72
+
 #Install Chrome
 RUN wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add - \
     && sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google-chrome.list'
@@ -37,15 +38,12 @@ COPY requirement.txt requirement.txt
 RUN pip3 install -r requirement.txt \
     && rm requirement.txt
 
-# Create directory and copy wheel files
-RUN mkdir qb_libs
-RUN bash rebuild.sh
-COPY ./dist_packages/*.whl qb_libs/
+RUN mkdir /qb_libs \
+    && python3 -m build \
+    && cp dist/*.whl /qb_libs/
 
 # Install QB utilities
-RUN pip3 uninstall qb_libs/qb_utilities*.whl || true \
-    && pip3 install qb_libs/qb_utilities*.whl \
-    && pip3 uninstall -y kafka
+RUN pip3 install /qb_libs/qb_utilities*.whl 
 
 # Clean up unnecessary files and packages
 RUN apt-get clean \
