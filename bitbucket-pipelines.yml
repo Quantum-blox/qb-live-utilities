@@ -24,5 +24,3 @@ pipelines:
             - docker push 739275468734.dkr.ecr.ap-south-1.amazonaws.com/algo/qb-base-utilities:$BITBUCKET_BUILD_NUMBER
           services:
             - docker
-          caches:
-            - docker
