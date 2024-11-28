@@ -31,8 +31,8 @@ class TradeHandle:
 
         logging.info(f"Checking is_save T or F {is_save}")
 
-        # Save the trade to DB
-        if is_save:
-            trade.save()
-            logging.info(f"trade saved successfully {vars(trade)}")
+        # # Save the trade to DB
+        # if is_save:
+        #     trade.save()
+        #     logging.info(f"trade saved successfully {vars(trade)}")
         return trade

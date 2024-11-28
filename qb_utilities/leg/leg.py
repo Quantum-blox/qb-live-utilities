@@ -2,6 +2,7 @@ import json
 import logging
 from datetime import tzinfo
 from typing import List
+import psycopg2
 
 from qb_utilities.model.db_connector import DBConnector
 from qb_utilities.leg.leg_parameters import Target, Trail, StopLoss, WaitAndTrade, MultipleEntry
@@ -10,6 +11,7 @@ from qb_utilities.constants.OptionLegExecutorConstants import ClosestPremiumType
 from qb_utilities.constants.OptionLegExecutorConstants import EntryType
 from qb_utilities.instruments.instruments import Instruments
 from qb_utilities.utils.utils import Utils
+from qb_utilities.exception_handler.exceptions import SaveException
 
 
 class LegIteration:
@@ -50,6 +52,7 @@ class LegIteration:
                     self.lots, self.premium, self.direction, self.state)
             DBConnector.execute_query(query, data)
         except Exception as e:
+            raise SaveException(f"Failed to save/update the leg_iteration with key '{self.key}' to the database") from e
             logging.exception(e)
             return False
         return True
@@ -133,6 +136,7 @@ class Leg:
                 iteration.save()
 
         except Exception as e:
+            raise SaveException(f"Failed to save the leg with key '{self.key}' to the database") from e
             logging.exception(e)
             return False
         return True

@@ -6,6 +6,11 @@ from qb_utilities.config.config import KafkaConfig
 
 def subscribe(topic, listener):
     # Poll kafka
+    print("subscribe called !!!")
+
+    logging.info("subscribe called !!!")
+    logging.info(f'topic : {topic}')
+
     logging.debug(f'topic : {topic}')
     def poll():
         BOOTSTRAP_SERVERS = [KafkaConfig.URL]

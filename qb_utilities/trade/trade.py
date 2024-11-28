@@ -6,6 +6,7 @@ from qb_utilities.constants.ProductType import ProductType
 from qb_utilities.constants.OrderType import OrderType
 from qb_utilities.utils.utils import Utils
 from qb_utilities.orders.order import Order
+from qb_utilities.exception_handler.exceptions import SaveException
 import pickle
 
 class Trade:
@@ -173,6 +174,7 @@ class Trade:
             DBConnector.execute_query(query, data)
             return True
         except Exception as e:
+            raise SaveException(f"Failed to save/update the trade with key '{self.trade_id}' to the database") from e
             logging.exception(e)
             return False
 
