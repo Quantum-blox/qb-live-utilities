@@ -1,35 +1,32 @@
 import json
 from qb_utilities.model.db_connector import DBConnector
 from qb_utilities.logger import logging
+from qb_utilities.config.config import VisenDatabaseConfig
 
 class User:
-    def __init__(self, client_id: 'str', password: 'str', api_key: 'str', api_secret: 'str',  totp: 'str', broker: 'str', strategies: 'list', request_token=None, access_token=None):
-        self.client_id = client_id
+    # def __init__(self, client_id: 'str', password: 'str', api_key: 'str', api_secret: 'str',  totp: 'str', broker: 'str', strategies: 'list', request_token=None, access_token=None):
+    def __init__(self, broker_clientid: 'str', password: 'str', apikey: 'str', apisecret: 'str',  totp: 'str', brokername: 'str', strategies: 'list', request_token=None, access_token=None):
+        self.client_id = broker_clientid
         self.password = password
-        self.api_key = api_key
-        self.api_secret = api_secret
+        self.api_key = apikey
+        self.api_secret = apisecret
         self.request_token = request_token
         self.access_token = access_token
-        self.broker = broker
+        self.broker = brokername
         self.access_token_at = None
         self.totp = totp
         self.pin = None
-        self.strategies = strategies #self.get_user_subscription()         
+        self.strategies = strategies       
         
     @staticmethod
     def get_user_list():
         try:
-            query = """ SELECT client_id, password, api_key, api_secret, totp FROM users """
-            # records = DBConnector.execute_query(query)
-            
-            # records =[{ 'client_id' : 'ZH1892', 'password' : 'Harry@1823', 'api_secret': '320nqx1dlkl5knv3yw7ww7crxsxneaeo', 'totp': 'EPCMZ6HFJ4UALCXFTBY2FX34L4UILNHI', 'strategies' : ['TSS-NF', 'NIFTY-TSS'], 'broker' : 'zerodha', "api_key": "b5zgfra8wpvorjbg"}, 
-            #           { 'client_id' : 'RH1313', 'password' : 'Harry@1823', 'api_secret': '320nqx1dlkl5knv3yw7ww7crxsxneaeo', 'totp': 'EPCMZ6HFJ4UALCXFTBY2FX34L4UILNHI', 'strategies' : ['TSS-NF', 'option_buy'], 'broker' : 'zerodha', "api_key": "lgt0ypmpqoxl25mf"},
-            #           { 'client_id' : 'TEST01', 'password' : 'Harry@1823', 'api_secret': '320nqx1dlkl5knv3yw7ww7crxsxneaeo', 'totp': 'EPCMZ6HFJ4UALCXFTBY2FX34L4UILNHI', 'strategies' : ['TSS-NF', 'option_buy', 'BANKNIFTY-TSS'], 'broker' : 'zerodha', "api_key": "b5zgfra8wpvorjbg"}]  
-            
-            records =[{ 'client_id' : 'RH1313', 'password' : 'Harry@1823', 'api_secret': '320nqx1dlkl5knv3yw7ww7crxsxneaeo', 'totp': 'EPCMZ6HFJ4UALCXFTBY2FX34L4UILNHI', 'strategies' : ['TSS-NF', 'option_buy'], 'broker' : 'zerodha', "api_key": "lgt0ypmpqoxl25mf"}]  
-            
+            query = """SELECT get_active_broker_details()"""
+            records = DBConnector.execute_query(query, config=VisenDatabaseConfig)
+            records = records[0]['get_active_broker_details']
+
             objs = []
-            for record in records:
+            for record in records:               
                 objs.append(User(**record))
             return objs
             
@@ -78,7 +75,7 @@ class User:
     def get_user_access_token(self):
         try:
             query = """ SELECT access_token FROM user_zerodha_tokens WHERE user_id = %s; """
-            params = (self.user_id, )
+            params = (self.client_id, )
             records = DBConnector.execute_query(query, params)
             
             if records == None:
@@ -93,7 +90,7 @@ class User:
     def get_user_request_token(self):
         try:
             query = """ SELECT request_token FROM user_zerodha_tokens WHERE user_id = %s; """
-            params = (self.user_id, )
+            params = (self.client_id, )
             records = DBConnector.execute_query(query, params)
             
             if records == None:
@@ -108,10 +105,21 @@ class User:
     def set_user_access_token(self, access_token):
         try:
             query = """ UPDATE user_zerodha_tokens SET access_token = %s, access_token_created_at=now()  WHERE user_id = %s; """
-            params = (access_token, self.user_id, )
+            query = """ SELECT public.update_access_token( 'clientid', 'access token', 'request token';"""
+            params = (access_token, self.client_id, )
             DBConnector.execute_query(query, params)
             
         except Exception as e:
             logging.exception(e)
             return None
-
+        
+    def set_user_tokens(self, access_token, request_token):
+        try:
+            query = """ SELECT public.update_access_token( %s, %s, %s);"""
+            params = (self.client_id, access_token, request_token)
+            DBConnector.execute_query(query, params, config=VisenDatabaseConfig)
+            
+        except Exception as e:
+            logging.exception(e)
+            return None
+    

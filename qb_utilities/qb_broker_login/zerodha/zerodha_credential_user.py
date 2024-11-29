@@ -29,9 +29,7 @@ class QBZerodhaCredentialUser:
    
     def update(self):
         try:
-            # self.update_qb_credential('request_token', self.request_token)
-            # self.update_qb_credential('access_token', self.access_token)
-            self.__user.set_user_access_token(self.access_token)
+            self.__user.set_user_tokens(self.access_token, self.request_token)
         except Exception as e:
             logging.exception(e)
             
