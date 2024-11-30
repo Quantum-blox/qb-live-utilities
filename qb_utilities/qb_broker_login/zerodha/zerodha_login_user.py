@@ -2,6 +2,7 @@ from datetime import datetime
 from qb_utilities.logger import logging
 from .zerodha_credential_user import QBZerodhaCredentialUser
 from qb_utilities.broker_login.zerodha_broker.zerodha_broker import ZerodhaBroker
+from qb_utilities.users.user import User
 
 class QBZerodhaLoginUser:
     __instance = None
@@ -9,25 +10,30 @@ class QBZerodhaLoginUser:
 
     @staticmethod
     def get_instance(user):
-        if QBZerodhaLoginUser.__instance == None or QBZerodhaLoginUser.__instance.user.client_id != user.client_id:
-            QBZerodhaLoginUser(user)
+        return QBZerodhaLoginUser(user)
+    
+    @staticmethod
+    def get_handle(user:User):
+        broker_app_details = QBZerodhaCredentialUser.get_qb_zerodha_credential(user)
 
-        return QBZerodhaLoginUser.__instance
+        # Common KiteBroker class to get the broker handle;
+        zerodha_broker = ZerodhaBroker(
+            api_key=broker_app_details.api_key,
+            api_secret=broker_app_details.api_secret
+        )
+
+        zerodha_broker.init_kite_handle_from_access_token(
+            request_token=broker_app_details.request_token,
+            access_token=broker_app_details.access_token,
+            is_refresh=True
+        )        
+        return zerodha_broker.get_broker_handle()         
 
     def __init__(self, user):
         """Contructor for ZerodhaLogin
 
         Initiate the broker app details from database model
-
-        Raises:
-            Exception: ZerodhaLogin is singleton class. So if there is any attempt to 
-            create object other than getInstance method, exception will occur.
-        """
-        if QBZerodhaLoginUser.__instance != None:
-            raise Exception("This class is a singleton!")
-        else:
-            QBZerodhaLoginUser.__instance = self
-        
+        """        
         self.user = user
         self.broker_app_details = QBZerodhaCredentialUser.get_qb_zerodha_credential(user)
 
@@ -75,7 +81,7 @@ class QBZerodhaLoginUser:
                 request_token=self.broker_app_details.request_token,
                 access_token=self.broker_app_details.access_token,
                 is_refresh=True
-            )
+            )            
 
     def get_broker_handle(self):
         return self.__zerodha_broker.get_broker_handle()

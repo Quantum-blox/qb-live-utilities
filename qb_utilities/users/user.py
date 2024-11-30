@@ -2,10 +2,11 @@ import json
 from qb_utilities.model.db_connector import DBConnector
 from qb_utilities.logger import logging
 from qb_utilities.config.config import VisenDatabaseConfig
+from datetime import datetime
 
 class User:
     # def __init__(self, client_id: 'str', password: 'str', api_key: 'str', api_secret: 'str',  totp: 'str', broker: 'str', strategies: 'list', request_token=None, access_token=None):
-    def __init__(self, broker_clientid: 'str', password: 'str', apikey: 'str', apisecret: 'str',  totp: 'str', brokername: 'str', strategies: 'list', request_token=None, access_token=None):
+    def __init__(self, broker_clientid: 'str', password: 'str', apikey: 'str', apisecret: 'str',  totp: 'str', brokername: 'str', strategies: 'list', request_token=None, access_token=None, last_login=None):
         self.client_id = broker_clientid
         self.password = password
         self.api_key = apikey
@@ -13,7 +14,7 @@ class User:
         self.request_token = request_token
         self.access_token = access_token
         self.broker = brokername
-        self.access_token_at = None
+        self.access_token_at = datetime.strptime(last_login,'%Y-%m-%dT%H:%M:%S') 
         self.totp = totp
         self.pin = None
         self.strategies = strategies       
