@@ -28,7 +28,7 @@ class Ticker:
     consumer = None
     listeners = []
     running = False
-    topics = {'tick_nifty_optionChain', 'tick_bankNifty_optionChain'}
+    topics = {'ticks_nifty_optionChain_Socket', 'ticks_index_spot_future_Socket'}
     task = None
     # topic = f'tick_nifty_optionChain'
     # topic = f'tick_bankNifty_optionChain'
