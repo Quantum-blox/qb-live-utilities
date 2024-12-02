@@ -30,9 +30,6 @@ class Ticker:
     running = False
     topics = {'ticks_nifty_optionChain_Socket', 'ticks_index_spot_future_Socket'}
     task = None
-    # topic = f'tick_nifty_optionChain'
-    # topic = f'tick_bankNifty_optionChain'
-
 
     def init():
         BOOTSTRAP_SERVERS = [KafkaConfig.URL]
