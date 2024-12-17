@@ -15,6 +15,7 @@ class OrderInputParams:
     self.price = 0
     self.trigger_price = 0 # Applicable in case of SL order
     self.is_entry_order = True
+    self.strategy_id = -1 
 
   def isEntryOrder(self):
     return self.is_entry_order

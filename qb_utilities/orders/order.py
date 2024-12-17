@@ -1,8 +1,10 @@
 from qb_utilities.constants.OrderCategory import OrderCategory
 from qb_utilities.model.db_connector import DBConnector
 from qb_utilities.logger.logger import logging
-
 from qb_utilities.constants.OrderStatus import OrderStatus
+
+from qb_utilities.config.config import VisenDatabaseConfig
+import json
 
 class Order:
     def __init__(self, orderInputParams=None):
@@ -35,6 +37,8 @@ class Order:
         self.tag = None
         self.is_live = True
         self.transaction_type = None #BUY/SELL
+        self.strategy_id = None 
+        self.quant_id = None
 
     def save(self):
         try:
@@ -85,11 +89,151 @@ class Order:
                 self.exchange_order_id, self.instrument_token,
                 self.tag,
             )
-            DBConnector.execute_query(query, data)
+            # DBConnector.execute_query(query, data)
+            
+            ########## VISEN-DB ##########
+            
+            self.quant_id = Order.get_quantid(self.user_id)
+            if self.quant_id == None:
+                return False      
+            # p_orderid, p_category,  p_tradeid (UUID),
+            # p_quantid, p_broker_clientid, p_tradingsymbol, p_exchange,
+            # p_producttype, p_ordertype, p_price,
+            # p_triggerprice, p_quantity, p_orderstatus,
+            # p_averageprice, p_filledquantity, 
+            # p_pendingquantity, p_orderplacetimestamp,
+            # p_lastorderupdatetimestamp, p_message,
+            # p_exchangeorderid, p_instrumenttoken,
+            # p_tag,p_strategyid      
+            
+            query = """ SELECT insert_update_liveorder(
+                            %s, %s, %s, 
+                            %s, %s, %s, %s,
+                            %s, %s, %s,
+                            %s, %s, %s, 
+                            %s, %s,
+                            %s, %s, 
+                            %s, %s,
+                            %s, %s,
+                            %s, %s
+                            )
+                """
+           
+            data = (
+                self.order_id, self.category, self.trade_id,
+                self.quant_id, self.user_id, self.tradingsymbol, self.exchange,
+                self.product_type, self.order_type, self.price,
+                self.trigger_price, self.quantity, self.order_status,
+                self.average_price, self.filled_quantity,
+                self.pending_quantity, str(self.order_place_timestamp),
+                str(self.last_order_update_timestamp), self.message,
+                self.exchange_order_id, self.instrument_token,
+                self.tag, self.strategy_id
+            )
+            DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
+            
+            ########## VISEN-DB ########## 
+            
             return True
         except Exception as e:
             logging.exception(e)
             return False
+        
+    def serialize(self):
+        return json.dumps(self, default=lambda o: o.__dict__,)
+    
+    @staticmethod
+    def deserialise(obj_string):
+        order = Order()
+        order_dict = json.loads(obj_string)
+        order.load_from_dict(order_dict)
+        return order
+    
+    ####### SIMULATION TESING - SHOULD BE REMOVED LATER - BALA ######################
+    @staticmethod
+    def build_static_orders(strategy_id):
+        orders = []
+        list_orders = {}  
+        #"241106200701018"
+        list_orders["4"] = [{"account_id":"RH1313","unfilled_quantity":0,"checksum":"","placed_by":"RH1313","order_id":"241106200701888","exchange_order_id":"1200000060784321","parent_order_id":"NULL","status":"OPEN","status_message":"NULL","status_message_raw":"NULL","order_timestamp":"2024-11-06 10:15:46","exchange_update_timestamp":"2024-11-06 10:15:46","exchange_timestamp":"2024-11-06 10:15:46","variety":"regular","exchange":"NFO","tradingsymbol":"NIFTY24N0724500CE","instrument_token":12139522,"order_type":"LIMIT","transaction_type":"BUY","validity":"DAY","product":"NRML","quantity":25,"disclosed_quantity":0,"price":1,"trigger_price":0,"average_price":0,"filled_quantity":0,"pending_quantity":25,"cancelled_quantity":0,"market_protection":0,"meta":{},"tag":"NULL","guid":"106206X8czub2p16oER"},
+        {"account_id":"ZH1892","unfilled_quantity":0,"checksum":"","placed_by":"ZH1892","order_id":"241106200701234","exchange_order_id":"1200000060784322","parent_order_id":"NULL","status":"OPEN","status_message":"NULL","status_message_raw":"NULL","order_timestamp":"2024-11-06 10:15:46","exchange_update_timestamp":"2024-11-06 10:15:46","exchange_timestamp":"2024-11-06 10:15:46","variety":"regular","exchange":"NFO","tradingsymbol":"NIFTY24N0724500CE","instrument_token":12139266,"order_type":"LIMIT","transaction_type":"BUY","validity":"DAY","product":"NRML","quantity":25,"disclosed_quantity":0,"price":1,"trigger_price":0,"average_price":0,"filled_quantity":0,"pending_quantity":25,"cancelled_quantity":0,"market_protection":0,"meta":{},"tag":"NULL","guid":"106206X8czub2p16oER"}]
+        
+        list_orders["3"] = [
+        {"account_id":"ZH1892","unfilled_quantity":0,"checksum":"","placed_by":"ZH1892","order_id":"241106200701235","exchange_order_id":"1200000060784322","parent_order_id":"NULL","status":"OPEN","status_message":"NULL","status_message_raw":"NULL","order_timestamp":"2024-11-06 10:15:46","exchange_update_timestamp":"2024-11-06 10:15:46","exchange_timestamp":"2024-11-06 10:15:46","variety":"regular","exchange":"NFO","tradingsymbol":"NIFTY24N0724500CE","instrument_token":12139010,"order_type":"LIMIT","transaction_type":"BUY","validity":"DAY","product":"NRML","quantity":25,"disclosed_quantity":0,"price":1,"trigger_price":0,"average_price":0,"filled_quantity":0,"pending_quantity":25,"cancelled_quantity":0,"market_protection":0,"meta":{},"tag":"NULL","guid":"106206X8czub2p16oER"},
+        {"account_id":"RH1313","unfilled_quantity":0,"checksum":"","placed_by":"RH1313","order_id":"241106200701019","exchange_order_id":"1200000060784321","parent_order_id":"NULL","status":"OPEN","status_message":"NULL","status_message_raw":"NULL","order_timestamp":"2024-11-06 10:15:46","exchange_update_timestamp":"2024-11-06 10:15:46","exchange_timestamp":"2024-11-06 10:15:46","variety":"regular","exchange":"NFO","tradingsymbol":"NIFTY24N0724500CE","instrument_token":12139778,"order_type":"LIMIT","transaction_type":"BUY","validity":"DAY","product":"NRML","quantity":25,"disclosed_quantity":0,"price":1,"trigger_price":0,"average_price":0,"filled_quantity":0,"pending_quantity":25,"cancelled_quantity":0,"market_protection":0,"meta":{},"tag":"NULL","guid":"106206X8czub2p16oER"},
+        {"account_id":"RH1313","unfilled_quantity":0,"checksum":"","placed_by":"RH1313","order_id":"241106200701020","exchange_order_id":"1200000060784321","parent_order_id":"NULL","status":"OPEN","status_message":"NULL","status_message_raw":"NULL","order_timestamp":"2024-11-06 10:15:46","exchange_update_timestamp":"2024-11-06 10:15:46","exchange_timestamp":"2024-11-06 10:15:46","variety":"regular","exchange":"NFO","tradingsymbol":"NIFTY24N0724500CE","instrument_token":12139778,"order_type":"LIMIT","transaction_type":"BUY","validity":"DAY","product":"NRML","quantity":25,"disclosed_quantity":0,"price":5,"trigger_price":0,"average_price":0,"filled_quantity":0,"pending_quantity":25,"cancelled_quantity":0,"market_protection":0,"meta":{},"tag":"NULL","guid":"106206X8czub2p16oER"}]
+        
+        trade_ids = {}
+        trade_ids["4"] = '1f34e376-d55e-4dd6-9cbf-354a2b313f88'
+        trade_ids["3"] = '1f34e376-d55e-4dd6-9cbf-354a2b313f89'
+        
+        if not list_orders.__contains__(strategy_id):
+            return orders
+               
+        for order in list_orders[strategy_id]:
+            ord = Order()
+            ord.user_id =  order["account_id"]
+            ord.instrument_token = order["instrument_token"]
+            ord.transaction_type = order["transaction_type"]
+            ord.order_status = OrderStatus.OPEN 
+            ord.trade_id = trade_ids[strategy_id]
+            ord.order_id = order["order_id"]
+            ord.strategy_id = strategy_id
+            orders.append(ord)
+            
+        orders[0].save()
+            
+        return orders     
+    
+    ####### SIMULATION TESING - SHOULD BE REMOVED LATER - BALA ######################
+    
+    @staticmethod
+    def get_live_orders_by_strategy_id(strategy_id):       
+        query = """select get_liveorders_by_strategy(%s) """
+        params = (strategy_id)
+        records = DBConnector.execute_query(query, params, config=VisenDatabaseConfig)
+        records = records[0]['get_liveorders_by_strategy']
+        orders = []
+        if records:
+            for record in records:
+                order = Order()
+                order.is_live = True            
+                order.load_from_dict(record)
+                # order.instrument_token = int(order.instrument_token)
+                order.price = float(order.price) if order.price else 0
+                orders.append(order)
+                    
+        return orders
+    
+    @staticmethod
+    def get_quantid(client_id):
+        """
+        Retrieves quant ID based on client ID.
+
+        Args:
+            client_id (str): The client ID.
+
+        Returns:
+            quant_id (str)
+        """
+        try:
+            # Query with placeholders for security
+            query = """select get_quantid_by_name(%s)"""
+            params = (str(client_id),)  # Pass parameters in a tuple
+            # Fetch results from the database
+            records = DBConnector.execute_query(query, params, config=VisenDatabaseConfig)
+            if records:
+                return records[0]['get_quantid_by_name']["quantid"]
+            else:
+                raise ValueError("No data returned for the given strategy_name and client_id.")
+            
+            return None
+        
+        except Exception as e:
+            print(f"Error while fetching strategy and quant IDs: {e}")
+            return None
+
+
 
     @staticmethod
     def get_order_by_id(order_id, user_id):
@@ -265,3 +409,6 @@ class Order:
 
         delete_query = """DELETE FROM live_orders"""
         DBConnector.execute_query(delete_query)
+        
+        
+Order.build_static_orders('4')
