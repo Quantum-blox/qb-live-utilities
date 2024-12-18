@@ -89,23 +89,14 @@ class Order:
                 self.exchange_order_id, self.instrument_token,
                 self.tag,
             )
-            # DBConnector.execute_query(query, data)
+            DBConnector.execute_query(query, data)
             
             ########## VISEN-DB ##########
             
             self.quant_id = Order.get_quantid(self.user_id)
             if self.quant_id == None:
                 return False      
-            # p_orderid, p_category,  p_tradeid (UUID),
-            # p_quantid, p_broker_clientid, p_tradingsymbol, p_exchange,
-            # p_producttype, p_ordertype, p_price,
-            # p_triggerprice, p_quantity, p_orderstatus,
-            # p_averageprice, p_filledquantity, 
-            # p_pendingquantity, p_orderplacetimestamp,
-            # p_lastorderupdatetimestamp, p_message,
-            # p_exchangeorderid, p_instrumenttoken,
-            # p_tag,p_strategyid      
-            
+
             query = """ SELECT insert_update_liveorder(
                             %s, %s, %s, 
                             %s, %s, %s, %s,
@@ -122,12 +113,12 @@ class Order:
             data = (
                 self.order_id, self.category, self.trade_id,
                 self.quant_id, self.user_id, self.tradingsymbol, self.exchange,
-                self.product_type, self.order_type, self.price,
+                self.product_type, self.order_type, str(self.price),
                 self.trigger_price, self.quantity, self.order_status,
                 self.average_price, self.filled_quantity,
                 self.pending_quantity, str(self.order_place_timestamp),
                 str(self.last_order_update_timestamp), self.message,
-                self.exchange_order_id, self.instrument_token,
+                self.exchange_order_id, str(self.instrument_token),
                 self.tag, self.strategy_id
             )
             DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
@@ -181,7 +172,7 @@ class Order:
             ord.strategy_id = strategy_id
             orders.append(ord)
             
-        orders[0].save()
+        # orders[0].save()
             
         return orders     
     
@@ -411,4 +402,4 @@ class Order:
         DBConnector.execute_query(delete_query)
         
         
-Order.build_static_orders('4')
+# Order.build_static_orders('4')
