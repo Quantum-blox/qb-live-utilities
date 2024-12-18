@@ -18,7 +18,7 @@ class User:
         self.totp = totp
         self.pin = None
         self.strategies = strategies'''
-    def init(self, broker_clientid: 'str', password: 'str', apikey: 'str', apisecret: 'str',  totp: 'str', brokername: 'str', strategies: 'list', strategies_id: 'list', request_token=None, access_token=None, last_login=None):
+    def __init__(self, broker_clientid: 'str', password: 'str', apikey: 'str', apisecret: 'str',  totp: 'str', brokername: 'str', strategies: 'list', strategies_id: 'list', request_token=None, access_token=None, last_login=None):
         self.client_id = broker_clientid
         self.password = password
         self.api_key = apikey
