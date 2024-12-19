@@ -237,6 +237,18 @@ class Order:
         return order
     
     @staticmethod
+    def get_all_live_orders():
+        query = """SELECT get_liveorders()"""
+        records = DBConnector.execute_query(query, config=VisenDatabaseConfig)
+        records = records[0]['get_liveorders']
+        orders = []
+        for record in records:
+            order = Order()
+            order.load_from_dict(record)
+            orders.append(order)
+        return orders
+    
+    @staticmethod
     def get_live_order_by_id(order_id, user_id):
         query = """SELECT * FROM live_orders WHERE order_id = %s and user_id = %s"""
         param = (order_id, user_id)
