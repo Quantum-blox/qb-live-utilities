@@ -3,7 +3,7 @@ from qb_utilities.constants.Segment import Segment
 from qb_utilities.constants.ProductType import ProductType
 
 class OrderInputParams:
-  def __init__(self, tradingsymbol):
+  def __init__(self, tradingsymbol, user_id, trading_id, strategy_id):
     self.exchange = "NSE" # default
     self.isFnO = False
     self.segment = Segment.EQUITY # default
@@ -14,8 +14,10 @@ class OrderInputParams:
     self.qty = 0
     self.price = 0
     self.trigger_price = 0 # Applicable in case of SL order
-    self.is_entry_order = True
-    self.strategy_id = -1 
+    self.is_entry_order = True   
+    self.strategy_id = strategy_id
+    self.trading_id = trading_id
+    self.user_id = user_id
 
   def isEntryOrder(self):
     return self.is_entry_order

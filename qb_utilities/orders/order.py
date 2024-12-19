@@ -29,15 +29,15 @@ class Order:
         self.message = None
         # this will help us differentiate if an order is entry/sl order
         self.is_entry_order = False  # orderInputParams.is_entry_order
-        self.user_id = None
-        self.trade_id = None
+        self.user_id = orderInputParams.user_id if orderInputParams != None else None
+        self.trade_id = orderInputParams.trade_id if orderInputParams != None else -1
         self.category = None
         self.exchange_order_id = None
         self.instrument_token = None
         self.tag = None
         self.is_live = True
-        self.transaction_type = None #BUY/SELL
-        self.strategy_id = None 
+        self.transaction_type = None #BUY/SELL  
+        self.strategy_id = orderInputParams.strategy_id if orderInputParams != None else -1
         self.quant_id = None
 
     def save(self):
