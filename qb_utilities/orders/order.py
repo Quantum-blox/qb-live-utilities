@@ -42,54 +42,54 @@ class Order:
 
     def save(self):
         try:
-            query = """ INSERT INTO live_orders(
-                    order_id, category, trade_id, 
-                    user_id, tradingsymbol, exchange,
-                    product_type, order_type, price, 
-                    trigger_price, quantity, order_status,
-                    average_price, filled_quantity, 
-                    pending_quantity, order_place_timestamp, 
-                    last_order_update_timestamp, message, 
-                    exchange_order_id, instrument_token,
-                    tag
-                )
-                VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                ON CONFLICT(order_id)
-                DO
-                UPDATE SET order_id = EXCLUDED.order_id,
-                    category = EXCLUDED.category,
-                    trade_id = EXCLUDED.trade_id,
-                    user_id = EXCLUDED.user_id,
-                    tradingsymbol = EXCLUDED.tradingsymbol,
-                    exchange = EXCLUDED.exchange,
-                    product_type = EXCLUDED.product_type,
-                    order_type = EXCLUDED.order_type,
-                    price = EXCLUDED.price,
-                    trigger_price = EXCLUDED.trigger_price,
-                    quantity = EXCLUDED.quantity,
-                    order_status = EXCLUDED.order_status,
-                    average_price = EXCLUDED.average_price,
-                    filled_quantity = EXCLUDED.filled_quantity,
-                    pending_quantity = EXCLUDED.pending_quantity,
-                    order_place_timestamp = EXCLUDED.order_place_timestamp,
-                    last_order_update_timestamp = EXCLUDED.last_order_update_timestamp,
-                    message = EXCLUDED.message,
-                    exchange_order_id = EXCLUDED.exchange_order_id,
-                    instrument_token = EXCLUDED.instrument_token,
-                    tag = EXCLUDED.tag
-                """
-            data = (
-                self.order_id, self.category, self.trade_id,
-                self.user_id, self.tradingsymbol, self.exchange,
-                self.product_type, self.order_type, self.price,
-                self.trigger_price, self.quantity, self.order_status,
-                self.average_price, self.filled_quantity,
-                self.pending_quantity, str(self.order_place_timestamp),
-                str(self.last_order_update_timestamp), self.message,
-                self.exchange_order_id, self.instrument_token,
-                self.tag,
-            )
-            DBConnector.execute_query(query, data)
+            # query = """ INSERT INTO live_orders(
+            #         order_id, category, trade_id, 
+            #         user_id, tradingsymbol, exchange,
+            #         product_type, order_type, price, 
+            #         trigger_price, quantity, order_status,
+            #         average_price, filled_quantity, 
+            #         pending_quantity, order_place_timestamp, 
+            #         last_order_update_timestamp, message, 
+            #         exchange_order_id, instrument_token,
+            #         tag
+            #     )
+            #     VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            #     ON CONFLICT(order_id)
+            #     DO
+            #     UPDATE SET order_id = EXCLUDED.order_id,
+            #         category = EXCLUDED.category,
+            #         trade_id = EXCLUDED.trade_id,
+            #         user_id = EXCLUDED.user_id,
+            #         tradingsymbol = EXCLUDED.tradingsymbol,
+            #         exchange = EXCLUDED.exchange,
+            #         product_type = EXCLUDED.product_type,
+            #         order_type = EXCLUDED.order_type,
+            #         price = EXCLUDED.price,
+            #         trigger_price = EXCLUDED.trigger_price,
+            #         quantity = EXCLUDED.quantity,
+            #         order_status = EXCLUDED.order_status,
+            #         average_price = EXCLUDED.average_price,
+            #         filled_quantity = EXCLUDED.filled_quantity,
+            #         pending_quantity = EXCLUDED.pending_quantity,
+            #         order_place_timestamp = EXCLUDED.order_place_timestamp,
+            #         last_order_update_timestamp = EXCLUDED.last_order_update_timestamp,
+            #         message = EXCLUDED.message,
+            #         exchange_order_id = EXCLUDED.exchange_order_id,
+            #         instrument_token = EXCLUDED.instrument_token,
+            #         tag = EXCLUDED.tag
+            #     """
+            # data = (
+            #     self.order_id, self.category, self.trade_id,
+            #     self.user_id, self.tradingsymbol, self.exchange,
+            #     self.product_type, self.order_type, self.price,
+            #     self.trigger_price, self.quantity, self.order_status,
+            #     self.average_price, self.filled_quantity,
+            #     self.pending_quantity, str(self.order_place_timestamp),
+            #     str(self.last_order_update_timestamp), self.message,
+            #     self.exchange_order_id, self.instrument_token,
+            #     self.tag,
+            # )
+            # DBConnector.execute_query(query, data)
             
             ########## VISEN-DB ##########
             
