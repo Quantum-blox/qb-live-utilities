@@ -293,7 +293,7 @@ class Order:
         return entry_order, sl_order
 
     @staticmethod
-    def get_all_live_orders(user_id):
+    def get_all_live_orders_1(user_id):
         query = """SELECT * FROM live_orders WHERE user_id = %s"""
         param = (user_id,)
         records = DBConnector.fetchall(query, param)
