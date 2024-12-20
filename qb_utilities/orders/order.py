@@ -111,6 +111,16 @@ class Order:
                             )
                 """
            
+            # logging.warning(f"Order Packet Params : {self.order_id}, {self.category}, {self.trade_id},
+            #     {self.quant_id}, {self.user_id}, {self.tradingsymbol}, {self.exchange},
+            #     {self.product_type}, self.order_type}, {str(self.price)},
+            #     {self.trigger_price}, {self.quantity}, {self.order_status},
+            #     {self.average_price}, {self.filled_quantity},
+            #     {self.pending_quantity}, {str(self.order_place_timestamp)},
+            #     {str(self.last_order_update_timestamp)}, {self.message},
+            #     {self.exchange_order_id}, {str(self.instrument_token)},
+            #     {self.tag}, {self.strategy_id}")
+            
             data = (
                 self.order_id, self.category, self.trade_id,
                 self.quant_id, self.user_id, self.tradingsymbol, self.exchange,
@@ -120,7 +130,7 @@ class Order:
                 self.pending_quantity, str(self.order_place_timestamp),
                 str(self.last_order_update_timestamp), self.message,
                 self.exchange_order_id, str(self.instrument_token),
-                self.tag, self.strategy_id
+                self.tag, str(self.strategy_id)
             )
             DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
             logging.warning(f"Live order inserted successfully for order-id{self.order_id}")
@@ -171,6 +181,8 @@ class Order:
             ord.order_status = OrderStatus.OPEN 
             ord.trade_id = trade_ids[strategy_id]
             ord.order_id = order["order_id"]
+            ord.order_place_timestamp = '123455'
+            ord.last_order_update_timestamp = '123456'
             ord.strategy_id = strategy_id
             orders.append(ord)
             
@@ -264,7 +276,12 @@ class Order:
         if fields == None:
             return
         for key in fields:
-            setattr(self, key, fields[key])
+            if (key == 'status'):
+                setattr(self, 'order_status', fields[key])
+            elif (key == 'account_id'):
+                setattr(self, 'user_id', fields[key])
+            else:
+                setattr(self, key, fields[key])
 
     @staticmethod
     def get_entry_order_by_trade_id(trade_id, user_id):
