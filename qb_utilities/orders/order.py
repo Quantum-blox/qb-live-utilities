@@ -97,11 +97,12 @@ class Order:
             # DBConnector.execute_query(query, data)
             
             ########## VISEN-DB ##########
-            logging.warning(f"Getting qunat ID for order-id{self.user_id}")            
-            self.quant_id = Order.get_quantid(self.user_id)
-            logging.warning(f"qunat ID taken : {self.quant_id}")
-            if self.quant_id == None:
-                return False      
+            if self.quant_id == None:         
+                self.quant_id = Order.get_quantid(self.user_id)
+                logging.warning(f"Quant ID taken : {self.quant_id} for user-id {self.user_id}")
+                if self.quant_id == None:
+                    logging.warning(f"Quant ID NOT found for user-id {self.user_id}")
+                    return False      
 
             query = """ SELECT insert_update_liveorder(
                             %s, %s, %s, 
