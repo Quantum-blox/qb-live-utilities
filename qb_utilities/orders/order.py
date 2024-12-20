@@ -2,6 +2,7 @@ from qb_utilities.constants.OrderCategory import OrderCategory
 from qb_utilities.model.db_connector import DBConnector
 from qb_utilities.logger.logger import logging
 from qb_utilities.constants.OrderStatus import OrderStatus
+from qb_utilities.constants.Direction import Direction
 
 from qb_utilities.config.config import VisenDatabaseConfig
 import json
@@ -10,7 +11,7 @@ class Order:
     def __init__(self, orderInputParams=None):
         self.tradingsymbol = orderInputParams.tradingsymbol if orderInputParams != None else ""
         self.exchange = orderInputParams.exchange if orderInputParams != None else "NSE"
-        self.product_type = orderInputParams.product_type if orderInputParams != None else ""
+        self.product_type = orderInputParams.product_type if orderInputParams != None else "" #'product'
         # LIMIT/MARKET/SL-LIMIT/SL-MARKET
         self.order_type = orderInputParams.order_type if orderInputParams != None else ""
         self.price = orderInputParams.price if orderInputParams != None else 0
@@ -18,25 +19,29 @@ class Order:
         self.trigger_price = orderInputParams.trigger_price if orderInputParams != None else 0
         self.quantity = orderInputParams.qty if orderInputParams != None else 0
         self.order_id = None  # The order id received from broker after placing the order
-        self.order_status = OrderStatus.CREATED  # One of the status defined in ordermgmt.order_status
+        self.order_status = OrderStatus.CREATED  # One of the status defined in ordermgmt.order_status #'status'
         self.average_price = 0  # Average price at which the order is filled
         self.filled_quantity = 0  # Filled quantity
         self.pending_quantity = 0  # Qty - Filled quantity
-        self.order_place_timestamp = None  # Timestamp when the order is placed
+        self.order_place_timestamp = None  # Timestamp when the order is placed #ref_src
         # Applicable if you modify the order Ex: Trailing SL
-        self.last_order_update_timestamp = None
+        self.last_order_update_timestamp = None #ref_src
         # In case any order rejection or any other error save the response from broker in this field
-        self.message = None
+        self.message = None                                                                         #'status_message'
         # this will help us differentiate if an order is entry/sl order
-        self.is_entry_order = False  # orderInputParams.is_entry_order
-        self.user_id = orderInputParams.user_id if orderInputParams != None else None
-        self.trade_id = orderInputParams.trade_id if orderInputParams != None else -1
-        self.category = None
+        self.is_entry_order = orderInputParams.is_entry_order if orderInputParams != None else False #ref_src
+        self.user_id = orderInputParams.user_id if orderInputParams != None else None #'account_id'
+        self.trade_id = orderInputParams.trade_id if orderInputParams != None else -1 #ref_src
+        self.category = OrderCategory.ENTRY_ORDER if self.is_entry_order else OrderCategory.SL_ORDER
         self.exchange_order_id = None
         self.instrument_token = None
         self.tag = None
-        self.is_live = True
-        self.transaction_type = None #BUY/SELL  
+        self.is_live = True #ref_src        
+        if orderInputParams != None:
+            if orderInputParams.direction == Direction.LONG:
+                self.transaction_type = 'BUY'
+            elif orderInputParams.direction == Direction.SHORT:
+                self.transaction_type = 'SELL' 
         self.strategy_id = orderInputParams.strategy_id if orderInputParams != None else -1
         self.quant_id = None
 
@@ -272,16 +277,30 @@ class Order:
         order.load_from_dict(fields)
         return order
 
-    def load_from_dict(self, fields):
+    def load_from_dict(self, fields, old_order=None):
         if fields == None:
             return
         for key in fields:
             if (key == 'status'):
                 setattr(self, 'order_status', fields[key])
             elif (key == 'account_id'):
-                setattr(self, 'user_id', fields[key])
+                setattr(self, 'user_id', fields[key])       
+            elif (key == 'product'):
+                setattr(self, 'product_type', fields[key])
+            elif (key == 'status_message'):
+                setattr(self, 'message', fields[key])
             else:
                 setattr(self, key, fields[key])
+                
+        if old_order != None:
+            self.is_entry_order = old_order.is_entry_order            
+            self.category = OrderCategory.ENTRY_ORDER if old_order.is_entry_order else OrderCategory.SL_ORDER
+            self.order_place_timestamp = old_order.order_place_timestamp
+            self.last_order_update_timestamp = old_order.last_order_update_timestamp
+            self.trade_id = old_order.trade_id
+            self.is_live = old_order.is_live
+            self.strategy_id = old_order.strategy_id
+            self.quant_id = old_order.quant_id
 
     @staticmethod
     def get_entry_order_by_trade_id(trade_id, user_id):
