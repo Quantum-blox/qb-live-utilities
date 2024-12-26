@@ -2,6 +2,7 @@ from qb_utilities.constants.OrderCategory import OrderCategory
 from qb_utilities.model.db_connector import DBConnector
 from qb_utilities.logger.logger import logging
 from qb_utilities.constants.OrderStatus import OrderStatus
+from qb_utilities.constants.OrderType import OrderType
 from qb_utilities.constants.Direction import Direction
 
 from qb_utilities.config.config import VisenDatabaseConfig
@@ -293,9 +294,19 @@ class Order:
             else:
                 setattr(self, key, fields[key])
                 
-        if old_order != None:
+        if (fields['order_type'] == OrderType.SL or fields['order_type'] == OrderType.SL_LIMIT or fields['order_type'] == OrderType.SL_MARKET):                 
+            self.is_entry_order = False           
+            self.category = OrderCategory.SL_ORDER
+        else:
+            self.is_entry_order = True           
+            self.category = OrderCategory.ENTRY_ORDER
+                
+        if old_order != None: 
+            # ****** SHOULD BE REVISITED ********************
             self.is_entry_order = old_order.is_entry_order            
             self.category = OrderCategory.ENTRY_ORDER if old_order.is_entry_order else OrderCategory.SL_ORDER
+             # ****** SHOULD BE REVISITED ********************
+             
             self.order_place_timestamp = old_order.order_place_timestamp
             self.last_order_update_timestamp = old_order.last_order_update_timestamp
             self.trade_id = old_order.trade_id
