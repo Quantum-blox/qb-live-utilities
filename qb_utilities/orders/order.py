@@ -29,7 +29,7 @@ class Order:
         # In case any order rejection or any other error save the response from broker in this field
         self.message = None                                                                         #'status_message'
         # this will help us differentiate if an order is entry/sl order
-        self.is_entry_order = orderInputParams.is_entry_order if orderInputParams != None else False #ref_src
+        self.is_entry_order = orderInputParams.is_entry_order if orderInputParams != None else True #ref_src
         self.user_id = orderInputParams.user_id if orderInputParams != None else None #'account_id'
         self.trade_id = orderInputParams.trade_id if orderInputParams != None else -1 #ref_src
         self.category = OrderCategory.ENTRY_ORDER if self.is_entry_order else OrderCategory.SL_ORDER
