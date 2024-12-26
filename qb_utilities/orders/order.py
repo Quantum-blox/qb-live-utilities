@@ -113,7 +113,7 @@ class Order:
                             %s, %s, 
                             %s, %s,
                             %s, %s,
-                            %s, %s
+                            %s, %s, %s
                             )
                 """
            
@@ -136,7 +136,7 @@ class Order:
                 self.pending_quantity, str(self.order_place_timestamp),
                 str(self.last_order_update_timestamp), self.message,
                 self.exchange_order_id, str(self.instrument_token),
-                self.tag, str(self.strategy_id)
+                self.tag, str(self.strategy_id), self.transaction_type
             )
             DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
             logging.warning(f"Live order inserted successfully for order-id{self.order_id}")
