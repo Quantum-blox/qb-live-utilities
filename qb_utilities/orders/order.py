@@ -131,7 +131,7 @@ class Order:
             data = (
                 self.order_id, self.category, self.trade_id,
                 self.quant_id, self.user_id, self.tradingsymbol, self.exchange,
-                self.product_type, self.order_type, str(self.price),
+                self.product_type, self.order_type, self.price,
                 self.trigger_price, self.quantity, self.order_status,
                 self.average_price, self.filled_quantity,
                 self.pending_quantity, str(self.order_place_timestamp),
@@ -465,3 +465,5 @@ class Order:
         
         
 # Order.build_static_orders('4')
+
+# Order.get_all_live_orders()
