@@ -5,3 +5,6 @@ class Msg:
     NEW_TRADE = 'new_trade'
     CANCEL_TRADE = 'cancel_trade'
     
+    ############# BROKER MESSAGE CATEGORY #############
+    BROKER_ORDER_UPDATE = "broker_order_update"
+    
