@@ -50,7 +50,8 @@ class Order:
         self.trade_id = (
             orderInputParams.trade_id if orderInputParams != None else -1
         )  # ref_src
-        self.category = orderInputParams.category
+        # Review: To check if this assigment is right Order.get_all_live_orders()
+        self.category = orderInputParams.category if orderInputParams != None else None
         self.exchange_order_id = None
         self.instrument_token = None
         self.tag = None
