@@ -51,7 +51,7 @@ class Order:
             orderInputParams.trade_id if orderInputParams != None else -1
         )  # ref_src
         # Review: To check if this assigment is right Order.get_all_live_orders()
-        self.category = orderInputParams.category if orderInputParams != None else None
+        self.category = orderInputParams.category if orderInputParams != None else OrderCategory.ENTRY_ORDER
         self.exchange_order_id = None
         self.instrument_token = None
         self.tag = None
@@ -511,27 +511,8 @@ class Order:
             else:
                 setattr(self, key, fields[key])
 
-        if (
-            fields["order_type"] == OrderType.SL
-            or fields["order_type"] == OrderType.SL_LIMIT
-            or fields["order_type"] == OrderType.SL_MARKET
-        ):
-            # self.is_entry_order = False
-            self.category = OrderCategory.SL_ORDER
-        else:
-            # self.is_entry_order = True
-            self.category = OrderCategory.ENTRY_ORDER
-
         if old_order != None:
-            # ****** SHOULD BE REVISITED ********************
-            # self.is_entry_order = old_order.is_entry_order
             self.category = old_order.category
-            # (
-            #     OrderCategory.ENTRY_ORDER
-            #     if old_order.category == OrderCategory.ENTRY_ORDER
-            #     else OrderCategory.SL_ORDER
-            # )
-            # ****** SHOULD BE REVISITED ********************
             self.order_place_timestamp = old_order.order_place_timestamp
             self.last_order_update_timestamp = old_order.last_order_update_timestamp
             self.trade_id = old_order.trade_id
