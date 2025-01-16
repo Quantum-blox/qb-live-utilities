@@ -244,51 +244,73 @@ class Utils:
         lastDay = calendar.monthrange(year, month)[1]
         datetimeExpiryDay = datetime(year, month, lastDay)
         logging.info(f'datetimeExpiryDay {datetimeExpiryDay}')
-        if inputSymbol == 'NIFTY':
-            while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
-                datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+        while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
+            datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+            logging.info(
+                f'datetimeExpiryDay1 {datetimeExpiryDay}{datetimeObj}')
+
+            # Check if datetimeExpiryDay is already completed
+            if datetimeExpiryDay.date() < datetimeObj.date():
+                # Move to the next month
+                next_month = month + 1 if month < 12 else 1
+                next_year = year if month < 12 else year + 1
+                lastDay_next_month = calendar.monthrange(
+                    next_year, next_month)[1]
+                datetimeExpiryDay = datetime(
+                    next_year, next_month, lastDay_next_month)
+
+                # Find the last Thursday of the next month
+                while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
+                    datetimeExpiryDay = datetimeExpiryDay - \
+                                        timedelta(days=1)
                 logging.info(
-                    f'datetimeExpiryDay1 {datetimeExpiryDay}{datetimeObj}')
+                    f'Adjusted to last Thursday of next month: {datetimeExpiryDay}')
 
-                # Check if datetimeExpiryDay is already completed
-                if datetimeExpiryDay.date() < datetimeObj.date():
-                    # Move to the next month
-                    next_month = month + 1 if month < 12 else 1
-                    next_year = year if month < 12 else year + 1
-                    lastDay_next_month = calendar.monthrange(
-                        next_year, next_month)[1]
-                    datetimeExpiryDay = datetime(
-                        next_year, next_month, lastDay_next_month)
+        # if inputSymbol == 'NIFTY':
+        #     while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
+        #         datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+        #         logging.info(
+        #             f'datetimeExpiryDay1 {datetimeExpiryDay}{datetimeObj}')
+        #
+        #         # Check if datetimeExpiryDay is already completed
+        #         if datetimeExpiryDay.date() < datetimeObj.date():
+        #             # Move to the next month
+        #             next_month = month + 1 if month < 12 else 1
+        #             next_year = year if month < 12 else year + 1
+        #             lastDay_next_month = calendar.monthrange(
+        #                 next_year, next_month)[1]
+        #             datetimeExpiryDay = datetime(
+        #                 next_year, next_month, lastDay_next_month)
+        #
+        #             # Find the last Thursday of the next month
+        #             while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
+        #                 datetimeExpiryDay = datetimeExpiryDay - \
+        #                     timedelta(days=1)
+        #             logging.info(
+        #                 f'Adjusted to last Thursday of next month: {datetimeExpiryDay}')
 
-                    # Find the last Thursday of the next month
-                    while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
-                        datetimeExpiryDay = datetimeExpiryDay - \
-                            timedelta(days=1)
-                    logging.info(
-                        f'Adjusted to last Thursday of next month: {datetimeExpiryDay}')
-
-        if inputSymbol == 'BANKNIFTY':
-            while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[2]:
-                datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
-                logging.info(
-                    f'datetimeExpiryDay1 {datetimeExpiryDay}{datetimeObj}')
-
-                # Check if datetimeExpiryDay is already completed
-                if datetimeExpiryDay.date() < datetimeObj.date():
-                    # Move to the next month
-                    next_month = month + 1 if month < 12 else 1
-                    next_year = year if month < 12 else year + 1
-                    lastDay_next_month = calendar.monthrange(
-                        next_year, next_month)[1]
-                    datetimeExpiryDay = datetime(
-                        next_year, next_month, lastDay_next_month)
-
-                    # Find the last Thursday of the next month
-                    while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[2]:
-                        datetimeExpiryDay = datetimeExpiryDay - \
-                            timedelta(days=1)
-                    logging.info(
-                        f'Adjusted to last Wednesday of next month: {datetimeExpiryDay}')
+        # if inputSymbol == 'BANKNIFTY':
+        #     while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[2]:
+        #         datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+        #         logging.info(
+        #             f'datetimeExpiryDay1 {datetimeExpiryDay}{datetimeObj}')
+        #
+        #         # Check if datetimeExpiryDay is already completed
+        #         if datetimeExpiryDay.date() < datetimeObj.date():
+        #             # Move to the next month
+        #             next_month = month + 1 if month < 12 else 1
+        #             next_year = year if month < 12 else year + 1
+        #             lastDay_next_month = calendar.monthrange(
+        #                 next_year, next_month)[1]
+        #             datetimeExpiryDay = datetime(
+        #                 next_year, next_month, lastDay_next_month)
+        #
+        #             # Find the last Thursday of the next month
+        #             while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[2]:
+        #                 datetimeExpiryDay = datetimeExpiryDay - \
+        #                     timedelta(days=1)
+        #             logging.info(
+        #                 f'Adjusted to last Wednesday of next month: {datetimeExpiryDay}')
 
         datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
         while Utils.isHoliday(datetimeExpiryDay) == True:
