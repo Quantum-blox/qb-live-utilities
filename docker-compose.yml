@@ -1,8 +1,0 @@
-version: '3'
-services:
-  utilities_service:
-    build:
-      context: ./
-      dockerfile: Dockerfile
-    # Other service configuration options
-

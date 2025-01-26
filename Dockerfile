@@ -1,4 +1,7 @@
-FROM qb-base-image:latest
+ARG BASE_IMAGE_REPO=qb-base-image
+
+FROM ${BASE_IMAGE_REPO}/qb-live/base-image:latest
+
 COPY . /build
 RUN cd /build \
     && pip3 install -r requirement.txt \
@@ -14,6 +17,5 @@ RUN cd /build \
 RUN pip3 install /qb_libs/qb_utilities*.whl 
 
 COPY .env /qb_libs 
-
 # Clean up unnecessary files and packages
 RUN rm -rf /root/.cache/pip/*
