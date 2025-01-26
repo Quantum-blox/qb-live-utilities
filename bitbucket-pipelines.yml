@@ -17,13 +17,13 @@ pipelines:
               | docker login --username AWS --password-stdin 
               $ECR_URL
             - >- 
-              docker build -t $SERVICE_ECR_REPO:latest .
-              --build-arg BASE_IMAGE_REPO=$$ECR_URL/qb-live/base-image:latest
+              docker build -t $ECR_URL/qb-live/base-utilities:latest .
+              --build-arg ECR_URL=$ECR_URL
             - APP_VERSION=$(grep "version = " setup.cfg | cut -d "=" -f2 | tr -d ' ')
             - >-
-              docker tag $SERVICE_ECR_REPO:latest 
-              $SERVICE_ECR_REPO:$APP_VERSION-$BITBUCKET_BUILD_NUMBER
-            - docker push $SERVICE_ECR_REPO:latest
-            - docker push $SERVICE_ECR_REPO:$APP_VERSION-$BITBUCKET_BUILD_NUMBER
+              docker tag $ECR_URL/qb-live/base-utilities:latest 
+              $ECR_URL/qb-live/base-utilities:$APP_VERSION-$BITBUCKET_BUILD_NUMBER
+            - docker push $ECR_URL/qb-live/base-utilities:latest
+            - docker push $ECR_URL/qb-live/base-utilities:$APP_VERSION-$BITBUCKET_BUILD_NUMBER
           services:
             - docker
