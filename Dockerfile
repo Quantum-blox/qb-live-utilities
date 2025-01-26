@@ -1,6 +1,6 @@
-ARG BASE_IMAGE_REPO=qb-base-image
+ARG ECR_URL=fell-back
 
-FROM ${BASE_IMAGE_REPO}/qb-live/base-image:latest
+FROM ${ECR_URL}/qb-live/base-image:latest
 
 COPY . /build
 RUN cd /build \
