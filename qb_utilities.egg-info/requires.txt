@@ -1,7 +1,0 @@
-numpy
-kiteconnect
-selenium
-pyotp
-psycopg2-binary
-kafka-python
-telegram
