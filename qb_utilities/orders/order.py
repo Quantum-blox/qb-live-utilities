@@ -8,7 +8,7 @@ from qb_utilities.constants.Direction import Direction
 from qb_utilities.config.config import VisenDatabaseConfig
 import json
 
-
+DEBUG = True
 class Order:
     def __init__(self, orderInputParams=None):
         self.tradingsymbol = (
@@ -182,41 +182,6 @@ class Order:
             )
 
             ########## VISEN-DB ##########
-            def insert_order_status():
-                try:
-                    query = """
-                        SELECT insert_order_status_history(
-                        %s, %s, %s, 
-                        %s, %s, %s, %s,
-                        %s, %s, %s,
-                        %s, %s, %s, 
-                        %s, %s,
-                        %s, %s, 
-                        %s, %s,
-                        %s, %s,
-                        %s, %s, %s
-                        )
-                    """
-                    data = (
-                        self.order_id, self.category, self.trade_id,
-                        self.quant_id, self.user_id, self.tradingsymbol, self.exchange,
-                        self.product_type, self.order_type, self.price,
-                        self.trigger_price, self.quantity, self.order_status,
-                        self.average_price, self.filled_quantity,
-                        self.pending_quantity, str(self.order_place_timestamp),
-                        str(self.last_order_update_timestamp), self.message,
-                        self.exchange_order_id, str(self.instrument_token),
-                        self.tag, str(self.strategy_id), self.transaction_type
-                    )
-                    DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
-                    logging.warning(f"Live order status inserted successfully for order-id{self.order_id}")
-                    return True
-                except Exception as e:
-                    logging.exception(e)
-                    return False
-
-            # calling insert_order_status after saving the live order
-            insert_order_status()
 
             return True
         except Exception as e:
@@ -231,6 +196,13 @@ class Order:
 
     @staticmethod
     def deserialise(obj_string):
+
+        '''
+        Deserializes a JSON string into an Order object
+        '''
+        if not obj_string:
+            print(f"Warning: Invalid parameters - obj_string={obj_string}")
+            return None
         order = Order()
         order_dict = json.loads(obj_string)
         order.load_from_dict(order_dict)
@@ -451,21 +423,37 @@ class Order:
 
     @staticmethod
     def get_live_orders_by_strategy_id(strategy_id):
-        query = """select get_liveorders_by_strategy(%s) """
-        params = strategy_id
-        records = DBConnector.execute_query(query, params, config=VisenDatabaseConfig)
-        records = records[0]["get_liveorders_by_strategy"]
-        orders = []
-        if records:
-            for record in records:
-                order = Order()
-                order.is_live = True
-                order.load_from_dict(record)
-                # order.instrument_token = int(order.instrument_token)
-                order.price = float(order.price) if order.price else 0
-                orders.append(order)
 
-        return orders
+        """
+        Fetches the order by strategy_id
+        """
+        if not strategy_id:
+            print(f"Warning: In get_live_orders_by_strategy_id - Invalid parameters - strategy_id={strategy_id}")
+            return None
+        try:
+            query = """select get_liveorders_by_strategy(%s) """
+            params = strategy_id
+            records = DBConnector.execute_query(query, params, config=VisenDatabaseConfig)
+            if not records or records["get_liveorders_by_strategy"] is None:
+                print(f"Warning: In get_live_orders_by_strategy_id - No order found for strategy_id={strategy_id}")
+                return None
+            records = records[0]["get_liveorders_by_strategy"]
+            if DEBUG:
+                print("In get_live_orders_by_strategy_id output:", records)
+            orders = []
+            if records:
+                for record in records:
+                    order = Order()
+                    order.is_live = True
+                    order.load_from_dict(record)
+                    # order.instrument_token = int(order.instrument_token)
+                    order.price = float(order.price) if order.price else 0
+                    orders.append(order)
+
+            return orders
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in get_live_orders_by_strategy_id - {ex}")
+
 
     @staticmethod
     def get_quantid(client_id):
@@ -478,6 +466,9 @@ class Order:
         Returns:
             quant_id (str)
         """
+        if not client_id:
+            print(f"Warning: Invalid parameters - client_id={client_id}")
+            return None
         try:
             # Query with placeholders for security
             query = """select get_quantid_by_name(%s)"""
@@ -501,39 +492,92 @@ class Order:
 
     @staticmethod
     def get_order_by_id(order_id, user_id):
-        query = """SELECT * FROM orders WHERE order_id = %s and user_id = %s"""
-        param = (order_id, user_id)
-        fields = DBConnector.fetchone(query, param)
-        order = Order()
-        order.is_live = False
-        order.load_from_dict(fields)
-        return order
+        
+        """
+        Fetches an order by order ID and user ID from the database
+        """
+        if not order_id or not user_id:
+            print(f"Warning: In get_order_by_id - Invalid parameters - order_id={order_id}, user_id={user_id}")
+            return None
+        try:
+
+            query = """SELECT get_order_by_id(%s,%s)"""
+
+            param = (order_id, user_id)
+            fields = DBConnector.fetchone(query, param, config=VisenDatabaseConfig)
+            if not fields or fields["get_order_by_id"] is None:
+                print(f"Warning: In get_order_by_id - No order found for order_id={order_id}, user_id={user_id}")
+                return None
+            fields = fields["get_order_by_id"][0]
+            if DEBUG:
+                print("In get_order_by_id output:", fields)
+            
+            order = Order()
+            order.is_live = True
+            order.load_from_dict(fields)
+            return order
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in get_order_by_id - {ex}")
 
     @staticmethod
     def get_all_live_orders():
-        query = """SELECT get_liveorders()"""
-        records = DBConnector.execute_query(query, config=VisenDatabaseConfig)
-        records = records[0]["get_liveorders"]
-        orders = []
-        for record in records:
-            order = Order()
-            order.load_from_dict(record)
-            orders.append(order)
-        return orders
+
+        """
+        Fetches all the live orders from the database
+        """
+        try:
+            query = """SELECT get_liveorders()"""
+            records = DBConnector.execute_query(query, config=VisenDatabaseConfig)
+            if not records or records["get_liveorders"] is None:
+                print(f"Warning: In get_all_live_orders - No order found")
+                return None
+            records = records[0]["get_liveorders"]
+            if DEBUG:
+                print("In get_all_live_orders output:", records)
+            orders = []
+            for record in records:
+                order = Order()
+                order.load_from_dict(record)
+                orders.append(order)
+            return orders
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in get_all_live_orders - {ex}")
 
     @staticmethod
     def get_live_order_by_id(order_id, user_id):
-        query = """SELECT * FROM live_orders WHERE order_id = %s and user_id = %s"""
-        param = (order_id, user_id)
-        fields = DBConnector.fetchone(query, param)
-        order = Order()
-        order.is_live = True
-        order.load_from_dict(fields)
-        return order
+
+        """
+        Fetches an live order by order ID and user ID from the database
+        """
+        if not order_id or not user_id:
+            print(f"Warning: In get_live_order_by_id - Invalid parameters - order_id={order_id}, user_id={user_id}")
+            return None
+        try:
+            query = """select get_order_by_id(%s,%s)"""
+            param = (order_id, user_id)
+            fields = DBConnector.fetchone(query, param, config=VisenDatabaseConfig)
+            if not fields or fields["get_order_by_id"] is None:
+                print(f"Warning: In get_live_order_by_id - No order found for order_id={order_id}, user_id={user_id}")
+                return None
+            fields = fields["get_order_by_id"][0]
+            if DEBUG:
+                print("In get_live_order_by_id output:", fields)
+            
+            order = Order()
+            order.is_live = True
+            order.load_from_dict(fields)
+            return order
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in get_live_order_by_id - {ex}")
 
     def load_from_dict(self, fields, old_order=None):
-        if fields == None:
-            return
+
+        """
+        Sets the object's attributes based on the provided dictionary of field values.
+        """
+        if not fields:
+            print(f"Warning: Invalid parameters - fields={fields}")
+            return None
         for key in fields:
             if key == "status":
                 setattr(self, "order_status", fields[key])
@@ -557,99 +601,224 @@ class Order:
 
     @staticmethod
     def get_entry_order_by_trade_id(trade_id, user_id):
-        query = """SELECT * FROM orders WHERE trade_id = %s and user_id = %s and category = %s"""
-        param = (trade_id, user_id, OrderCategory.ENTRY_ORDER)
-        record = DBConnector.fetchone(query, param)
-        order = Order()
-        order.is_live = False
-        order.load_from_dict(record)
-        return order
+
+        """
+        Fetches an entry order by trade ID and user ID from the database
+        """
+
+        if not trade_id or not user_id:
+            print(f"Warning: In get_entry_order_by_trade_id - Invalid parameters - trade_id={trade_id}, user_id={user_id}")
+            return None
+        try:
+            query = """SELECT get_orders_by_tradeid_category(%s,%s,%s)"""
+            param = (trade_id, user_id, OrderCategory.ENTRY_ORDER)
+            record = DBConnector.fetchone(query, param, config=VisenDatabaseConfig)
+            if not record or record["get_orders_by_tradeid_category"] is None:
+                print(f"Warning: In get_entry_order_by_trade_id - No record found in order for trade_id={trade_id}, user_id={user_id} ")
+                return None
+            record = record["get_orders_by_tradeid_category"][0]
+            if DEBUG:
+                print("In get_entry_order_by_trade_id output:", record)            
+            order = Order()
+            order.is_live = False
+            order.load_from_dict(record)
+            return order
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in get_entry_order_by_trade_id - {ex}")
 
     @staticmethod
     def get_orders_by_trade_id(trade_id, user_id):
-        query = """SELECT * FROM orders WHERE trade_id = %s and user_id = %s"""
-        param = (trade_id, user_id)
-        records = DBConnector.fetchall(query, param)
-        entry_order = sl_order = None
-        entry_order.is_live = False
-        sl_order.is_live = False
-        for record in records:
-            if record["category"] == OrderCategory.ENTRY_ORDER:
-                entry_order = Order()
-                entry_order.load_from_dict(record)
-            elif record["category"] == OrderCategory.SL_ORDER:
-                sl_order = Order()
-                sl_order.load_from_dict(record)
 
-        return entry_order, sl_order
+        '''Fetches the order by trade ID and user ID from the database'''
+        if not trade_id or not user_id:
+            print(f"Warning: In get_orders_by_trade_id - Invalid parameters - trade_id={trade_id}, user_id={user_id}")
+            return None
+        try:
+            query = """SELECT get_orders_by_tradeid(%s,%s)"""
+            param = (trade_id, user_id)
+            records = DBConnector.fetchall(query, param, config=VisenDatabaseConfig)
+            if not records or records["get_orders_by_tradeid"] is None:
+                print(f"Warning: In get_orders_by_trade_id - No record found in order for trade_id={trade_id}, user_id={user_id} ")
+                return None
+            records = records[0]["get_orders_by_tradeid"]
+            if DEBUG:
+                print("In get_orders_by_trade_id output:", records)            
+            entry_order = sl_order = None
+            for record in records:
+                if record["category"] == OrderCategory.ENTRY_ORDER:
+                    entry_order = Order()
+                    entry_order.is_live = False
+                    entry_order.load_from_dict(record)
+                elif record["category"] == OrderCategory.SL_ORDER:
+                    sl_order = Order()
+                    sl_order.is_live = False
+                    sl_order.load_from_dict(record)
+
+            return entry_order, sl_order
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in get_orders_by_trade_id - {ex}")
 
     @staticmethod
     def get_all_live_orders_1(user_id):
-        query = """SELECT * FROM live_orders WHERE user_id = %s"""
-        param = (user_id,)
-        records = DBConnector.fetchall(query, param)
-        orders = []
-        for record in records:
-            order = Order()
-            order.load_from_dict(record)
-            orders.append(order)
-        return orders
+
+        '''Fetches the all live order by user ID from the database'''
+        if not user_id:
+            print(f"Warning: In get_all_live_orders_1 - Invalid parameter - user_id={user_id}")
+            return None
+        try:
+            query = """select get_liveorders_by_clientid(%s)"""
+            param = (user_id,)            
+            records = DBConnector.fetchall(query, param, config=VisenDatabaseConfig)            
+            if not records or records["get_liveorders_by_clientid"] is None:
+                print(f"Warning: In get_all_live_orders_1 - No record found in order for user_id={user_id} ")
+                return None
+            records = records[0]["get_liveorders_by_clientid"]  
+            if DEBUG:
+                print("In get_all_live_orders_1 output:", records)
+            
+            orders = []
+            for record in records:
+                order = Order()
+                order.load_from_dict(record)
+                orders.append(order)
+            return orders
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in get_all_live_orders_1 - {ex}")
 
     @staticmethod
     def get_sl_order_by_trade_id(trade_id, user_id):
-        query = """SELECT * FROM orders WHERE trade_id = %s and user_id = %s and category = %s"""
-        param = (trade_id, user_id, OrderCategory.SL_ORDER)
-        record = DBConnector.fetchone(query, param)
-        order = Order()
-        order.load_from_dict(record)
-        return order
+        
+        """
+        Fetches the order by trade_id, user_id and sell order
+        """
+        if not trade_id or not user_id:
+            print(f"Warning: Invalid parameters - trade_id={trade_id}, user_id={user_id}")
+            return None
+        try:
+            query = """SELECT get_orders_by_tradeid_category(%s,%s,%s)"""
+            param = (trade_id, user_id, OrderCategory.SL_ORDER)
+            record = DBConnector.fetchone(query, param, config=VisenDatabaseConfig)
+            if not record or record["get_orders_by_tradeid_category"] is None:
+                print(f"Warning: In get_sl_order_by_trade_id -No record found in order for trade_id={trade_id}, user_id={user_id} in sell order")
+                return None
+            record = record[0]["get_orders_by_tradeid_category"]
+            if DEBUG:
+                print("In get_sl_order_by_trade_id output:", record)
+            
+            order = Order()
+            order.load_from_dict(record)
+            return order
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in get_sl_order_by_trade_id - {ex}")
 
     @staticmethod
     def get_live_entry_order_by_trade_id(trade_id, user_id):
-        query = """SELECT * FROM live_orders WHERE trade_id = %s and user_id = %s and category = %s"""
-        param = (trade_id, user_id, OrderCategory.ENTRY_ORDER)
-        record = DBConnector.fetchone(query, param)
-        order = Order()
-        order.load_from_dict(record)
-        return order
+        
+        """
+        Fetches the order by trade_id, user_id and entry order
+        """
+        if not trade_id or not user_id:
+            print(f"Warning: In get_live_entry_order_by_trade_id - Invalid parameters - trade_id={trade_id}, user_id={user_id}")
+            return None
+        try:
+            query = """select get_orders_by_tradeid_category(%s,%s,%s)"""
+            param = (trade_id, user_id, OrderCategory.ENTRY_ORDER)
+            record = DBConnector.fetchone(query, param, config=VisenDatabaseConfig)
+            if not record or record["get_orders_by_tradeid_category"] is None:
+                print(f"Warning: In get_live_entry_order_by_trade_id - No record found in order for trade_id={trade_id}, user_id={user_id} in entry order")
+                return None
+            record = record["get_orders_by_tradeid_category"][0]
+            if DEBUG:
+                print("In get_live_entry_order_by_trade_id output:", record)
+            
+            order = Order()
+            order.load_from_dict(record)
+            return order
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in get_live_entry_order_by_trade_id - {ex}")
+
 
     @staticmethod
     def get_live_orders_by_trade_id(trade_id, user_id):
-        query = """SELECT * FROM live_orders WHERE trade_id = %s and user_id = %s"""
-        param = (trade_id, user_id)
-        records = DBConnector.fetchall(query, param)
-        entry_order = sl_order = None
-        for record in records:
-            if record["category"] == OrderCategory.ENTRY_ORDER:
-                entry_order = Order()
-                entry_order.load_from_dict(record)
-            elif record["category"] == OrderCategory.SL_ORDER:
-                sl_order = Order()
-                sl_order.load_from_dict(record)
 
-        return entry_order, sl_order
+        """
+        Fetches the live order by trade_id, user_id
+        """
+        if not trade_id or not user_id:
+            print(f"Warning: In get_live_orders_by_trade_id -Invalid parameters - trade_id={trade_id}, user_id={user_id}")
+            return None
+        try:
+            query = """select get_orders_by_tradeid(%s, %s)"""
+            param = (trade_id, user_id)
+            records = DBConnector.fetchall(query, param, config=VisenDatabaseConfig)
+            if not records or records["get_orders_by_tradeid"] is None:
+                print(f"Warning: In get_live_orders_by_trade_id - No record found in order for trade_id={trade_id}, user_id={user_id} in entry order")
+                return None
+            records = records[0]["get_orders_by_tradeid"]
+            if DEBUG:
+                print("In get_live_orders_by_trade_id output:", records)            
+            entry_order = sl_order = None
+            for record in records:                
+                if record["category"] == OrderCategory.ENTRY_ORDER:
+                    entry_order = Order()
+                    entry_order.load_from_dict(record)
+                elif record["category"] == OrderCategory.SL_ORDER:
+                    sl_order = Order()
+                    sl_order.load_from_dict(record)
+
+            return entry_order, sl_order
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in get_live_orders_by_trade_id - {ex}")
 
     @staticmethod
     def get_live_sl_order_by_trade_id(trade_id, user_id):
-        query = """SELECT * FROM live_orders WHERE trade_id = %s and user_id = %s and category = %s"""
-        param = (trade_id, user_id, OrderCategory.SL_ORDER)
-        record = DBConnector.fetchone(query, param)
-        order = Order()
-        order.is_live = True
-        order.load_from_dict(record)
-        return order
+
+        """
+        Fetches the live order by trade_id, user_id
+        """
+        if not trade_id or not user_id:
+            print(f"Warning: In get_live_sl_order_by_trade_id - Invalid parameters - trade_id={trade_id}, user_id={user_id}")
+            return None
+        try:
+            query = """select get_orders_by_tradeid_category(%s,%s,%s)"""
+            param = (trade_id, user_id, OrderCategory.SL_ORDER)
+            record = DBConnector.fetchone(query, param, config=VisenDatabaseConfig)
+            if not record or record["get_orders_by_tradeid_category"] is None:
+                print(f"Warning: In get_live_sl_order_by_trade_id - No record found in order for trade_id={trade_id}, user_id={user_id} in entry order")
+                return None
+            record = record["get_orders_by_tradeid_category"][0]
+            if DEBUG:
+                print("In get_live_sl_order_by_trade_id output:", record)
+            order = Order()
+            order.is_live = True
+            order.load_from_dict(record)
+            return order
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in get_live_sl_order_by_trade_id - {ex}")
 
     def update_live_order_status(self, status):
-        self.order_status = status
-        query = "UPDATE live_orders SET order_status = %s WHERE order_id = %s"
-        param = (status, self.order_id)
-        DBConnector.execute_query(query, param)
 
+        """
+        Updates the status of live order
+        """
+        if not status:
+            print("Warning:In update_live_order_status - Invalid parameters - status={status}")
+            return None
+        try:
+            self.order_status = status
+            # query = "UPDATE live_orders SET order_status = %s WHERE order_id = %s"
+            query = "SELECT update_order_status(%s, %s)"
+            param = (status, self.order_id)
+            DBConnector.execute_query(query, param, config=VisenDatabaseConfig)
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in update_live_order_status - {ex}")
+
+    # SELECT update_order_attribute('status', 'COMPLETE', '241230101085133');
     def update_attr(self, attr_key, attr_value):
         try:
-            query = "UPDATE live_orders SET " + attr_key + "=%s where order_id = %s"
-            param = (attr_value, self.order_id)
-            DBConnector.execute_query(query, param)
+            query = "SELECT update_order_attribute(%s,%s,%s)"
+            param = (attr_key, attr_value, self.order_id)
+            DBConnector.execute_query(query, param, config=VisenDatabaseConfig)
             setattr(self, attr_key, attr_value)
             return True
 
