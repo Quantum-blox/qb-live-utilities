@@ -182,6 +182,41 @@ class Order:
             )
 
             ########## VISEN-DB ##########
+            def insert_order_status():
+                try:
+                    query = """
+                        SELECT insert_order_status_history(
+                        %s, %s, %s, 
+                        %s, %s, %s, %s,
+                        %s, %s, %s,
+                        %s, %s, %s, 
+                        %s, %s,
+                        %s, %s, 
+                        %s, %s,
+                        %s, %s,
+                        %s, %s, %s
+                        )
+                    """
+                    data = (
+                        self.order_id, self.category, self.trade_id,
+                        self.quant_id, self.user_id, self.tradingsymbol, self.exchange,
+                        self.product_type, self.order_type, self.price,
+                        self.trigger_price, self.quantity, self.order_status,
+                        self.average_price, self.filled_quantity,
+                        self.pending_quantity, str(self.order_place_timestamp),
+                        str(self.last_order_update_timestamp), self.message,
+                        self.exchange_order_id, str(self.instrument_token),
+                        self.tag, str(self.strategy_id), self.transaction_type
+                    )
+                    DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
+                    logging.warning(f"Live order status inserted successfully for order-id{self.order_id}")
+                    return True
+                except Exception as e:
+                    logging.exception(e)
+                    return False
+
+            # calling insert_order_status after saving the live order
+            insert_order_status()
 
             return True
         except Exception as e:
