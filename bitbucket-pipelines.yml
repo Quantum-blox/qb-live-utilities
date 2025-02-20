@@ -1,33 +1,50 @@
 image: amazon/aws-cli
 
 definitions:
-  steps:
-    - &build-and-push >-
-      export AWS_REGION=ap-south-1 &&
-      export AWS_ROLE_ARN=$OIDC_ROLE_ARN &&
-      export AWS_WEB_IDENTITY_TOKEN_FILE=$(pwd)/web-identity-token &&
-      echo $BITBUCKET_STEP_OIDC_TOKEN > $(pwd)/web-identity-token
+  steps: &build-and-push
+    script:
+      - |
+        # Set up AWS authentication using OIDC
+        export AWS_REGION=ap-south-1
+        export AWS_ROLE_ARN=$OIDC_ROLE_ARN
+        export AWS_WEB_IDENTITY_TOKEN_FILE=$(pwd)/web-identity-token
+        echo "$BITBUCKET_STEP_OIDC_TOKEN" > "$AWS_WEB_IDENTITY_TOKEN_FILE"
 
-      aws ecr get-login-password --region ap-south-1 
-      | docker login --username AWS --password-stdin $ECR_URL
+      - |
+        # Authenticate to AWS ECR
+        aws ecr get-login-password --region ap-south-1 | \
+        docker login --username AWS --password-stdin "$ECR_URL"
 
-      docker build -t $ECR_URL/qb-live/base-utilities:latest . 
-      --build-arg ECR_URL=$ECR_URL
+      - |
+        # Build the Docker image
+        docker build -t "$ECR_URL/$ECR_PROJECT/$ECR_REPO:latest" . \
+        --build-arg ECR_URL="$ECR_URL"
 
-      if [ "$BITBUCKET_BRANCH" = "release" ]; then
-        APP_VERSION=$(grep "version = " setup.cfg | cut -d "=" -f2 | tr -d ' ')
-        
-        docker tag $ECR_URL/qb-live/base-utilities:latest 
-        $ECR_URL/qb-live/base-utilities:$APP_VERSION-$BITBUCKET_BUILD_NUMBER
-        
-        docker push $ECR_URL/qb-live/base-utilities:latest
-        docker push $ECR_URL/qb-live/base-utilities:$APP_VERSION-$BITBUCKET_BUILD_NUMBER
-      else
-        docker tag $ECR_URL/qb-live/base-utilities:latest 
-        $ECR_URL/qb-live/base-utilities:development
-        
-        docker push $ECR_URL/qb-live/base-utilities:development
-      fi
+      - |
+        # Tag and push the image based on the branch
+        if [ "$BITBUCKET_BRANCH" = "release" ]; then
+
+          if [ -f "setup.cfg" ]; then
+
+            APP_VERSION=$(grep "version =" setup.cfg | cut -d "=" -f2 | tr -d ' ')
+
+            docker tag "$ECR_URL/$ECR_PROJECT/$ECR_REPO:latest" \
+            "$ECR_URL/$ECR_PROJECT/$ECR_REPO:$APP_VERSION-$BITBUCKET_BUILD_NUMBER"
+
+            docker push "$TAG"
+
+          fi
+
+          docker push "$ECR_URL/$ECR_PROJECT/$ECR_REPO:latest"
+
+        elif [ "$BITBUCKET_BRANCH" = "development" ]; then
+
+          docker tag "$ECR_URL/$ECR_PROJECT/$ECR_REPO:latest" \
+          "$ECR_URL/$ECR_PROJECT/$ECR_REPO:development"
+
+          docker push "$ECR_URL/$ECR_PROJECT/$ECR_REPO:development"
+          
+        fi
 
 pipelines:
   branches:
@@ -37,13 +54,12 @@ pipelines:
           oidc: true
           services:
             - docker
-          script:
-            - *build-and-push
+          <<: *build-and-push
+
     development:
       - step:
           name: Build and Push to ECR
           oidc: true
           services:
             - docker
-          script:
-            - *build-and-push
+          <<: *build-and-push
