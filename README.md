@@ -1,19 +1,26 @@
-# vqt_utilities
+# QB Utilities
 
-## Getting started
 
-This project has the common functions used accross vqt modules such as controller, trade manager, strategies and order management
+### Building the Library
+First, install the necessary packages listed in requirements.txt.
 
-To build the library run the rebuild.sh
+##### Chrome and ChromeDriver Setup
 
-To create the parent vqt core image run following command
+Ensure that you have the same version of Google Chrome and ChromeDriver installed. If the versions do not match, download the correct version. After downloading, move the ChromeDriver to the following path: `/usr/bin/chromedriver`.
 
-docker build -t vqt_core_base_image:1.0 .
+### Build Steps
 
-$ aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin 633903123465.dkr.ecr.ap-south-1.amazonaws.com
+To build the library, run the `rebuild.sh` script.
 
-$ docker build -t vqt-core-base-image:1.0 .
 
-$ docker tag vqt-core-base-image:1.0 633903123465.dkr.ecr.ap-south-1.amazonaws.com/vqt-core-base-image:1.0
+### Docker Containerization
 
-$ docker push 633903123465.dkr.ecr.ap-south-1.amazonaws.com/vqt-core-base-image:1.0
+For Docker containerization, use the base image `python:3.8-slim-bullseye`.
+
+To build the utilities with Docker, run the following command:
+
+```bash
+docker build -t base_utilities .
+```
+
+This will create a Docker image named `base_utilities`.

@@ -6,7 +6,9 @@ from qb_utilities.constants.ProductType import ProductType
 from qb_utilities.constants.OrderType import OrderType
 from qb_utilities.utils.utils import Utils
 from qb_utilities.orders.order import Order
+from qb_utilities.exception_handler.exceptions import SaveException
 import pickle
+
 
 class Trade:
     def __init__(self, tradingsymbol=None):
@@ -26,15 +28,15 @@ class Trade:
         # Can be strategy specific. Some can square off at 15:00:00 some can at 15:15:00 etc.
         self.intraday_squareoff_timestamp = None
 
-        self.requested_entry = 0  # Requested entry
-        self.entry = 0  # Actual entry. This will be different from requested_entry if the order placed is Market order
+        self.reference_price = 0  # Requested entry
+        self.entry = 0  # Actual entry. This will be different from reference_price if the order placed is Market order
         self.requested_qty = 0  # Requested quantity
         self.filled_qty = 0  # In case partial fill qty is not equal to filled quantity
         self.entry_order_type = OrderType.LIMIT  # Defines the entry order type
-        
+
         # TODO 8: Sankar - Need to add in db
         self.name = ""
-        self.has_stoploss = False
+        self.has_stoploss = True
         self.has_target = False
         self.is_stoploss_placed = False
         self.is_target_placed = False
@@ -44,7 +46,9 @@ class Trade:
         self.initial_stop_loss = 0  # Initial stop loss
         self.stop_loss = 0  # This is the current stop loss. In case of trailing SL the current stop_loss and initial_stop_loss will be different after some time
         self.sl_order_type = OrderType.SL_LIMIT  # defines sl order type
+
         self.target = 0  # Target price if applicable
+        self.target_order_type = OrderType.SL_LIMIT
         self.cmp = 0  # Last traded price
 
         self.trade_state = TradeState.CREATED  # state of the trade
@@ -60,9 +64,9 @@ class Trade:
         self.exit = 0  # Exit price of the trade
         self.exit_reason = None  # SL/Target/SquareOff/Any Other
 
-        '''
+        """
             Following order objects will be never be saved in DB. 
-        '''
+        """
         self.entry_order: Order = None  # Object of Type Order
         self.sl_order: Order = None  # Object of Type Order
         self.target_order: Order = None  # Object of Type Order
@@ -80,20 +84,20 @@ class Trade:
             return False
         if self.product_type != trade.product_type:
             return False
-        if self.requested_entry != trade.requested_entry:
+        if self.reference_price != trade.reference_price:
             return False
         if self.qty != trade.qty:
             return False
         if self.timestamp != trade.timestamp:
             return False
         return True
-    
+
     def save_state(self, filename):
-        with open(filename, 'wb') as file:
+        with open(filename, "wb") as file:
             pickle.dump(self.__dict__, file)
 
     def restore_state(self, filename):
-        with open(filename, 'rb') as file:
+        with open(filename, "rb") as file:
             saved_state = pickle.load(file)
         self.__dict__.update(saved_state)
 
@@ -104,7 +108,7 @@ class Trade:
                     tradingsymbol,trading_token,strategy_id,
                     direction,product_type,is_futures,
                     is_options,option_type,is_place_market_order,
-                    intraday_squareoff_timestamp,requested_entry,
+                    intraday_squareoff_timestamp,reference_price,
                     entry,requested_qty,filled_qty,
                     entry_order_type,stop_loss_pct,initial_stop_loss,
                     stop_loss,sl_order_type,target,
@@ -129,7 +133,7 @@ class Trade:
                     option_type = EXCLUDED.option_type,
                     is_place_market_order = EXCLUDED.is_place_market_order,
                     intraday_squareoff_timestamp = EXCLUDED.intraday_squareoff_timestamp,
-                    requested_entry = EXCLUDED.requested_entry,
+                    reference_price = EXCLUDED.reference_price,
                     entry = EXCLUDED.entry,
                     requested_qty = EXCLUDED.requested_qty,
                     filled_qty = EXCLUDED.filled_qty,
@@ -152,37 +156,58 @@ class Trade:
 
                 """
             data = (
-                str(self.trade_id), self.name, self.exchange, self.trade_type,
-                self.tradingsymbol, self.trading_token, self.strategy_id,
-                self.direction, self.product_type, self.is_futures,
-                self.is_options, self.option_type, self.is_place_market_order,
+                str(self.trade_id),
+                self.name,
+                self.exchange,
+                self.trade_type,
+                self.tradingsymbol,
+                self.trading_token,
+                self.strategy_id,
+                self.direction,
+                self.product_type,
+                self.is_futures,
+                self.is_options,
+                self.option_type,
+                self.is_place_market_order,
                 self.intraday_squareoff_timestamp,
-                self.requested_entry,
-                self.entry, self.requested_qty, self.filled_qty,
-                self.entry_order_type, self.stop_loss_pct, self.initial_stop_loss,
-                self.stop_loss, self.sl_order_type, self.target,
-                self.cmp, self.trade_state,
+                self.reference_price,
+                self.entry,
+                self.requested_qty,
+                self.filled_qty,
+                self.entry_order_type,
+                self.stop_loss_pct,
+                self.initial_stop_loss,
+                self.stop_loss,
+                self.sl_order_type,
+                self.target,
+                self.cmp,
+                self.trade_state,
                 self.timestamp,
                 self.create_timestamp,
                 self.start_timestamp,
                 self.end_timestamp,
-                self.pnl, self.pnl_percentage,
-                self.exit, self.exit_reason
+                self.pnl,
+                self.pnl_percentage,
+                self.exit,
+                self.exit_reason,
             )
 
             DBConnector.execute_query(query, data)
             return True
         except Exception as e:
+            raise SaveException(
+                f"Failed to save/update the trade with key '{self.trade_id}' to the database"
+            ) from e
             logging.exception(e)
             return False
 
     def load_from_dict(self, fields):
         for key in fields:
             setattr(self, key, fields[key])
-            
+
     def update_attr(self, attr_key, attr_value):
         try:
-            query = "UPDATE live_trades SET "+attr_key+"=%s where trade_id = %s"
+            query = "UPDATE live_trades SET " + attr_key + "=%s where trade_id = %s"
             param = (attr_value, self.trade_id)
             DBConnector.execute_query(query, param)
             setattr(self, attr_key, attr_value)
@@ -196,7 +221,7 @@ class Trade:
         query = """SELECT trade_id, exchange, trade_type, tradingsymbol,
             trading_token, strategy_id, direction, product_type, is_futures,
             is_options, option_type, is_place_market_order,
-            intraday_squareoff_timestamp, requested_entry,entry, requested_qty,
+            intraday_squareoff_timestamp, reference_price,entry, requested_qty,
             filled_qty, entry_order_type, stop_loss_pct,initial_stop_loss,stop_loss, 
             sl_order_type,target,cmp,trade_state,timestamp,create_timestamp,
             start_timestamp,end_timestamp, pnl,pnl_percentage,exit,exit_reason
@@ -218,14 +243,14 @@ class Trade:
         query = """SELECT trade_id, exchange, trade_type, tradingsymbol,
             trading_token, strategy_id, direction, product_type, is_futures,
             is_options, option_type, is_place_market_order,
-            intraday_squareoff_timestamp, requested_entry,entry, requested_qty,
+            intraday_squareoff_timestamp, reference_price,entry, requested_qty,
             filled_qty, entry_order_type, stop_loss_pct,initial_stop_loss,stop_loss,
             sl_order_type,target,cmp,trade_state,timestamp,create_timestamp,
             start_timestamp,end_timestamp, pnl,pnl_percentage,exit,exit_reason
             FROM live_trades where to_timestamp(create_timestamp)::date = CURRENT_DATE
             and strategy_id = %s
         """
-        records = DBConnector.fetchall(query, (strategy_id, ))
+        records = DBConnector.fetchall(query, (strategy_id,))
         trades = []
 
         for record in records:
@@ -241,26 +266,28 @@ class Trade:
             LEFT OUTER JOIN orders on trades.trade_id = orders.trade_id
             WHERE order_id = %s
         """
-        param = (order_id, )
+        param = (order_id,)
         record = DBConnector.fetchone(query, param)
         if record is not None:
             trade = Trade()
             trade.load_from_dict(record)
             return trade
-        else: return None
+        else:
+            return None
 
     @staticmethod
     def get_trade_object_from_trade_id(trade_id):
         query = """SELECT trades.* FROM trades 
             WHERE trade_id = %s
         """
-        param = (trade_id, )
+        param = (trade_id,)
         record = DBConnector.fetchone(query, param)
         if record is not None:
             trade = Trade()
             trade.load_from_dict(record)
             return trade
-        else: return None
+        else:
+            return None
 
     @staticmethod
     def get_live_trade_object_from_trade_name(name):
@@ -292,40 +319,41 @@ class Trade:
 
         return trades
 
-
     @staticmethod
     def get_live_trade_object_from_orderid(order_id):
         query = """SELECT live_trades.* FROM live_trades 
             LEFT OUTER JOIN live_orders on live_trades.trade_id = live_orders.trade_id
             WHERE order_id = %s
         """
-        param = (order_id, )
+        param = (order_id,)
         record = DBConnector.fetchone(query, param)
         if record is not None:
             trade = Trade()
             trade.load_from_dict(record)
             return trade
-        else: return None
+        else:
+            return None
 
     @staticmethod
     def get_live_trade_object_from_trade_id(trade_id):
         query = """SELECT live_trades.* FROM live_trades 
             WHERE trade_id = %s
         """
-        param = (trade_id, )
+        param = (trade_id,)
         record = DBConnector.fetchone(query, param)
         if record is not None:
             trade = Trade()
             trade.load_from_dict(record)
             return trade
-        else: return None
+        else:
+            return None
 
     @staticmethod
     def move_live_trades_to_trade_history():
         move_query = """ INSERT INTO trades (trade_id, exchange, trade_type, tradingsymbol,
             trading_token, strategy_id, direction, product_type, is_futures,
             is_options, option_type, is_place_market_order,
-            intraday_squareoff_timestamp, requested_entry,entry, requested_qty,
+            intraday_squareoff_timestamp, reference_price,entry, requested_qty,
             filled_qty, entry_order_type, stop_loss_pct,initial_stop_loss,stop_loss,
             sl_order_type,target,cmp,trade_state,timestamp,create_timestamp,
             start_timestamp,end_timestamp, pnl,pnl_percentage,exit,exit_reason
@@ -333,7 +361,7 @@ class Trade:
         SELECT trade_id, exchange, trade_type, tradingsymbol,
             trading_token, strategy_id, direction, product_type, is_futures,
             is_options, option_type, is_place_market_order,
-            intraday_squareoff_timestamp, requested_entry,entry, requested_qty,
+            intraday_squareoff_timestamp, reference_price,entry, requested_qty,
             filled_qty, entry_order_type, stop_loss_pct,initial_stop_loss,stop_loss,
             sl_order_type,target,cmp,trade_state,timestamp,create_timestamp,
             start_timestamp,end_timestamp, pnl,pnl_percentage,exit,exit_reason
@@ -353,7 +381,7 @@ class Trade:
             option_type = EXCLUDED.option_type,
             is_place_market_order = EXCLUDED.is_place_market_order,
             intraday_squareoff_timestamp = EXCLUDED.intraday_squareoff_timestamp,
-            requested_entry = EXCLUDED.requested_entry,
+            reference_price = EXCLUDED.reference_price,
             entry = EXCLUDED.entry,
             requested_qty = EXCLUDED.requested_qty,
             filled_qty = EXCLUDED.filled_qty,
@@ -375,10 +403,8 @@ class Trade:
             exit_reason = EXCLUDED.exit_reason
 
         """
-        
+
         DBConnector.execute_query(move_query)
-        
+
         delete_query = """DELETE FROM live_trades"""
         DBConnector.execute_query(delete_query)
-        
-        

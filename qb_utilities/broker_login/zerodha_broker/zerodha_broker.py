@@ -1,6 +1,7 @@
 from kiteconnect import KiteConnect
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from pyotp import TOTP
 from qb_utilities.logger.logger import logging
@@ -38,16 +39,24 @@ class ZerodhaBroker:
 
         """
 
+        #chrome_driver_path = '/usr/local/bin/chromedriver'
         chrome_driver_path = '/usr/bin/chromedriver'
+
         logging.debug(f'client_id : {client_id}, password : {password}, totp : {totp}')
 
-        options = Options()
-        options.headless = True
+        #options = Options()
+        options = webdriver.ChromeOptions()
+
+        #options.headless = True
+        options.add_argument("--headless")
         options.add_argument("--no-sandbox")
         options.add_argument('--disable-gpu')
         options.add_argument("--disable-dev-shm-usage")
         print(chrome_driver_path)
-        driver = webdriver.Chrome(executable_path=chrome_driver_path, options=options)
+        service = Service(executable_path=chrome_driver_path)
+       #options = webdriver.ChromeOptions()
+        driver = webdriver.Chrome(service=service, options=options)
+       #driver = webdriver.Chrome(executable_path=chrome_driver_path, options=options)
         driver.get(self.__broker_handle.login_url())
         driver.implicitly_wait(30)
 

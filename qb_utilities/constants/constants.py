@@ -21,4 +21,7 @@ class OHLC_INTERVAL:
     # OHLC_3MIN = "3 MIN"
     # OHLC_4MIN = "4 MIN"
     OHLC_5MIN = "5 MIN"
+
+
+
     

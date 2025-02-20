@@ -4,14 +4,17 @@ class WaitAndTradeType:
     INCREASEINPT = 'increase-in-pt'
     DECREASEINPT = 'decrease-in-pt'
 
+
 class StrategyType:
     INTRADAY = 'intraday'
     POSITIONAL = 'positional'
+
 
 class EntryType:
     ATM_POINTS = 'atm-points'
     ATM_PERCENTAGE = 'atm-percentage'
     CLOSEST_PREMIUM = 'closest-premium'
+
 
 class PriceType:
     POINTS = 'points'

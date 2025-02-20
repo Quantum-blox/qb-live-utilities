@@ -1,39 +1,21 @@
-FROM python:3.8-slim-bullseye
+ARG ECR_URL=fell-back
 
-RUN apt-get update 
-RUN apt-get install -y apt-file
-RUN apt-get install -y python3-dev build-essential
-RUN apt-get install -y libpq-dev
-RUN apt-get install -y wget curl
-RUN apt-get install -y libc6
-RUN apt-get install -y unzip
-# Set timezone to IST
-RUN apt-get install -y tzdata
-ENV TZ=Asia/Kolkata
+FROM ${ECR_URL}/qb-live/base-image:latest
 
-RUN wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add -
-RUN sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google-chrome.list'
-RUN apt-get -y update
-RUN apt-get install -y google-chrome-stable
+COPY . /build
+RUN cd /build \
+    && pip3 install -r requirement.txt \
+    && pip3 install build \
+    && rm requirement.txt
 
-# install chromedriver
-RUN apt-get install -y unzip
-RUN wget -O /tmp/chromedriver.zip http://chromedriver.storage.googleapis.com/`curl -sS chromedriver.storage.googleapis.com/LATEST_RELEASE`/chromedriver_linux64.zip
-RUN unzip /tmp/chromedriver.zip chromedriver -d /usr/local/bin/
+RUN cd /build \
+    && mkdir /qb_libs \
+    && python3 -m build \
+    && mv dist/*.whl /qb_libs/
 
-COPY requirement.txt requirement.txt
+# Install QB utilities
+RUN pip3 install /qb_libs/qb_utilities*.whl 
 
-RUN pip3 install -r requirement.txt
-
-RUN rm requirement.txt
-
-RUN mkdir vqt_libs
-
-COPY ./dist_packages/*.whl vqt_libs/
-
-#install vqt utilities library
-RUN pip3 install vqt_libs/vqt_utils*.whl
-#install vqt base strategy library
-#RUN pip3 install vqt_libs/vqt_base_strategy*.whl
-
-RUN pip3 uninstall -y kafka
+COPY .env /qb_libs 
+# Clean up unnecessary files and packages
+RUN rm -rf /root/.cache/pip/*

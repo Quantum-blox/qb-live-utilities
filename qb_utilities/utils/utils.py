@@ -8,7 +8,8 @@ from qb_utilities.logger import logging
 # from qb_utilities.config.config import getHolidays
 from qb_utilities.constants.Direction import Direction
 from qb_utilities.constants.TradeState import TradeState
-
+from qb_utilities.model.db_connector import DBConnector
+from qb_utilities.constants.OptionLegExecutorConstants import INDICES
 
 
 
@@ -36,6 +37,7 @@ class Utils:
     @staticmethod
     def get_stoploss_price(entry, R, direction):
         return (entry + R) if direction == Direction.SHORT else (entry - R)
+
     @staticmethod
     def isMarketOpen():
         if Utils.isTodayHoliday():
@@ -61,7 +63,8 @@ class Utils:
         marketStartTimeEpoch = Utils.getEpoch(Utils.getMarketStartTime())
         waitSeconds = marketStartTimeEpoch - nowEpoch
         if waitSeconds > 0:
-            logging.info(f"{context}: Waiting for {waitSeconds} seconds till market opens...")
+            logging.info(
+                f"{context}: Waiting for {waitSeconds} seconds till market opens...")
             time.sleep(waitSeconds)
 
     @staticmethod
@@ -84,7 +87,8 @@ class Utils:
     def getTimeOfDay(hours, minutes, seconds, dateTimeObj=None):
         if dateTimeObj == None:
             dateTimeObj = datetime.now()
-        dateTimeObj = dateTimeObj.replace(hour=hours, minute=minutes, second=seconds, microsecond=0)
+        dateTimeObj = dateTimeObj.replace(
+            hour=hours, minute=minutes, second=seconds, microsecond=0)
         return dateTimeObj
 
     @staticmethod
@@ -101,8 +105,22 @@ class Utils:
 
     @staticmethod
     def isHoliday(datetimeObj):
-
+        query = """SELECT holiday_date FROM holidays"""
+        # Fetch all holiday dates from the database
+        results = DBConnector.fetchall(query)
+        # Convert results to a list of formatted strings
+        holiday_list = [row.get('holiday_date').strftime(
+            '%Y-%m-%d %H:%M:%S') for row in results]
+        dayOfWeek = calendar.day_name[datetimeObj.weekday()]
+        if (str(datetimeObj) in holiday_list) or (dayOfWeek == 'Saturday') or (dayOfWeek == 'Sunday'):
+            return True
         return False
+        # holiday_list=['2024-08-15 00:00:00']
+        # print("holiday check date :",datetimeObj)
+        # dayOfWeek = calendar.day_name[datetimeObj.weekday()]
+        # if (str(datetimeObj) in holiday_list) or (dayOfWeek == 'Saturday' or dayOfWeek == 'Sunday'):
+        #     return True
+        # return False
         '''
       dayOfWeek = calendar.day_name[datetimeObj.weekday()]
       if dayOfWeek == 'Saturday' or dayOfWeek == 'Sunday':
@@ -129,32 +147,44 @@ class Utils:
         if trade.trade_state == TradeState.ACTIVE:
             if trade.cmp > 0:
                 if trade.direction == Direction.LONG:
-                    trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.cmp - trade.entry))
+                    trade.pnl = Utils.round_off_price(
+                        trade.filled_qty * (trade.cmp - trade.entry))
                 else:
-                    trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.entry - trade.cmp))
+                    trade.pnl = Utils.round_off_price(
+                        trade.filled_qty * (trade.entry - trade.cmp))
         else:
             if trade.exit > 0:
                 if trade.direction == Direction.LONG:
-                    trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.exit - trade.entry))
+                    trade.pnl = Utils.round_off_price(
+                        trade.filled_qty * (trade.exit - trade.entry))
                 else:
-                    trade.pnl = Utils.round_off_price(trade.filled_qty * (trade.entry - trade.exit))
+                    trade.pnl = Utils.round_off_price(
+                        trade.filled_qty * (trade.entry - trade.exit))
         tradeValue = trade.entry * trade.filled_qty
         if tradeValue > 0:
-            trade.pnl_percentage = Utils.round_off_price(trade.pnl * 100 / tradeValue)
+            trade.pnl_percentage = Utils.round_off_price(
+                trade.pnl * 100 / tradeValue)
         return trade
+
+    # TODO: Sai to write a function by understanding instrument token of zerodha and create a spot symbol for the indices
+    @staticmethod
+    def prepareSpotSymbol(inputSymbol):
+        pass
 
     @staticmethod
     def prepareMonthlyExpiryFuturesSymbol(inputSymbol):
-        expiryDateTime = Utils.getMonthlyExpiryDayDate()
+        expiryDateTime = Utils.getMonthlyExpiryDayDate(inputSymbol)
         expiryDateMarketEndTime = Utils.getMarketEndTime(expiryDateTime)
         now = datetime.now()
         if now > expiryDateMarketEndTime:
             # increasing today date by 20 days to get some day in next month passing to getMonthlyExpiryDayDate()
-            expiryDateTime = Utils.getMonthlyExpiryDayDate(now + timedelta(days=20))
+            expiryDateTime = Utils.getMonthlyExpiryDayDate(
+                now + timedelta(days=20))
         year2Digits = str(expiryDateTime.year)[2:]
         monthShort = calendar.month_name[expiryDateTime.month].upper()[0:3]
         futureSymbol = inputSymbol + year2Digits + monthShort + 'FUT'
-        logging.info(f'prepareMonthlyExpiryFuturesSymbol[{inputSymbol}] = {futureSymbol}')
+        logging.info(
+            f'prepareMonthlyExpiryFuturesSymbol[{inputSymbol}] = {futureSymbol}')
         return futureSymbol
 
     @staticmethod
@@ -164,21 +194,28 @@ class Utils:
         expiryDayMarketEndTime = Utils.getMarketEndTime(expiryDateTime)
         if numWeeksPlus > 0:
             expiryDateTime = expiryDateTime + timedelta(days=numWeeksPlus * 7)
-            expiryDateTime = Utils.getWeeklyExpiryDayDate(inputSymbol, expiryDateTime)
+            expiryDateTime = Utils.getWeeklyExpiryDayDate(
+                inputSymbol, expiryDateTime)
         if todayMarketStartTime > expiryDayMarketEndTime:
             expiryDateTime = expiryDateTime + timedelta(days=6)
-            expiryDateTime = Utils.getWeeklyExpiryDayDate(inputSymbol, expiryDateTime)
+            expiryDateTime = Utils.getWeeklyExpiryDayDate(
+                inputSymbol, expiryDateTime)
         # Check if monthly and weekly expiry same
-        expiryDateTimeMonthly = Utils.getMonthlyExpiryDayDate()
+        expiryDateTimeMonthly = Utils.getMonthlyExpiryDayDate(inputSymbol)
         weekAndMonthExpriySame = False
+        logging.info(
+            f'checking Weekly{expiryDateTime} and Monthly{expiryDateTimeMonthly} expiry is same')
         if expiryDateTime == expiryDateTimeMonthly:
             weekAndMonthExpriySame = True
-            logging.info(f'Weekly and Monthly expiry is same for {expiryDateTime}')
+            logging.info(
+                f'Weekly and Monthly expiry is same for {expiryDateTime}')
         year2Digits = str(expiryDateTime.year)[2:]
         optionSymbol = None
         if weekAndMonthExpriySame == True:
             monthShort = calendar.month_name[expiryDateTime.month].upper()[0:3]
-            optionSymbol = inputSymbol + str(year2Digits) + monthShort + str(strike) + option_type.upper()
+            optionSymbol = inputSymbol + \
+                str(year2Digits) + monthShort + \
+                str(strike) + option_type.upper()
         else:
             m = expiryDateTime.month
             d = expiryDateTime.day
@@ -190,23 +227,95 @@ class Utils:
             elif m == 12:
                 mStr = "D"
             dStr = ("0" + str(d)) if d < 10 else str(d)
-            optionSymbol = inputSymbol + str(year2Digits) + mStr + dStr + str(strike) + option_type.upper()
+            optionSymbol = inputSymbol + \
+                str(year2Digits) + mStr + dStr + \
+                str(strike) + option_type.upper()
         logging.info(
             f'prepareWeeklyOptionsSymbol[{inputSymbol}, {strike}, {option_type}, {numWeeksPlus}] = {optionSymbol}')
         return optionSymbol
 
     @staticmethod
-    def getMonthlyExpiryDayDate(datetimeObj=None):
+    def getMonthlyExpiryDayDate(inputSymbol=None, datetimeObj=None):
         if datetimeObj == None:
             datetimeObj = datetime.now()
         year = datetimeObj.year
         month = datetimeObj.month
-        lastDay = calendar.monthrange(year, month)[1]  # 2nd entry is the last day of the month
+        # 2nd entry is the last day of the month
+        lastDay = calendar.monthrange(year, month)[1]
         datetimeExpiryDay = datetime(year, month, lastDay)
-        while calendar.day_name[datetimeExpiryDay.weekday()] != 'Thursday':
+        logging.info(f'datetimeExpiryDay {datetimeExpiryDay}')
+        while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
             datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+            logging.info(
+                f'datetimeExpiryDay1 {datetimeExpiryDay}{datetimeObj}')
+
+            # Check if datetimeExpiryDay is already completed
+            if datetimeExpiryDay.date() < datetimeObj.date():
+                # Move to the next month
+                next_month = month + 1 if month < 12 else 1
+                next_year = year if month < 12 else year + 1
+                lastDay_next_month = calendar.monthrange(
+                    next_year, next_month)[1]
+                datetimeExpiryDay = datetime(
+                    next_year, next_month, lastDay_next_month)
+
+                # Find the last Thursday of the next month
+                while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
+                    datetimeExpiryDay = datetimeExpiryDay - \
+                                        timedelta(days=1)
+                logging.info(
+                    f'Adjusted to last Thursday of next month: {datetimeExpiryDay}')
+
+        # if inputSymbol == 'NIFTY':
+        #     while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
+        #         datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+        #         logging.info(
+        #             f'datetimeExpiryDay1 {datetimeExpiryDay}{datetimeObj}')
+        #
+        #         # Check if datetimeExpiryDay is already completed
+        #         if datetimeExpiryDay.date() < datetimeObj.date():
+        #             # Move to the next month
+        #             next_month = month + 1 if month < 12 else 1
+        #             next_year = year if month < 12 else year + 1
+        #             lastDay_next_month = calendar.monthrange(
+        #                 next_year, next_month)[1]
+        #             datetimeExpiryDay = datetime(
+        #                 next_year, next_month, lastDay_next_month)
+        #
+        #             # Find the last Thursday of the next month
+        #             while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
+        #                 datetimeExpiryDay = datetimeExpiryDay - \
+        #                     timedelta(days=1)
+        #             logging.info(
+        #                 f'Adjusted to last Thursday of next month: {datetimeExpiryDay}')
+
+        # if inputSymbol == 'BANKNIFTY':
+        #     while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[2]:
+        #         datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+        #         logging.info(
+        #             f'datetimeExpiryDay1 {datetimeExpiryDay}{datetimeObj}')
+        #
+        #         # Check if datetimeExpiryDay is already completed
+        #         if datetimeExpiryDay.date() < datetimeObj.date():
+        #             # Move to the next month
+        #             next_month = month + 1 if month < 12 else 1
+        #             next_year = year if month < 12 else year + 1
+        #             lastDay_next_month = calendar.monthrange(
+        #                 next_year, next_month)[1]
+        #             datetimeExpiryDay = datetime(
+        #                 next_year, next_month, lastDay_next_month)
+        #
+        #             # Find the last Thursday of the next month
+        #             while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[2]:
+        #                 datetimeExpiryDay = datetimeExpiryDay - \
+        #                     timedelta(days=1)
+        #             logging.info(
+        #                 f'Adjusted to last Wednesday of next month: {datetimeExpiryDay}')
+
+        datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
         while Utils.isHoliday(datetimeExpiryDay) == True:
             datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+            logging.info(f'datetimeExpiryDay2 {datetimeExpiryDay}')
 
         datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
         return datetimeExpiryDay
@@ -216,16 +325,18 @@ class Utils:
         if dateTimeObj == None:
             dateTimeObj = datetime.now()
         daysToAdd = 0
-        
+
         # Check if it's the last week of the month
-        is_last_week = (dateTimeObj + timedelta(days=7)).month != dateTimeObj.month
-        
+        # is_last_week = (dateTimeObj + timedelta(days=7)).month != dateTimeObj.month
+        # Check if it's the last week of the month
+        # is_last_week = (dateTimeObj + timedelta(days=7)).month != dateTimeObj.month and dateTimeObj.month == (dateTimeObj + timedelta(days=7)).month
+
         if input_symbol == 'NIFTY':
             expiry_day = Utils.NIFTY_EXPIRY_WEEKDAY
         elif input_symbol == 'BANKNIFTY':
             expiry_day = Utils.BANKNIFTY_EXPIRY_WEEKDAY
-            if is_last_week:
-                expiry_day = 3  # Thursday
+            # if is_last_week:
+            #     expiry_day = 3  # Thursday
         elif input_symbol == 'FINNIFTY':
             expiry_day = Utils.FINNIFTY_EXPIRY_WEEKDAY
 
@@ -234,6 +345,8 @@ class Utils:
         else:
             daysToAdd = expiry_day - dateTimeObj.weekday()
         datetimeExpiryDay = dateTimeObj + timedelta(days=daysToAdd)
+
+        datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
         while Utils.isHoliday(datetimeExpiryDay) == True:
             datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
 
@@ -257,7 +370,8 @@ class Utils:
         return False
 
     @staticmethod
-    def getNearestStrikePrice(price, nearestMultiple=50):
+    def getNearestStrikePrice(price, index):
+        nearestMultiple = Utils.get_nearest_multiple(index)
         inputPrice = int(price)
         remainder = int(inputPrice % nearestMultiple)
         if remainder < int(nearestMultiple / 2):
@@ -271,3 +385,33 @@ class Utils:
         min = crt.minute % rnd
         dt = crt - timedelta(minutes=min)
         return dt
+
+    # TODO: Write these methods to return the lot_size and nearest_multiple for a particular index.
+
+    @staticmethod
+    def get_nearest_multiple(index):
+        index_mapping = {
+            INDICES.NIFTY50: 50,
+            INDICES.NIFTYBANK: 100,
+            INDICES.NIFTYFIN: 50
+        }
+        return index_mapping.get(index, None)
+
+    @staticmethod
+    def get_lot_size(index):
+        index_mapping = {
+            INDICES.NIFTY50: 25,
+            INDICES.NIFTYBANK: 15,
+            INDICES.NIFTYFIN: 50
+        }
+        return index_mapping.get(index, None)
+
+    @staticmethod
+    def get_index_symbol(index):
+        index_mapping = {
+            INDICES.NIFTY50: 'NIFTY',
+            INDICES.NIFTYBANK: 'BANKNIFTY',
+            INDICES.NIFTYFIN: 'FINNIFTY'
+        }
+        return index_mapping.get(index, None)
+

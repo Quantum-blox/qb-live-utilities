@@ -1,4 +1,4 @@
-from kafka import KafkaConsumer  
+from kafka import KafkaConsumer
 import json
 from qb_utilities.logger.logger import logging
 import threading
@@ -6,6 +6,11 @@ from qb_utilities.config.config import KafkaConfig
 
 def subscribe(topic, listener):
     # Poll kafka
+    print("subscribe called !!!")
+
+    logging.info("subscribe called !!!")
+    logging.info(f'topic : {topic}')
+
     logging.debug(f'topic : {topic}')
     def poll():
         BOOTSTRAP_SERVERS = [KafkaConfig.URL]
@@ -19,3 +24,4 @@ def subscribe(topic, listener):
     
     t1 = threading.Thread(name= "kafka-topic-" + topic, target=poll)
     t1.start()
+
