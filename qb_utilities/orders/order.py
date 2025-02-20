@@ -528,7 +528,7 @@ class Order:
         try:
             query = """SELECT get_liveorders()"""
             records = DBConnector.execute_query(query, config=VisenDatabaseConfig)
-            if not records or records["get_liveorders"] is None:
+            if not records or not records[0].get("get_liveorders"):
                 print(f"Warning: In get_all_live_orders - No order found")
                 return None
             records = records[0]["get_liveorders"]
