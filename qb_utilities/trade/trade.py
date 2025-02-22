@@ -508,3 +508,25 @@ class Trade:
 
         delete_query = """DELETE FROM live_trades"""
         DBConnector.execute_query(delete_query)
+
+    @staticmethod
+    def save_realised_profit(trade_id, user_id, profit, strategy_id):
+        
+        """
+        Save the realised profit (i.e., complete order)        
+        """
+        if not user_id or not trade_id or not strategy_id or not profit:
+            print(f"Warning: In save_realised_profit - Invalid parameters - trade_id={trade_id}, user_id={user_id},  \
+                  strategy_id={strategy_id}, profit={profit}")
+            return None
+        try:
+            query = "SELECT insert_realised_profit(%s,%s,%s,%s)"
+            data = (trade_id, user_id, profit, strategy_id)
+            DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
+            if DEBUG:
+                print("In save_realised_profit output insert successfully")
+            
+            return True
+
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in save_realised_profit - {ex}")
