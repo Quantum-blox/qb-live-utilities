@@ -104,58 +104,65 @@ class Trade:
 
     def save(self):
         try:
-            query = """ INSERT INTO live_trades(
-                    trade_id,name,exchange,trade_type,
-                    tradingsymbol,trading_token,strategy_id,
-                    direction,product_type,is_futures,
-                    is_options,option_type,is_place_market_order,
-                    intraday_squareoff_timestamp,reference_price,
-                    entry,requested_qty,filled_qty,
-                    entry_order_type,stop_loss_pct,initial_stop_loss,
-                    stop_loss,sl_order_type,target,
-                    cmp,trade_state,timestamp,create_timestamp,
-                    start_timestamp,end_timestamp,
-                    pnl,pnl_percentage,exit,
-                    exit_reason
-                )
-                VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                ON CONFLICT(trade_id)
-                DO
-                UPDATE SET name = EXCLUDED.name,
-                    exchange = EXCLUDED.exchange,
-                    trade_type = EXCLUDED.trade_type,
-                    tradingsymbol = EXCLUDED.tradingsymbol,
-                    trading_token = EXCLUDED.trading_token,
-                    strategy_id = EXCLUDED.strategy_id,
-                    direction = EXCLUDED.direction,
-                    product_type = EXCLUDED.product_type,
-                    is_futures = EXCLUDED.is_futures,
-                    is_options = EXCLUDED.is_options,
-                    option_type = EXCLUDED.option_type,
-                    is_place_market_order = EXCLUDED.is_place_market_order,
-                    intraday_squareoff_timestamp = EXCLUDED.intraday_squareoff_timestamp,
-                    reference_price = EXCLUDED.reference_price,
-                    entry = EXCLUDED.entry,
-                    requested_qty = EXCLUDED.requested_qty,
-                    filled_qty = EXCLUDED.filled_qty,
-                    entry_order_type = EXCLUDED.entry_order_type,
-                    stop_loss_pct = EXCLUDED.stop_loss_pct,
-                    initial_stop_loss = EXCLUDED.initial_stop_loss,
-                    stop_loss = EXCLUDED.stop_loss,
-                    sl_order_type = EXCLUDED.sl_order_type,
-                    target = EXCLUDED.target,
-                    cmp = EXCLUDED.cmp,
-                    trade_state = EXCLUDED.trade_state,
-                    timestamp = EXCLUDED.timestamp,
-                    create_timestamp = EXCLUDED.create_timestamp,
-                    start_timestamp = EXCLUDED.start_timestamp,
-                    end_timestamp = EXCLUDED.end_timestamp,
-                    pnl = EXCLUDED.pnl,
-                    pnl_percentage = EXCLUDED.pnl_percentage,
-                    exit = EXCLUDED.exit,
-                    exit_reason = EXCLUDED.exit_reason
+            # query = """ INSERT INTO live_trades(
+            #         trade_id,name,exchange,trade_type,
+            #         tradingsymbol,trading_token,strategy_id,
+            #         direction,product_type,is_futures,
+            #         is_options,option_type,is_place_market_order,
+            #         intraday_squareoff_timestamp,reference_price,
+            #         entry,requested_qty,filled_qty,
+            #         entry_order_type,stop_loss_pct,initial_stop_loss,
+            #         stop_loss,sl_order_type,target,
+            #         cmp,trade_state,timestamp,create_timestamp,
+            #         start_timestamp,end_timestamp,
+            #         pnl,pnl_percentage,exit,
+            #         exit_reason
+            #     )
+            #     VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+            #     ON CONFLICT(trade_id)
+            #     DO
+            #     UPDATE SET name = EXCLUDED.name,
+            #         exchange = EXCLUDED.exchange,
+            #         trade_type = EXCLUDED.trade_type,
+            #         tradingsymbol = EXCLUDED.tradingsymbol,
+            #         trading_token = EXCLUDED.trading_token,
+            #         strategy_id = EXCLUDED.strategy_id,
+            #         direction = EXCLUDED.direction,
+            #         product_type = EXCLUDED.product_type,
+            #         is_futures = EXCLUDED.is_futures,
+            #         is_options = EXCLUDED.is_options,
+            #         option_type = EXCLUDED.option_type,
+            #         is_place_market_order = EXCLUDED.is_place_market_order,
+            #         intraday_squareoff_timestamp = EXCLUDED.intraday_squareoff_timestamp,
+            #         reference_price = EXCLUDED.reference_price,
+            #         entry = EXCLUDED.entry,
+            #         requested_qty = EXCLUDED.requested_qty,
+            #         filled_qty = EXCLUDED.filled_qty,
+            #         entry_order_type = EXCLUDED.entry_order_type,
+            #         stop_loss_pct = EXCLUDED.stop_loss_pct,
+            #         initial_stop_loss = EXCLUDED.initial_stop_loss,
+            #         stop_loss = EXCLUDED.stop_loss,
+            #         sl_order_type = EXCLUDED.sl_order_type,
+            #         target = EXCLUDED.target,
+            #         cmp = EXCLUDED.cmp,
+            #         trade_state = EXCLUDED.trade_state,
+            #         timestamp = EXCLUDED.timestamp,
+            #         create_timestamp = EXCLUDED.create_timestamp,
+            #         start_timestamp = EXCLUDED.start_timestamp,
+            #         end_timestamp = EXCLUDED.end_timestamp,
+            #         pnl = EXCLUDED.pnl,
+            #         pnl_percentage = EXCLUDED.pnl_percentage,
+            #         exit = EXCLUDED.exit,
+            #         exit_reason = EXCLUDED.exit_reason
 
-                """
+            #     """
+            query = """SELECT insert_update_trade(
+                        %s, %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s)"""
             data = (
                 str(self.trade_id),
                 self.name,
@@ -193,7 +200,7 @@ class Trade:
                 self.exit_reason,
             )
 
-            DBConnector.execute_query(query, data)
+            DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
             return True
         except Exception as e:
             raise SaveException(
