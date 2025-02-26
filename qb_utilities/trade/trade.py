@@ -15,6 +15,7 @@ class Trade:
     def __init__(self, tradingsymbol=None):
         self.exchange = "NSE"
         self.trade_id = Utils.generateTradeID()  # Unique ID for each trade
+        self.accountid=None
         self.trade_type = None  # Is it needed ?
         self.tradingsymbol = tradingsymbol
         self.trading_token = None
@@ -170,7 +171,7 @@ class Trade:
                 self.trade_type,
                 self.tradingsymbol,
                 self.trading_token,
-                self.strategy_id,
+                str(self.strategy_id),
                 self.direction,
                 self.product_type,
                 self.is_futures,
@@ -178,26 +179,26 @@ class Trade:
                 self.option_type,
                 self.is_place_market_order,
                 self.intraday_squareoff_timestamp,
-                self.reference_price,
-                self.entry,
-                self.requested_qty,
-                self.filled_qty,
+                float(self.reference_price),
+                float(self.entry),
+                int(self.requested_qty),
+                int(self.filled_qty),
                 self.entry_order_type,
-                self.stop_loss_pct,
-                self.initial_stop_loss,
-                self.stop_loss,
+                float(self.stop_loss_pct),
+                float(self.initial_stop_loss),
+                float(self.stop_loss),
                 self.sl_order_type,
-                self.target,
-                self.cmp,
+                float(self.target),
+                float(self.cmp),
                 self.trade_state,
                 self.timestamp,
-                self.create_timestamp,
-                self.start_timestamp,
-                self.end_timestamp,
-                self.pnl,
-                self.pnl_percentage,
-                self.exit,
-                self.exit_reason,
+                int(self.create_timestamp),
+                str(self.start_timestamp),
+                str(self.end_timestamp),
+                float(self.pnl),
+                float(self.pnl_percentage),
+                float(self.exit),
+                self.exit_reason
             )
 
             DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
