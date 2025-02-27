@@ -15,7 +15,6 @@ class Trade:
     def __init__(self, tradingsymbol=None):
         self.exchange = "NSE"
         self.trade_id = Utils.generateTradeID()  # Unique ID for each trade
-        self.accountid=None
         self.trade_type = None  # Is it needed ?
         self.tradingsymbol = tradingsymbol
         self.trading_token = None
