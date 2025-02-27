@@ -1,5 +1,7 @@
 import io
 
+from kiteconnect import KiteConnect
+from qb_utilities.users.user import User
 from qb_utilities.logger import logging
 from qb_utilities.qb_broker_login.zerodha.zerodha_login import QBZerodhaLogin
 from qb_utilities.utils.utils import Utils, DBConnector
@@ -25,11 +27,34 @@ class Instruments:
 
         try:
             # Used QB Zerodha credential to get the broker handle
-            QBZerodhaLogin.get_instance().init_login()
-            broker_handle = QBZerodhaLogin.get_instance().get_broker_handle()
+            # QBZerodhaLogin.get_instance().init_login()
+            # broker_handle = QBZerodhaLogin.get_instance().get_broker_handle()
+            user_list = User.get_user_list()
+            # TODO : rewrite to get_admin_user()
+            if not user_list:
+                logging.error("No active users found in the database.")
+                raise Exception("No active users available for operations.")
+
+            broker_app_details = {
+                user.client_id: {
+                    "client_id": user.client_id,
+                    "api_key": user.api_key,
+                    "access_token": user.access_token,
+                }
+                for user in user_list
+            }
+
+            first_user = broker_app_details.get("ZH1892", None)
+
+            if first_user:
+                user_client_id = first_user.get("client_id")
+                user_api_key = first_user.get("api_key")
+                user_access_token = first_user.get("access_token")
+            kite = KiteConnect(api_key=user_api_key)
+            kite.set_access_token(user_access_token)
             logging.info('Going to fetch instruments from server...')
-            instruments_list_nse = broker_handle.instruments('NSE')
-            instruments_list_nfo = broker_handle.instruments('NFO')
+            instruments_list_nse = kite.instruments('NSE')
+            instruments_list_nfo = kite.instruments('NFO')
             # Add FnO instrument list to the main list
             instruments_list.extend(instruments_list_nse)
             instruments_list.extend(instruments_list_nfo)
