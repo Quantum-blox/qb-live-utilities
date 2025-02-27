@@ -170,7 +170,7 @@ class Trade:
                 self.exchange,
                 self.trade_type,
                 self.tradingsymbol,
-                self.trading_token,
+                str(self.trading_token),
                 str(self.strategy_id),
                 self.direction,
                 self.product_type,
