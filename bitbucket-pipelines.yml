@@ -31,7 +31,7 @@ definitions:
             docker tag "$ECR_URL/$ECR_PROJECT/$ECR_REPO:latest" \
             "$ECR_URL/$ECR_PROJECT/$ECR_REPO:$APP_VERSION-$BITBUCKET_BUILD_NUMBER"
 
-            docker push "$TAG"
+            docker push "$ECR_URL/$ECR_PROJECT/$ECR_REPO:$APP_VERSION-$BITBUCKET_BUILD_NUMBER"
 
           fi
 
