@@ -10,6 +10,7 @@ from qb_utilities.config.config import VisenDatabaseConfig
 from qb_utilities.exception_handler.exceptions import SaveException
 import pickle
 
+
 DEBUG = True
 class Trade:
     def __init__(self, tradingsymbol=None):
