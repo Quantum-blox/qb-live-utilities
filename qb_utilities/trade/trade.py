@@ -6,11 +6,10 @@ from qb_utilities.constants.ProductType import ProductType
 from qb_utilities.constants.OrderType import OrderType
 from qb_utilities.utils.utils import Utils
 from qb_utilities.orders.order import Order
-from qb_utilities.config.config import VisenDatabaseConfig
 from qb_utilities.exception_handler.exceptions import SaveException
 import pickle
 
-DEBUG = True
+
 class Trade:
     def __init__(self, tradingsymbol=None):
         self.exchange = "NSE"
@@ -71,7 +70,7 @@ class Trade:
         self.entry_order: Order = None  # Object of Type Order
         self.sl_order: Order = None  # Object of Type Order
         self.target_order: Order = None  # Object of Type Order
-    
+
     def equals(self, trade):  # compares to trade objects and returns True if equals
         if trade == None:
             return False
@@ -226,234 +225,135 @@ class Trade:
 
     @staticmethod
     def get_current_day_trade():
-
+        query = """SELECT trade_id, exchange, trade_type, tradingsymbol,
+            trading_token, strategy_id, direction, product_type, is_futures,
+            is_options, option_type, is_place_market_order,
+            intraday_squareoff_timestamp, reference_price,entry, requested_qty,
+            filled_qty, entry_order_type, stop_loss_pct,initial_stop_loss,stop_loss, 
+            sl_order_type,target,cmp,trade_state,timestamp,create_timestamp,
+            start_timestamp,end_timestamp, pnl,pnl_percentage,exit,exit_reason
+            FROM live_trades 
+            WHERE to_timestamp(create_timestamp)::date = CURRENT_DATE
         """
-        Fetches the trades data
-        """
-        try:            
-            query = """SELECT get_current_day_trade()"""
-            records = DBConnector.fetchall(query,config=VisenDatabaseConfig)            
-            records = records[0]["get_current_day_trade"]
-            if not records:
-                print("Warning: In get_current_day_trade - No order found in trades table")
-                return None
-            if DEBUG:
-                print("In get_current_day_trade output:", records)
-            trades = []
+        records = DBConnector.fetchall(query)
+        trades = []
 
-            for record in records:
-                trade = Trade()
-                trade.load_from_dict(record)
-                trades.append(trade)              
+        for record in records:
+            trade = Trade()
+            trade.load_from_dict(record)
+            trades.append(trade)
 
-            return trades
-        except Exception as ex:
-            print(f"Exception: Unexpected Error in get_current_day_trade - {ex}")
+        return trades
 
     @staticmethod
     def get_current_day_trade_by_strategy_id(strategy_id):
+        query = """SELECT trade_id, exchange, trade_type, tradingsymbol,
+            trading_token, strategy_id, direction, product_type, is_futures,
+            is_options, option_type, is_place_market_order,
+            intraday_squareoff_timestamp, reference_price,entry, requested_qty,
+            filled_qty, entry_order_type, stop_loss_pct,initial_stop_loss,stop_loss,
+            sl_order_type,target,cmp,trade_state,timestamp,create_timestamp,
+            start_timestamp,end_timestamp, pnl,pnl_percentage,exit,exit_reason
+            FROM live_trades where to_timestamp(create_timestamp)::date = CURRENT_DATE
+            and strategy_id = %s
+        """
+        records = DBConnector.fetchall(query, (strategy_id,))
+        trades = []
 
-        """
-        Fetches the trades based on strategy_id
-        """
-            
-        if not strategy_id:
-            print(f"Warning: In get_current_day_trade_by_strategy_id - Invalid parameters - strategy_id={strategy_id}")
-            return None
-        try:
-            
-            query = """SELECT get_trades_by_strategy(%s)"""
-            param = (strategy_id,)
-            records = DBConnector.fetchall(query, param, config=VisenDatabaseConfig)
-            if not records:
-                print(f"Warning: In get_current_day_trade_by_strategy_id - No order found for strategy_id={strategy_id}")
-                return None
-            records = records[0]["get_trades_by_strategy"]
-            if DEBUG:
-                print("In get_current_day_trade_by_strategy_id output:", records)
-            trades = []
-            for record in records:
-                trade = Trade()
-                trade.load_from_dict(record)
-                trades.append(trade)
-            return trades
-        
-        except Exception as ex:
-            print(f"Exception: Unexpected Error in get_current_day_trade_by_strategy_id - {ex}")
+        for record in records:
+            trade = Trade()
+            trade.load_from_dict(record)
+            trades.append(trade)
+
+        return trades
 
     @staticmethod
     def get_trade_object_from_orderid(order_id):
+        query = """SELECT trades.* FROM trades 
+            LEFT OUTER JOIN orders on trades.trade_id = orders.trade_id
+            WHERE order_id = %s
         """
-        Fetches the trade data for order id
-        """
-        if not order_id:
-            print(f"Warning: In get_trade_object_from_orderid - Invalid parameters - order_id={order_id}")
+        param = (order_id,)
+        record = DBConnector.fetchone(query, param)
+        if record is not None:
+            trade = Trade()
+            trade.load_from_dict(record)
+            return trade
+        else:
             return None
-        try:            
-            query = """SELECT get_trades_by_orderid(%s)"""
-            param = (order_id,)
-            record = DBConnector.fetchone(query, param, config=VisenDatabaseConfig)
-            if not record or record["get_trades_by_orderid"] is None:
-                print(f"Warning: In get_trade_object_from_orderid - No order found for order_id={order_id}")
-                return None
-            record = record["get_trades_by_orderid"][0]
-            if DEBUG:
-                print("In get_trade_object_from_orderid output:", record)
-            if record is not None:
-                trade = Trade()
-                trade.load_from_dict(record)
-                return trade
-            else:
-                print(f"Warning: No order found for order_id={order_id}")
-                return None
-
-        except Exception as ex:
-            print(f"Exception: Unexpected Error in get_trade_object_from_orderid - {ex}")  
 
     @staticmethod
     def get_trade_object_from_trade_id(trade_id):
+        query = """SELECT trades.* FROM trades 
+            WHERE trade_id = %s
         """
-        Fetches the trade data by trade id
-        """        
-        if not trade_id:
-            print(f"Warning: In get_trade_object_from_trade_id - Invalid parameters - trade_id={trade_id}")
+        param = (trade_id,)
+        record = DBConnector.fetchone(query, param)
+        if record is not None:
+            trade = Trade()
+            trade.load_from_dict(record)
+            return trade
+        else:
             return None
-        try:
-            query = """SELECT get_trades_by_tradeid(%s)"""
-            param = (trade_id,)
-            record = DBConnector.fetchone(query, param, config=VisenDatabaseConfig)
-            if not record or record["get_trades_by_tradeid"] is None:
-                print(f"Warning: In get_trade_object_from_trade_id - No order found for trade_id={trade_id}")
-                return None
-            record = record["get_trades_by_tradeid"][0]
-            if DEBUG:
-                print("In get_trade_object_from_trade_id output:", record)
-            if record is not None:
-                trade = Trade()
-                trade.load_from_dict(record)
-                return trade
-            else:
-                return None
-        except Exception as ex:
-            print(f"Exception: Unexpected Error in get_trade_object_from_trade_id - {ex}") 
 
     @staticmethod
     def get_live_trade_object_from_trade_name(name):
-        """
-        Fetches the live order from trade data using name
-        """
-        if not name:
-            print(f"Warning: In get_live_trade_object_from_trade_name - Invalid parameters - name={name}")
-            return None
-        try:
-            trade = None
-            query = """SELECT get_live_trades_by_name(%s)"""
-            param = (name,)
-            record = DBConnector.fetchone(query, param, config=VisenDatabaseConfig)
-            if not record or record["get_live_trades_by_name"] is None:
-                print(f"Warning:In  No get_live_trade_object_from_trade_name - live trades found for name={name}")
-                return None
-            record = record["get_live_trades_by_name"][0]
-            if DEBUG:
-                print("In get_live_trade_object_from_trade_name output:", record)      
-            if record is not None:
-                trade = Trade()
-                trade.load_from_dict(record)                
-            return trade
-        
-        except Exception as ex:
-            print(f"Exception: Unexpected Error in get_live_trade_object_from_trade_name - {ex}")
+        trade = None
+        query = """SELECT * FROM live_trades 
+                WHERE name = %s
+            """
+        param = (name,)
+        record = DBConnector.fetchone(query, param)
+        if record is not None:
+            trade = Trade()
+            trade.load_from_dict(record)
+        return trade
 
-    # Pending
     @staticmethod
     def get_live_trade_object_from_trade_name_like(like_name):
-        
-        """
-        Fetches all the data by name
-        """
-        if not like_name:
-            print(f"Warning: In get_live_trade_object_from_trade_name_like - Invalid parameters - like_name={like_name}")
-            return None
-        try:
-            trades = []
-            # query = """SELECT * FROM live_trades 
-            #         WHERE name LIKE %s
-            #         """
-            query = "SELECT search_trades_by_name(%s)"
-            param = (like_name,)
-            records = DBConnector.fetchall(query, param, config=VisenDatabaseConfig)
-            if not records:
-                print(f"Warning:In  No get_live_trade_object_from_trade_name_like - live trades found for like_name={like_name}")
-                return None
-            records = records[0]["search_trades_by_name"]
-            if DEBUG:
-                print("In get_live_trade_object_from_trade_name_like -> ", records)
-            trades = []
+        trades = []
+        query = """SELECT * FROM live_trades 
+                    WHERE name LIKE %s
+                """
+        param = (like_name,)
+        records = DBConnector.fetchall(query, param)
+        trades = []
 
-            for record in records:
-                trade = Trade()
-                trade.load_from_dict(record)
-                trades.append(trade)
+        for record in records:
+            trade = Trade()
+            trade.load_from_dict(record)
+            trades.append(trade)
 
-            return trades
-        except Exception as ex:
-            print(f"Exception: Unexpected Error in get_live_trade_object_from_trade_name_like - {ex}")
+        return trades
 
     @staticmethod
     def get_live_trade_object_from_orderid(order_id):
+        query = """SELECT live_trades.* FROM live_trades 
+            LEFT OUTER JOIN live_orders on live_trades.trade_id = live_orders.trade_id
+            WHERE order_id = %s
         """
-        Fetches the live trades data using order_id
-        """        
-        if not order_id:
-            print(f"Warning: In get_live_trade_object_from_orderid - Invalid parameters - order_id={order_id}")
+        param = (order_id,)
+        record = DBConnector.fetchone(query, param)
+        if record is not None:
+            trade = Trade()
+            trade.load_from_dict(record)
+            return trade
+        else:
             return None
-        try:
-            query = """SELECT get_trades_by_orderid(%s)"""
-            param = (order_id,)
-            record = DBConnector.fetchone(query, param, config=VisenDatabaseConfig)
-            if not record or record["get_trades_by_orderid"] is None:
-                print(f"Warning: In get_live_trade_object_from_orderid - No live trades found for order_id={order_id}")
-                return None
-            record = record["get_trades_by_orderid"][0]
-            if DEBUG:
-                print("In get_live_trade_object_from_orderid output:", record)
-            if record is not None:
-                print("get_live_trade_object_from_orderid -> ", record)
-                trade = Trade()
-                trade.load_from_dict(record)
-                return trade
-            else:
-                return None
-        except Exception as ex:
-            print(f"Exception: Unexpected Error in get_live_trade_object_from_orderid - {ex}")
 
     @staticmethod
     def get_live_trade_object_from_trade_id(trade_id):
-
+        query = """SELECT live_trades.* FROM live_trades 
+            WHERE trade_id = %s
         """
-        Fetches the live trade data using trade_id
-        """        
-        if not trade_id:
-            print(f"Warning: In get_live_trade_object_from_trade_id - Invalid parameters - trade_id={trade_id}")
+        param = (trade_id,)
+        record = DBConnector.fetchone(query, param)
+        if record is not None:
+            trade = Trade()
+            trade.load_from_dict(record)
+            return trade
+        else:
             return None
-        try:
-            query = """SELECT get_trades_by_tradeid(%s)"""
-            param = (trade_id,)
-            record = DBConnector.fetchone(query, param, config=VisenDatabaseConfig)            
-            if not record or record["get_trades_by_tradeid"] is None:
-                print(f"Warning: In get_live_trade_object_from_trade_id - No live trades found for trade_id={trade_id}")
-                return None
-            record = record["get_trades_by_tradeid"][0]
-            if DEBUG:
-                print("In get_live_trade_object_from_trade_id output:", record)
-            if record is not None:
-                trade = Trade()
-                trade.load_from_dict(record)
-                return trade
-            else:
-                return None
-        except Exception as ex:
-            print(f"Exception: Unexpected Error in get_live_trade_object_from_trade_id - {ex}")
 
     @staticmethod
     def move_live_trades_to_trade_history():
@@ -515,25 +415,3 @@ class Trade:
 
         delete_query = """DELETE FROM live_trades"""
         DBConnector.execute_query(delete_query)
-
-    @staticmethod
-    def save_realised_profit(trade_id, user_id, profit, strategy_id):
-        
-        """
-        Save the realised profit (i.e., complete order)        
-        """
-        if not user_id or not trade_id or not strategy_id or not profit:
-            print(f"Warning: In save_realised_profit - Invalid parameters - trade_id={trade_id}, user_id={user_id},  \
-                  strategy_id={strategy_id}, profit={profit}")
-            return None
-        try:
-            query = "SELECT insert_realised_profit(%s,%s,%s,%s)"
-            data = (trade_id, user_id, profit, strategy_id)
-            DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
-            if DEBUG:
-                print("In save_realised_profit output insert successfully")
-            
-            return True
-
-        except Exception as ex:
-            print(f"Exception: Unexpected Error in save_realised_profit - {ex}")
