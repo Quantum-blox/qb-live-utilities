@@ -36,7 +36,22 @@ class User:
             logging.exception(e)
             return None      
        
-   
+    @staticmethod
+    def get_master_list():
+        try:
+            query = """SELECT get_master_account_details()"""
+            records = DBConnector.execute_query(query, config=VisenDatabaseConfig)
+            records = records[0]['get_master_account_details']
+
+            objs = []
+            for record in records:               
+                objs.append(User(**record))
+            return objs
+            
+        except Exception as e:
+            logging.exception(e)
+            return None 
+        
     def get_user_subscription(self):
         try:
             query = """
