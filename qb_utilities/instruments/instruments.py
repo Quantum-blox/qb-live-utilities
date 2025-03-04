@@ -5,6 +5,7 @@ from qb_utilities.users.user import User
 from qb_utilities.logger import logging
 from qb_utilities.qb_broker_login.zerodha.zerodha_login import QBZerodhaLogin
 from qb_utilities.utils.utils import Utils, DBConnector
+from qb_utilities.config.config import VisenDatabaseConfig
 from time import sleep
 from datetime import datetime, timedelta, date
 
@@ -13,12 +14,30 @@ import os
 
 from twisted.names.client import query
 
-
+DEBUG = True
 class Instruments:
     instruments_list = None
     symbol_to_instrument_map = None
     token_to_instrument_map = None
     fetched_today = False  # Flag to indicate if instruments were fetched today
+    def __init__(self):
+        self.instrument_token = None
+        self.name = None
+        self.instrument_type = None
+        self.tradingsymbol = None
+        self.exchange_token = None
+        self.last_price = 0
+        self.expiry = None
+        self.strike = 0
+        self.tick_size = 0
+        self.lot_size = 0
+        self.segment = None
+        self.exchange = None
+        self.last_fetched_date = None
+
+    def load_from_dict(self, fields):
+        for key in fields:
+            setattr(self, key, fields[key])
 
     @staticmethod
     def fetch_instruments_from_server(retry=0):
@@ -182,7 +201,7 @@ class Instruments:
         return instruments_list
 
     @staticmethod
-    def load_instruments():
+    def load_instruments(name):
         # instrumentsFilepath = os.path.join('instruments.json')
         # if os.path.exists(instrumentsFilepath) == False:
         #   logging.debug(f'Instruments: instrumentsFilepath %s does not exist {instrumentsFilepath}')
@@ -190,41 +209,124 @@ class Instruments:
         #
         # isdFile = open(instrumentsFilepath, 'r')
         # instruments = json.loads(isdFile.read())
-        query = "SELECT * FROM instruments"
-        instruments = DBConnector.fetchall(query)
-        logging.info(f'instruments {instruments[0]} {type(instruments)}')
+        """
+        Fetches the trades based on strategy_id
+        """
+            
+        if not name:
+            print(f"Warning: In load_instruments - Invalid parameters - name={name}")
+            return None
+        try:
+            
+            query = """SELECT search_instruments_by_name(%s)"""
+            param = (name,)
+            records = DBConnector.fetchall(query, param, config=VisenDatabaseConfig)
+            if not records:
+                print(f"Warning: In load_instruments - No order found for name={name}")
+                return None
+            records = records[0]["search_instruments_by_name"]
+            
+            if DEBUG:
+                print("In load_instruments output:", len(records))
+            istruments_list = []
+            for record in records:
+                instrument = Instruments()
+                instrument.load_from_dict(record)
+                istruments_list.append(instrument)
+            return istruments_list
+        
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in load_instruments - {ex}")
+        query = "SELECT search_instruments_by_name(%s)"
+        param = (name,)
 
-        instruments_list = []
-        for row in instruments:
-            instruments_list.append({
-                'instrument_token': row['instrument_token'],
-                'exchange_token': row['exchange_token'],
-                'tradingsymbol': row['tradingsymbol'],
-                'name': row['name'],
-                'last_price': row['last_price'],
-                'expiry': row['expiry'] if row['expiry'] is not None else "",
-                # Convert NULL expiry back to an empty string
-                'strike': row['strike'],
-                'tick_size': row['tick_size'],
-                'lot_size': row['lot_size'],
-                'instrument_type': row['instrument_type'],
-                'segment': row['segment'],
-                'exchange': row['exchange']
-            })
-        logging.info(f'Loaded {len(instruments_list)} instruments from DB.')
-        return instruments_list
-        # logging.info(f'Instruments: loaded {len(instruments)} instruments from file {instrumentsFilepath}')
-        # return instruments
+        instruments = DBConnector.fetchall(query, param, config=VisenDatabaseConfig)
+        # logging.info(f'instruments {instruments[0]} {type(instruments)}')
+
+        # instruments_list = []
+        # for row in instruments:
+        #     instruments_list.append({
+        #         'instrument_token': row['instrument_token'],
+        #         'exchange_token': row['exchange_token'],
+        #         'tradingsymbol': row['tradingsymbol'],
+        #         'name': row['name'],
+        #         'last_price': row['last_price'],
+        #         'expiry': row['expiry'] if row['expiry'] is not None else "",
+        #         # Convert NULL expiry back to an empty string
+        #         'strike': row['strike'],
+        #         'tick_size': row['tick_size'],
+        #         'lot_size': row['lot_size'],
+        #         'instrument_type': row['instrument_type'],
+        #         'segment': row['segment'],
+        #         'exchange': row['exchange']
+        #     })
+        # logging.info(f'Loaded {len(instruments_list)} instruments from DB.')
+        # return instruments_list
+        # # logging.info(f'Instruments: loaded {len(instruments)} instruments from file {instrumentsFilepath}')
+        # # return instruments
 
 
     @staticmethod
     def get_instrument_data_by_symbol(tradingsymbol):
-        logging.info(f'tradingsymbol: {tradingsymbol}')
-        return Instruments.symbol_to_instrument_map[tradingsymbol]
+        
+        if not tradingsymbol:
+            print(f"Warning: In get_instrument_data_by_symbol - Invalid parameters - tradingsymbol={tradingsymbol}")
+            return None
+        try:
+            
+            query = """SELECT get_instruments_by_tradingsymbol(%s)"""
+            param = (tradingsymbol,)
+            record = DBConnector.fetchone(query, param, config=VisenDatabaseConfig)
+            print(record)
+            if not record:
+                print(f"Warning: In get_instrument_data_by_symbol - No order found for tradingsymbol={tradingsymbol}")
+                return None
+            record = record["get_instruments_by_tradingsymbol"][0]
+            if DEBUG:
+                print("In get_instrument_data_by_symbol output:", record)
+            
+            if record is not None:
+                instrument = Instruments()
+                instrument.load_from_dict(record)
+                return instrument
+            else:
+                return None
+            
+        
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in get_instrument_data_by_symbol - {ex}")
+        # logging.info(f'tradingsymbol: {tradingsymbol}')
+        # return Instruments.symbol_to_instrument_map[tradingsymbol]
 
     @staticmethod
     def get_instrument_data_by_token(instrument_token):
-        return Instruments.token_to_instrument_map[instrument_token]
+        # return Instruments.token_to_instrument_map[instrument_token]
+        if not instrument_token:
+            print(f"Warning: In get_instrument_data_by_token - Invalid parameters - instrument_token={instrument_token}")
+            return None
+        try:
+            
+            query = """SELECT get_instruments_by_instrumenttoken(%s)"""
+            param = (instrument_token,)
+            record = DBConnector.fetchone(query, param, config=VisenDatabaseConfig)
+            print(record)
+            if not record:
+                print(f"Warning: In get_instrument_data_by_token - No order found for instrument_token={instrument_token}")
+                return None
+            record = record["get_instruments_by_instrumenttoken"][0]
+            if DEBUG:
+                print("In get_instrument_data_by_token output:", record)
+            
+            if record is not None:
+                instrument = Instruments()
+                instrument.load_from_dict(record)
+                return instrument
+            else:
+                return None
+            
+        
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in get_instrument_data_by_token - {ex}")
 
     @staticmethod
     def get_monthly_expiry_future_symbol(input_symbol):
