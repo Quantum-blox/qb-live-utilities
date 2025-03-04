@@ -77,7 +77,7 @@ class Leg:
         index_spot_symbol = self.index
         self.index_symbol = Utils.get_index_symbol(self.index)
         self.base_symbol = Utils.prepareMonthlyExpiryFuturesSymbol(self.index_symbol) if self.base == "future" else index_spot_symbol
-        self.base_token = Instruments.get_instrument_data_by_symbol(self.base_symbol)['instrument_token']
+        self.base_token = Instruments.get_instrument_data_by_symbol(self.base_symbol).instrument_token
         self.lot_size = Utils.get_lot_size(self.base_symbol)
         self.expiry = config['expiry']
         self.option_type = config['option-type']

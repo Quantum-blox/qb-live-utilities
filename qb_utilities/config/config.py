@@ -20,6 +20,19 @@ class VisenDatabaseConfig:
     HOST = os.environ.get("VISEN_DATABASE_HOST")
     PORT = os.environ.get("VISEN_DATABASE_PORT")
 
+class TickDatabaseConfig:
+    USER = os.environ.get("TICK_DATABASE_USERNAME")
+    PASSWORD = os.environ.get("TICK_DATABASE_PASSWORD")
+    DB_NAME = os.environ.get("TICK_DATABASE_NAME")
+    HOST = os.environ.get("TICK_DATABASE_HOST")
+    PORT = os.environ.get("TICK_DATABASE_PORT")
+class TSDBConfig:
+    USER = os.environ.get("TSDB_USERNAME")
+    PASSWORD = os.environ.get("TSDB_PASSWORD")
+    DB_NAME = os.environ.get("TSDB_NAME")
+    HOST = os.environ.get("TSDB_HOST")
+    PORT = os.environ.get("TSDB_PORT")
+
 
 
 class KafkaConfig:
