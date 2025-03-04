@@ -50,8 +50,18 @@ class User:
             
         except Exception as e:
             logging.exception(e)
-            return None 
-        
+            return None
+
+    @staticmethod
+    def get_master_apikey_accesstoken():
+        user_list = User.get_master_list()
+        if not user_list:
+            logging.error("No active users found in the database.")
+            raise Exception("No active users available for operations.")
+        first_user = user_list[0]
+        user_api_key, user_access_token = first_user.api_key, first_user.access_token
+        return user_api_key, user_access_token
+
     def get_user_subscription(self):
         try:
             query = """
