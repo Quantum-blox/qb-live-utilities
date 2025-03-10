@@ -48,27 +48,7 @@ class Instruments:
             # Used QB Zerodha credential to get the broker handle
             # QBZerodhaLogin.get_instance().init_login()
             # broker_handle = QBZerodhaLogin.get_instance().get_broker_handle()
-            user_list = User.get_user_list()
-            # TODO : rewrite to get_admin_user()
-            if not user_list:
-                logging.error("No active users found in the database.")
-                raise Exception("No active users available for operations.")
-
-            broker_app_details = {
-                user.client_id: {
-                    "client_id": user.client_id,
-                    "api_key": user.api_key,
-                    "access_token": user.access_token,
-                }
-                for user in user_list
-            }
-
-            first_user = broker_app_details.get("ZH1892", None)
-
-            if first_user:
-                user_client_id = first_user.get("client_id")
-                user_api_key = first_user.get("api_key")
-                user_access_token = first_user.get("access_token")
+            user_api_key, user_access_token = User.get_master_apikey_accesstoken()
             kite = KiteConnect(api_key=user_api_key)
             kite.set_access_token(user_access_token)
             logging.info('Going to fetch instruments from server...')
@@ -181,24 +161,24 @@ class Instruments:
             if len(instruments_list) > 0:
                 Instruments.save_instruments(instruments_list)
 
-        instruments_list = Instruments.load_instruments()
-        if len(instruments_list) == 0:
-            logging.error("Could not fetch/load instruments data. Hence exiting the app.")
-            exit(-2)
+        # instruments_list = Instruments.load_instruments()
+        # if len(instruments_list) == 0:
+        #     logging.error("Could not fetch/load instruments data. Hence exiting the app.")
+        #     exit(-2)
+        #
+        # Instruments.symbol_to_instrument_map = {}
+        # Instruments.token_to_instrument_map = {}
+        # for isd in instruments_list:
+        #     tradingsymbol = isd['tradingsymbol']
+        #     instrumentToken = isd['instrument_token']
+        #     # logging.info('%s = %d', tradingsymbol, instrumentToken)
+        #     Instruments.symbol_to_instrument_map[tradingsymbol] = isd
+        #     Instruments.token_to_instrument_map[instrumentToken] = isd
 
-        Instruments.symbol_to_instrument_map = {}
-        Instruments.token_to_instrument_map = {}
-        for isd in instruments_list:
-            tradingsymbol = isd['tradingsymbol']
-            instrumentToken = isd['instrument_token']
-            # logging.info('%s = %d', tradingsymbol, instrumentToken)
-            Instruments.symbol_to_instrument_map[tradingsymbol] = isd
-            Instruments.token_to_instrument_map[instrumentToken] = isd
+        logging.info(f'Fetching instruments done. Instruments saved_date = {saved_date}')
+        # Instruments.instruments_list = instruments_list  # assign the list to static variable
 
-        logging.info(f'Fetching instruments done. Instruments count = {len(instruments_list)}, Instruments saved_date = {saved_date}')
-        Instruments.instruments_list = instruments_list  # assign the list to static variable
-
-        return instruments_list
+        #return instruments_list
 
     @staticmethod
     def load_instruments(name):
@@ -237,10 +217,10 @@ class Instruments:
         
         except Exception as ex:
             print(f"Exception: Unexpected Error in load_instruments - {ex}")
-        query = "SELECT search_instruments_by_name(%s)"
-        param = (name,)
-
-        instruments = DBConnector.fetchall(query, param, config=VisenDatabaseConfig)
+        # query = "SELECT search_instruments_by_name(%s)"
+        # param = (name,)
+        #
+        # instruments = DBConnector.fetchall(query, param, config=VisenDatabaseConfig)
         # logging.info(f'instruments {instruments[0]} {type(instruments)}')
 
         # instruments_list = []
