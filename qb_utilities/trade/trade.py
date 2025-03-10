@@ -527,7 +527,7 @@ class Trade:
         """
         Save the realised profit (i.e., complete order)
         """
-        if not user_id or not trade_id or not strategy_id or not profit or not trade_status:
+        if not user_id or not trade_id or not strategy_id or not trade_status:
             print(f"Warning: In save_realised_profit - Invalid parameters - trade_id={trade_id}, user_id={user_id}, strategy_id={strategy_id}, profit={profit}, trade_status={trade_status}")
             return None
         try:
@@ -548,7 +548,7 @@ class Trade:
         """
         Save the total mtm (i.e., complete order)
         """
-        if not user_id or not strategy_id or not total_mtm:
+        if not user_id or not strategy_id:
             print(f"Warning: In save_total_mtm - Invalid parameters - user_id={user_id}, strategy_id={strategy_id}, total_mtm={total_mtm}")
             return None
         try:
