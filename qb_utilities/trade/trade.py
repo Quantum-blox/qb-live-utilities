@@ -522,18 +522,17 @@ class Trade:
         DBConnector.execute_query(delete_query)
 
     @staticmethod
-    def save_realised_profit(trade_id, user_id, profit, strategy_id):
+    def save_realised_profit(trade_id, user_id, profit, trade_status, strategy_id):
 
         """
         Save the realised profit (i.e., complete order)
         """
-        if not user_id or not trade_id or not strategy_id or not profit:
-            print(f"Warning: In save_realised_profit - Invalid parameters - trade_id={trade_id}, user_id={user_id},  \
-                  strategy_id={strategy_id}, profit={profit}")
+        if not user_id or not trade_id or not strategy_id or not trade_status:
+            print(f"Warning: In save_realised_profit - Invalid parameters - trade_id={trade_id}, user_id={user_id}, strategy_id={strategy_id}, profit={profit}, trade_status={trade_status}")
             return None
         try:
-            query = "SELECT insert_realised_profit(%s,%s,%s,%s)"
-            data = (trade_id, user_id, profit, strategy_id)
+            query = "SELECT insert_realised_profit_MTM(%s,%s,%s,%s,%s)"
+            data = (trade_id, user_id, profit, trade_status, strategy_id)
             DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
             if DEBUG:
                 print("In save_realised_profit output insert successfully")
@@ -542,3 +541,25 @@ class Trade:
 
         except Exception as ex:
             print(f"Exception: Unexpected Error in save_realised_profit - {ex}")
+    
+    @staticmethod
+    def save_total_mtm(user_id, strategy_id, total_mtm):
+
+        """
+        Save the total mtm (i.e., complete order)
+        """
+        if not user_id or not strategy_id:
+            print(f"Warning: In save_total_mtm - Invalid parameters - user_id={user_id}, strategy_id={strategy_id}, total_mtm={total_mtm}")
+            return None
+        try:
+            query = "SELECT insert_Total_MTM(%s,%s,%s)"
+            data = (user_id, strategy_id, total_mtm)
+            DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
+            if DEBUG:
+                print("In save_total_mtm output insert successfully")
+
+            return True
+
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in save_total_mtm - {ex}")
+    
