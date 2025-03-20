@@ -522,21 +522,20 @@ class Trade:
         DBConnector.execute_query(delete_query)
 
     @staticmethod
-    def save_realised_profit(trade_id, user_id, profit, trade_status, strategy_id):
+    def save_realised_profit(trade_id, user_id, profit, trade_status, strategy_id, entry_price, exit_price):
 
         """
         Save the realised profit (i.e., complete order)
         """
-        if not user_id or not trade_id or not strategy_id or not trade_status:
-            print(f"Warning: In save_realised_profit - Invalid parameters - trade_id={trade_id}, user_id={user_id}, strategy_id={strategy_id}, profit={profit}, trade_status={trade_status}")
+        if not user_id or not trade_id or not strategy_id or not trade_status or not entry_price or not exit_price:
+            print(f"Warning: In save_realised_profit - Invalid parameters - trade_id={trade_id}, user_id={user_id}, strategy_id={strategy_id}, entry_price={entry_price}, trade_status={trade_status}, exit_price={exit_price}")
             return None
         try:
-            query = "SELECT insert_realised_profit_MTM(%s,%s,%s,%s,%s)"
-            data = (trade_id, user_id, profit, trade_status, strategy_id)
+            query = "SELECT insert_realised_profit_MTM(%s,%s,%s,%s,%s,%s,%s)"
+            data = (trade_id, user_id, profit, trade_status, strategy_id, entry_price, exit_price)
             DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
             if DEBUG:
                 print("In save_realised_profit output insert successfully")
-
             return True
 
         except Exception as ex:
@@ -562,4 +561,30 @@ class Trade:
 
         except Exception as ex:
             print(f"Exception: Unexpected Error in save_total_mtm - {ex}")
+    
+    @staticmethod
+    def get_current_realised_profit():
+
+        """
+        Fetches the realised profit for today
+        """
+        try:
+            query = """SELECT get_realised_profit_data()"""
+            records = DBConnector.fetchall(query, config=VisenDatabaseConfig)
+            records = records[0]["get_realised_profit_data"]
+            if not records:
+                print("Warning: In get_current_realised_profit - No order found in trades table")
+                return None
+            if DEBUG:
+                print("In get_current_realised_profit output:", records)
+            trades = []
+
+            for record in records:
+                trade = Trade()
+                trade.load_from_dict(record)
+                trades.append(trade)
+            print("trades************", trades)
+            return trades
+        except Exception as ex:
+            print(f"Exception: Unexpected Error in get_current_realised_profit - {ex}")
     
