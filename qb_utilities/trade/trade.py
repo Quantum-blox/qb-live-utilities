@@ -583,7 +583,6 @@ class Trade:
                 trade = Trade()
                 trade.load_from_dict(record)
                 trades.append(trade)
-            print("trades************", trades)
             return trades
         except Exception as ex:
             print(f"Exception: Unexpected Error in get_current_realised_profit - {ex}")
