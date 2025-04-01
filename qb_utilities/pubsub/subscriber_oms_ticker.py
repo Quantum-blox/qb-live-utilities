@@ -54,7 +54,7 @@ class Ticker:
         for topic in topics:
             Ticker.topics.add(topic)
 
-        Ticker.consumer.subscribe(topics=Ticker.topics)
+        Ticker.consumer.subscribe(topics=list(Ticker.topics))
 
         if not Ticker.running:
             Ticker.start()
@@ -63,7 +63,7 @@ class Ticker:
         for topic in topics:
             Ticker.topics.remove(topic)
 
-        Ticker.consumer.subscribe(topics=Ticker.topics)
+        Ticker.consumer.subscribe(topics=list(Ticker.topics))
 
     def run():
         logging.info(f'Task : {Ticker.task.name} started!')

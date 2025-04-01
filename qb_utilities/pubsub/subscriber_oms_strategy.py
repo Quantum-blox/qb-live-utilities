@@ -53,7 +53,7 @@ class Subscriber:
         for topic in topics:
             Subscriber.topics.add(topic)
 
-        Subscriber.consumer.subscribe(topics=Subscriber.topics)
+        Subscriber.consumer.subscribe(topics=list(Subscriber.topics))
 
         if not Subscriber.running:
             Subscriber.start()
@@ -62,7 +62,7 @@ class Subscriber:
         for topic in topics:
             Subscriber.topics.remove(topic)
 
-        Subscriber.consumer.subscribe(topics=Subscriber.topics)
+        Subscriber.consumer.subscribe(topics=list(Subscriber.topics))
 
     def run():
         logging.info(f'Task : {Subscriber.task.name} started!')
