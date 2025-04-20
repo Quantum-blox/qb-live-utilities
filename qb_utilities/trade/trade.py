@@ -10,7 +10,7 @@ from qb_utilities.config.config import VisenDatabaseConfig
 from qb_utilities.exception_handler.exceptions import SaveException
 import pickle
 
-DEBUG = True
+DEBUG = False
 
 
 class Trade:

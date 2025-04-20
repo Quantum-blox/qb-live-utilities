@@ -8,7 +8,7 @@ from qb_utilities.constants.Direction import Direction
 from qb_utilities.config.config import VisenDatabaseConfig
 import json
 
-DEBUG = True
+DEBUG = False
 
 
 class Order:
