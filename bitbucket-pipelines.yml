@@ -18,7 +18,8 @@ definitions:
       - |
         # Build the Docker image
         docker build -t "$ECR_URL/$ECR_PROJECT/$ECR_REPO:latest" . \
-        --build-arg ECR_URL="$ECR_URL"
+        --build-arg ECR_URL="$ECR_URL" \
+        --build-arg BRANCH=$BITBUCKET_BRANCH
 
       - |
         # Tag and push the image based on the branch

@@ -1,6 +1,7 @@
 ARG ECR_URL=fell-back
+ARG BRANCH=latest
 
-FROM ${ECR_URL}/qb-live/base-image:latest
+FROM ${ECR_URL}/qb-live/base-image:${BRANCH}
 
 COPY . /build
 RUN cd /build \
