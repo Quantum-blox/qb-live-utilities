@@ -233,6 +233,46 @@ class Utils:
         logging.info(
             f'prepareWeeklyOptionsSymbol[{inputSymbol}, {strike}, {option_type}, {numWeeksPlus}] = {optionSymbol}')
         return optionSymbol
+    
+    @staticmethod
+    def prepareNextWeeklyOptionsSymbol(inputSymbol, strike, option_type, numWeeksPlus=0):
+        expiryDateTime = Utils.getNextWeeklyExpiryDayDate(inputSymbol)
+        expiryDateTimeMonthly = Utils.getMonthlyExpiryDayDate(inputSymbol)
+        weekAndMonthExpriySame = False
+        logging.info(
+            f'checking Weekly{expiryDateTime} and Monthly{expiryDateTimeMonthly} expiry is same')
+        if expiryDateTime == expiryDateTimeMonthly:
+            weekAndMonthExpriySame = True
+            logging.info(
+                f'Weekly and Monthly expiry is same for {expiryDateTime}')
+        year2Digits = str(expiryDateTime.year)[2:]
+        optionSymbol = None
+        if weekAndMonthExpriySame == True:
+            monthShort = calendar.month_name[expiryDateTime.month].upper()[0:3]
+            optionSymbol = inputSymbol + \
+                str(year2Digits) + monthShort + \
+                str(strike) + option_type.upper()
+        else:
+            m = expiryDateTime.month
+            d = expiryDateTime.day
+            mStr = str(m)
+            if m == 10:
+                mStr = "O"
+            elif m == 11:
+                mStr = "N"
+            elif m == 12:
+                mStr = "D"
+            dStr = ("0" + str(d)) if d < 10 else str(d)
+            optionSymbol = inputSymbol + \
+                str(year2Digits) + mStr + dStr + \
+                str(strike) + option_type.upper()
+        logging.info(
+            f'prepareWeeklyOptionsSymbol[{inputSymbol}, {strike}, {option_type}, {numWeeksPlus}] = {optionSymbol}')
+        return optionSymbol
+    
+
+
+
 
     @staticmethod
     def getMonthlyExpiryDayDate(inputSymbol=None, datetimeObj=None):
@@ -352,6 +392,37 @@ class Utils:
 
         datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
         return datetimeExpiryDay
+    
+    @staticmethod
+    def getNextWeeklyExpiryDayDate(input_symbol, dateTimeObj=None) -> datetime:
+        if dateTimeObj is None:
+            dateTimeObj = datetime.now()
+
+        if input_symbol == 'NIFTY':
+            expiry_day = Utils.NIFTY_EXPIRY_WEEKDAY  
+        elif input_symbol == 'BANKNIFTY':
+            expiry_day = Utils.BANKNIFTY_EXPIRY_WEEKDAY
+        elif input_symbol == 'FINNIFTY':
+            expiry_day = Utils.FINNIFTY_EXPIRY_WEEKDAY
+        else:
+            raise ValueError(f"Unsupported symbol: {input_symbol}")
+
+        # Move to next week's expiry day
+        current_weekday = dateTimeObj.weekday()
+        days_until_next_expiry = ((expiry_day - current_weekday + 7) % 7) + 7
+        expiry_date = dateTimeObj + timedelta(days=days_until_next_expiry)
+
+        expiry_date = Utils.getTimeOfDay(0, 0, 0, expiry_date)
+
+        # Check if it's a holiday, fallback to previous working day if needed
+        while Utils.isHoliday(expiry_date):
+            expiry_date -= timedelta(days=1)
+            expiry_date = Utils.getTimeOfDay(0, 0, 0, expiry_date)
+
+        return expiry_date
+
+    
+
 
     @staticmethod
     def isTodayWeeklyExpiryDay():
