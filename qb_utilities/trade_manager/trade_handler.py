@@ -8,11 +8,11 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 class TradeHandle:
 
     @staticmethod
-    def generate_trade(strategy_id, name, symbol, token, entry,price, entry_order_type, quantity, stoploss_price,
+    def generate_trade(strategy_id, name, symbol,product_type, token, entry,price, entry_order_type, quantity, stoploss_price,
                        stoploss_order_type,
                        trade_type, direction, start_timestamp,exit_price, is_save=True):
 
-        trade = Trade(tradingsymbol=symbol)
+        trade = Trade(tradingsymbol=symbol, product_type=product_type)
         trade.name = name
         trade.strategy_id = strategy_id
         trade.direction = direction
