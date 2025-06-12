@@ -4,7 +4,7 @@ from qb_utilities.constants.OrderType import OrderType
 
 
 class OrderInputParams:
-    def __init__(self, category, tradingsymbol, user_id, trade_id, strategy_id):
+    def __init__(self, category, tradingsymbol, user_id, trade_id, strategy_id, instrument_token):
         self.exchange = "NSE"  # default
         self.isFnO = False
         self.segment = Segment.EQUITY  # default
@@ -19,6 +19,7 @@ class OrderInputParams:
         self.strategy_id = strategy_id
         self.trade_id = trade_id
         self.user_id = user_id
+        self.instrument_token = instrument_token
 
     def isEntryOrder(self):
         return self.is_entry_order
