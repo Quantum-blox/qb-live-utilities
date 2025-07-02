@@ -2,7 +2,6 @@ from kiteconnect import KiteConnect
 from qb_utilities.instruments.instruments import Instruments
 from qb_utilities.users.user import User
 import pandas as pd
-from datetime import datetime, time
 
 
 #TODO: Move this code to utilities. Let's not get api key and access token from the strategy. DONE
@@ -36,29 +35,6 @@ class HistoricalDataFetcher:
             print(f"No historical data found for {symbol}.")
             return pd.DataFrame()
 
-    # def day_dataframe(self, symbol, start_date, end_date):
-    #     time_frame = "day"
-    #     instrument_data = Instruments.get_instrument_data_by_symbol(symbol)
-    #     instrument_token = instrument_data.instrument_token
-    #     hist_day_data = self.kite.historical_data(
-    #         instrument_token,
-    #         start_date,
-    #         end_date,
-    #         time_frame
-    #     )
-
-    #     if not hist_day_data:
-    #         print(f"No historical data found for {symbol}.")
-    #         return pd.DataFrame()
-
-    #     df = pd.DataFrame(hist_day_data)
-    #     df['date'] = pd.to_datetime(df['date'])
-    #     df['date'] = df['date'].dt.tz_localize(None)
-
-    #     df.set_index('date', inplace=True)
-    #     df = df.reset_index() 
-    #     print(f"Daily data fetched and processed for {symbol}.")
-    #     return df
 
     def fetch_historical_data(self, symbol, start_date, end_date,time_frame):
         #time_frame = "5minute"
@@ -78,12 +54,6 @@ class HistoricalDataFetcher:
 
         hist_df['date_only'] = hist_df.index.date
         hist_df['date'] = hist_df.index
-        # day_df = self.day_dataframe(symbol,start_date,end_date)
-        # hist_df = hist_df.merge(
-        #     hist_df[['date_only']],
-        #     on='date_only',
-        #     how='left'
-        # ).drop(columns=['date_only'])
         return hist_df
 
    

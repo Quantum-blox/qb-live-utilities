@@ -485,4 +485,6 @@ class Utils:
             INDICES.NIFTYFIN: 'FINNIFTY'
         }
         return index_mapping.get(index, None)
+    
+    
 
