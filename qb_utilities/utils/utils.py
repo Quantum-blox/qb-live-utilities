@@ -471,9 +471,9 @@ class Utils:
     @staticmethod
     def get_lot_size(index):
         index_mapping = {
-            INDICES.NIFTY50: 25,
-            INDICES.NIFTYBANK: 15,
-            INDICES.NIFTYFIN: 50
+            INDICES.NIFTY50: 75,
+            INDICES.NIFTYBANK: 35,
+            INDICES.NIFTYFIN: 65
         }
         return index_mapping.get(index, None)
 
