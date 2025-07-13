@@ -477,6 +477,7 @@ class Utils:
         }
         return index_mapping.get(index, None)
 
+    
     @staticmethod
     def get_index_symbol(index):
         index_mapping = {
@@ -484,7 +485,11 @@ class Utils:
             INDICES.NIFTYBANK: 'BANKNIFTY',
             INDICES.NIFTYFIN: 'FINNIFTY'
         }
-        return index_mapping.get(index, None)
+        for key, value in index_mapping.items():
+            if value == index:
+                return key
+        return None
+    
     
     
 
