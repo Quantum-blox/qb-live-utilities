@@ -471,12 +471,13 @@ class Utils:
     @staticmethod
     def get_lot_size(index):
         index_mapping = {
-            INDICES.NIFTY50: 25,
-            INDICES.NIFTYBANK: 15,
-            INDICES.NIFTYFIN: 50
+            INDICES.NIFTY50: 75,
+            INDICES.NIFTYBANK: 35,
+            INDICES.NIFTYFIN: 65
         }
         return index_mapping.get(index, None)
 
+    
     @staticmethod
     def get_index_symbol(index):
         index_mapping = {
@@ -484,5 +485,11 @@ class Utils:
             INDICES.NIFTYBANK: 'BANKNIFTY',
             INDICES.NIFTYFIN: 'FINNIFTY'
         }
-        return index_mapping.get(index, None)
+        for key, value in index_mapping.items():
+            if value == index:
+                return key
+        return None
+    
+    
+    
 

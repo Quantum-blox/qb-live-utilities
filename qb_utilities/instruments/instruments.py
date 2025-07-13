@@ -320,3 +320,10 @@ class Instruments:
         symbol = input_symbol + expiry_datetime.strftime('%y%b').upper() + 'FUT'
         logging.info(f'prepareMonthlyExpiryFuturesSymbol[{input_symbol}] = {symbol}')
         return symbol
+    
+    @staticmethod
+    def get_expiry_date(instrument_token):
+        instrument_data = Instruments.get_instrument_data_by_token(instrument_token)
+        position_expiry = datetime.strptime(instrument_data.expiry, "%Y-%m-%d")
+        return position_expiry.isoformat()
+  

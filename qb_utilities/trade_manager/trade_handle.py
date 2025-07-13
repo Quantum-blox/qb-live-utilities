@@ -1,7 +1,10 @@
 import logging
-
+import json
 from qb_utilities.constants.TradeState import TradeState
 from qb_utilities.trade.trade import Trade
+from qb_utilities.pubsub.publisher import Publisher
+from qb_utilities.constants.Msg import Msg
+from qb_utilities.instruments.instruments import Instruments
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 
@@ -36,3 +39,40 @@ class TradeHandle:
         #     trade.save()
         #     logging.info(f"trade saved successfully {vars(trade)}")
         return trade
+    
+    @staticmethod
+    def cancel_trade(strategy_name, trade):
+        producer = Publisher.get_producer()
+        msg = {
+            "strategy_name": strategy_name,
+            "msg_type": Msg.CANCEL_TRADE,
+            "trade": trade.__dict__,
+        }
+        logging.info(f"CANCEL_TRADE : {vars(trade)}")
+        producer.send(strategy_name, json.dumps(msg))
+
+    @staticmethod
+    def publish_trade(strategy_name, trade):
+        producer = Publisher.get_producer()
+        msg = {
+            "strategy_name": strategy_name,
+            "msg_type": Msg.NEW_TRADE,
+            "trade": trade.__dict__,
+        }
+        logging.info(f"NEW_TRADE : {vars(trade)}")
+
+        producer.send(strategy_name, json.dumps(msg))
+
+    @staticmethod
+    def update_and_publish_stopLoss(strategy_name, trade):
+        producer = Publisher.get_producer()
+        trade.save()
+        logging.info("update_and_publish_stopLoss")
+        msg = {
+            "strategy_name": strategy_name,
+            "msg_type": Msg.UPDATE_STOPLOSS,
+            "trade": trade.__dict__,
+        }
+        producer.send(strategy_name, json.dumps(msg))
+
+
