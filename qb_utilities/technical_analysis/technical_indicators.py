@@ -53,3 +53,10 @@ class TechnicalIndicators:
         df["supertrend"] = df["supertrend"].round(2)
 
         return df
+    
+    def calculate_donchian_channel(self, df, period=20,offset=1):
+        df["donchian_channel_high"] = df["high"].rolling(window=period).max()
+        df["donchian_channel_low"] = df["low"].rolling(window=period).min()
+        df["donchian_channel_middle"] = ((df["donchian_channel_high"] + df["donchian_channel_low"]) / 2).round(2)
+        df["donchain_offset"] = df['donchian_channel_middle'].shift(offset)
+        return df
