@@ -12,7 +12,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 class TradeHandle:
 
     @staticmethod
-    def generate_trade(strategy_id, name, symbol,product_type, is_futures, token, entry,price, entry_order_type, quantity, stoploss_price,
+    def generate_trade(strategy_id, name, symbol,product_type, is_futures,trigger_percentage, token, entry,price, entry_order_type, quantity, stoploss_price,
                        stoploss_order_type,
                        trade_type, direction, start_timestamp,exit_price, is_save=True):
 
@@ -29,7 +29,7 @@ class TradeHandle:
         trade.stop_loss = trade.initial_stop_loss
         trade.sl_order_type = stoploss_order_type
         trade.trade_type = trade_type
-        trade.trigger_price = TradeHandle.get_trigger_price(direction, stoploss_price, is_futures)
+        trade.trigger_percentage = trigger_percentage
         trade.trade_state = TradeState.CREATED
         trade.start_timestamp = int(start_timestamp.timestamp())
         trade.exit=exit_price
@@ -42,32 +42,7 @@ class TradeHandle:
         #     logging.info(f"trade saved successfully {vars(trade)}")
         return trade
     
-    def get_trigger_price(direction, price, is_futures):
-        trigger_price = float(0.0)
-        if is_futures:
-            trigger_range = 2
-        else: 
-            trigger_range = 5
-
-        trigger_price = (
-            (price + trigger_range)
-            if direction == Direction.LONG
-            else (price - trigger_range)
-        )
-        return TradeHandle.get_rounddown_value_of_tick(trigger_price)
     
-    def get_rounddown_value_of_tick(price):
-        if price <= 15000:
-            tick_size = 0.05
-        elif price <= 30000:
-            tick_size = 0.10
-        else:
-            tick_size = 0.20
-
-        if price % tick_size == 0:
-            return price
-        else:
-            return (price // tick_size) * tick_size
     
     @staticmethod
     def cancel_trade(strategy_name, trade):

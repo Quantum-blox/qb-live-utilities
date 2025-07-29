@@ -39,7 +39,7 @@ class Trade:
 
         # TODO 8: Sankar - Need to add in db
         self.name = ""
-        self.trigger_price = 0
+        self.trigger_percentage = 0
         self.has_stoploss = True
         self.has_target = False
         self.is_stoploss_placed = False
@@ -189,7 +189,7 @@ class Trade:
                 float(self.stop_loss_pct),
                 float(self.initial_stop_loss),
                 float(self.stop_loss),
-                float(self.trigger_price),
+                float(self.trigger_percentage),
                 self.sl_order_type,
                 float(self.target),
                 float(self.cmp),
