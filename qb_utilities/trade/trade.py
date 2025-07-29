@@ -14,7 +14,7 @@ DEBUG = False
 
 
 class Trade:
-    def __init__(self, tradingsymbol=None, product_type=None):
+    def __init__(self, tradingsymbol=None, product_type=None, is_futures=False):
         self.exchange = "NSE"
         self.trade_id = Utils.generateTradeID()  # Unique ID for each trade
         self.trade_type = None  # Is it needed ?
@@ -23,7 +23,7 @@ class Trade:
         self.strategy_id = None
         self.direction = ""
         self.product_type = product_type
-        self.is_futures = False  # Futures trade
+        self.is_futures = is_futures  # Futures trade
         self.is_options = False  # Options trade
         self.option_type = None  # CE/PE. Applicable only if is_options is True
         # True means place the entry order with Market Order Type
@@ -39,6 +39,7 @@ class Trade:
 
         # TODO 8: Sankar - Need to add in db
         self.name = ""
+        self.trigger_percentage = 0
         self.has_stoploss = True
         self.has_target = False
         self.is_stoploss_placed = False
@@ -164,7 +165,7 @@ class Trade:
                         %s, %s, %s, %s, %s, %s,
                         %s, %s, %s, %s, %s, %s,
                         %s, %s, %s, %s, %s, %s,
-                        %s, %s, %s, %s)"""
+                        %s, %s, %s, %s, %s)"""
             data = (
                 str(self.trade_id),
                 self.name,
@@ -188,6 +189,7 @@ class Trade:
                 float(self.stop_loss_pct),
                 float(self.initial_stop_loss),
                 float(self.stop_loss),
+                float(self.trigger_percentage),
                 self.sl_order_type,
                 float(self.target),
                 float(self.cmp),

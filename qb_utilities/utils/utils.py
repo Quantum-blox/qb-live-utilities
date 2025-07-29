@@ -490,6 +490,20 @@ class Utils:
                 return key
         return None
     
+    @staticmethod
+    def get_rounddown_value_of_tick(price):
+        if price <= 15000:
+            tick_size = 0.05
+        elif price <= 30000:
+            tick_size = 0.10
+        else:
+            tick_size = 0.20
+
+        if price % tick_size == 0:
+            return price
+        else:
+            return (price // tick_size) * tick_size
+    
     
     
 

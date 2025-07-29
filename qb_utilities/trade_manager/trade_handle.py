@@ -4,6 +4,7 @@ from qb_utilities.constants.TradeState import TradeState
 from qb_utilities.trade.trade import Trade
 from qb_utilities.pubsub.publisher import Publisher
 from qb_utilities.constants.Msg import Msg
+from qb_utilities.constants.Direction import Direction
 from qb_utilities.instruments.instruments import Instruments
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
@@ -11,11 +12,11 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 class TradeHandle:
 
     @staticmethod
-    def generate_trade(strategy_id, name, symbol,product_type, token, entry,price, entry_order_type, quantity, stoploss_price,
+    def generate_trade(strategy_id, name, symbol,product_type, is_futures,trigger_percentage, token, entry,price, entry_order_type, quantity, stoploss_price,
                        stoploss_order_type,
                        trade_type, direction, start_timestamp,exit_price, is_save=True):
 
-        trade = Trade(tradingsymbol=symbol, product_type=product_type)
+        trade = Trade(tradingsymbol=symbol, product_type=product_type, is_futures=is_futures)
         trade.name = name
         trade.strategy_id = strategy_id
         trade.direction = direction
@@ -28,6 +29,7 @@ class TradeHandle:
         trade.stop_loss = trade.initial_stop_loss
         trade.sl_order_type = stoploss_order_type
         trade.trade_type = trade_type
+        trade.trigger_percentage = trigger_percentage
         trade.trade_state = TradeState.CREATED
         trade.start_timestamp = int(start_timestamp.timestamp())
         trade.exit=exit_price
@@ -39,6 +41,8 @@ class TradeHandle:
         #     trade.save()
         #     logging.info(f"trade saved successfully {vars(trade)}")
         return trade
+    
+    
     
     @staticmethod
     def cancel_trade(strategy_name, trade):
