@@ -12,7 +12,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 class TradeHandle:
 
     @staticmethod
-    def generate_trade(strategy_id, name, symbol,product_type, is_futures,trigger_percentage, token, entry,price, entry_order_type, quantity, stoploss_price,
+    def generate_trade(strategy_id, name, symbol,product_type, is_futures,trigger_percentage, force_fill, token, entry,price, entry_order_type, quantity, stoploss_price,
                        stoploss_order_type,
                        trade_type, direction, start_timestamp,exit_price, is_save=True):
 
@@ -30,6 +30,7 @@ class TradeHandle:
         trade.sl_order_type = stoploss_order_type
         trade.trade_type = trade_type
         trade.trigger_percentage = trigger_percentage
+        trade.force_fill = force_fill
         trade.trade_state = TradeState.CREATED
         trade.start_timestamp = int(start_timestamp.timestamp())
         trade.exit=exit_price

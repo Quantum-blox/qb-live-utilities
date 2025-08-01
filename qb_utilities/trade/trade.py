@@ -40,6 +40,7 @@ class Trade:
         # TODO 8: Sankar - Need to add in db
         self.name = ""
         self.trigger_percentage = 0
+        self.force_fill = False 
         self.has_stoploss = True
         self.has_target = False
         self.is_stoploss_placed = False
