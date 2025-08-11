@@ -41,7 +41,7 @@ class Trade:
         self.name = ""
         self.trigger_percentage = 0
         self.wait_for_limit = True
-        self.best_fill = False
+        self.best_fill = True
         self.has_stoploss = True
         self.has_target = False
         self.is_stoploss_placed = False
