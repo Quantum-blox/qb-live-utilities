@@ -33,9 +33,9 @@ class TradeHandle:
         direction,
         start_timestamp,
         exit_price,
-        is_save=True,
         wait_for_limit=True,
         best_fill=True,
+        is_save=True,
     ):
 
         trade = Trade(
