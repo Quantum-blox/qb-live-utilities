@@ -35,6 +35,7 @@ class Trade:
         self.entry = 0  # Actual entry. This will be different from reference_price if the order placed is Market order
         self.requested_qty = 0  # Requested quantity
         self.filled_qty = 0  # In case partial fill qty is not equal to filled quantity
+        self.freeze_qty = 0
         self.entry_order_type = OrderType.LIMIT  # Defines the entry order type
 
         # TODO 8: Sankar - Need to add in db
