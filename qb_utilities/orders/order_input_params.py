@@ -4,7 +4,17 @@ from qb_utilities.constants.OrderType import OrderType
 
 
 class OrderInputParams:
-    def __init__(self, category, tradingsymbol, user_id, trade_id, strategy_id, instrument_token, force_fill_limit_order=False):
+    def __init__(
+        self,
+        category,
+        tradingsymbol,
+        user_id,
+        trade_id,
+        strategy_id,
+        instrument_token,
+        wait_for_limit=True,
+        best_fill=False,
+    ):
         self.exchange = "NSE"  # default
         self.isFnO = False
         self.segment = Segment.EQUITY  # default
@@ -20,7 +30,8 @@ class OrderInputParams:
         self.trade_id = trade_id
         self.user_id = user_id
         self.instrument_token = instrument_token
-        self.force_fill_limit_order = force_fill_limit_order
+        self.wait_for_limit = wait_for_limit
+        self.best_fill = best_fill
 
     def isEntryOrder(self):
         return self.is_entry_order

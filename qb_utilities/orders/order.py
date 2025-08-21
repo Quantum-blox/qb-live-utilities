@@ -29,7 +29,10 @@ class Order:
         self.trigger_price = (
             orderInputParams.trigger_price if orderInputParams != None else 0
         )
-        self.quantity = orderInputParams.qty if orderInputParams != None else 0
+        #self.quantity = orderInputParams.qty if orderInputParams != None else 0
+    
+        self.quantity = (getattr(orderInputParams, "qty", None) or getattr(orderInputParams, "quantity", 0) if orderInputParams else 0)
+
         self.order_id = (
             None  # The order id received from broker after placing the order
         )
@@ -63,10 +66,18 @@ class Order:
                 self.transaction_type = "BUY"
             elif orderInputParams.direction == Direction.SHORT:
                 self.transaction_type = "SELL"
+        
         self.strategy_id = (
             orderInputParams.strategy_id if orderInputParams != None else -1
         )
         self.quant_id = None
+
+    @classmethod
+    def from_dict(cls, data: dict):
+        """Restore Order object from a dict (like broker/Redis payload)"""
+        obj = cls()   # bypasses orderInputParams logic
+        obj.__dict__.update(data)   # directly load dict into object
+        return obj
 
     def save(self):
         try:
@@ -120,12 +131,12 @@ class Order:
             # DBConnector.execute_query(query, data)
 
             ########## VISEN-DB ##########
-            if self.quant_id == None:
+            if not self.quant_id:
                 self.quant_id = Order.get_quantid(self.user_id)
                 logging.warning(
                     f"Quant ID taken : {self.quant_id} for user-id {self.user_id}"
                 )
-                if self.quant_id == None:
+                if not self.quant_id:
                     logging.warning(f"Quant ID NOT found for user-id {self.user_id}")
                     return False
 
