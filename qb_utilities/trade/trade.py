@@ -220,6 +220,12 @@ class Trade:
         for key in fields:
             setattr(self, key, fields[key])
 
+    @classmethod
+    def from_dict(cls, fields):
+        trade = cls()
+        trade.load_from_dict(fields)
+        return trade
+
     def update_attr(self, attr_key, attr_value):
         try:
             query = "UPDATE live_trades SET " + attr_key + "=%s where trade_id = %s"
