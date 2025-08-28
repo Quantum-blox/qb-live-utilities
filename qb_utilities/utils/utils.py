@@ -270,8 +270,24 @@ class Utils:
             f'prepareWeeklyOptionsSymbol[{inputSymbol}, {strike}, {option_type}, {numWeeksPlus}] = {optionSymbol}')
         return optionSymbol
     
-
-
+    @staticmethod
+    def prepareMonthlyOptionsSymbol(inputSymbol, strike, option_type):
+        expiryDateTime = Utils.getMonthlyExpiryDayDate(inputSymbol)
+        todayMarketStartTime = Utils.getMarketStartTime()
+        expiryDayMarketEndTime = Utils.getMarketEndTime(expiryDateTime)
+        now = datetime.now()
+        if now > expiryDayMarketEndTime:
+            # increasing today date by 20 days to get some day in next month passing to getMonthlyExpiryDayDate()
+            expiryDateTime = Utils.getMonthlyExpiryDayDate(
+                now + timedelta(days=20))
+        year2Digits = str(expiryDateTime.year)[2:]
+        monthShort = calendar.month_name[expiryDateTime.month].upper()[0:3]
+        optionSymbol = inputSymbol + \
+            str(year2Digits) + monthShort + \
+            str(strike) + option_type.upper()
+        logging.info(
+            f'prepareMonthlyOptionsSymbol[{inputSymbol}, {strike}, {option_type}] = {optionSymbol}')
+        return optionSymbol
 
 
     @staticmethod
@@ -503,6 +519,11 @@ class Utils:
             return price
         else:
             return (price // tick_size) * tick_size
+        
+    @staticmethod
+    def isToday(ts):
+        return datetime.fromtimestamp(ts).date() == datetime.today().date()
+
     
     
     

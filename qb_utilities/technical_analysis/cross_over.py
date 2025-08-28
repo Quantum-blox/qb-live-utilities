@@ -10,4 +10,7 @@ class CrossOver:
     # TODO: move it to technical_analysis crossover.py
     @staticmethod
     def bearish_crossover(open, close, limit):
+        # open = 25000
+        # limit = 24950
+        # close = 24900
         return open > limit > close
