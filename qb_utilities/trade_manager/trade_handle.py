@@ -56,6 +56,7 @@ class TradeHandle:
         trade.trigger_percentage = trigger_percentage
         trade.wait_for_limit = wait_for_limit
         trade.best_fill = best_fill
+        trade.freeze_qty = 75
         trade.trade_state = TradeState.CREATED
         trade.start_timestamp = int(start_timestamp.timestamp())
         trade.exit = exit_price

@@ -30,6 +30,8 @@ class Order:
             orderInputParams.trigger_price if orderInputParams != None else 0
         )
         #self.quantity = orderInputParams.qty if orderInputParams != None else 0
+        self.wait_for_limit = orderInputParams.wait_for_limit if orderInputParams != None else False
+        self.best_fill = orderInputParams.best_fill if orderInputParams != None else False
     
         self.quantity = (getattr(orderInputParams, "qty", None) or getattr(orderInputParams, "quantity", 0) if orderInputParams else 0)
 
@@ -149,7 +151,8 @@ class Order:
                             %s, %s, 
                             %s, %s,
                             %s, %s,
-                            %s, %s, %s
+                            %s, %s, %s,
+                            %s, %s,
                             )
                 """
 
@@ -188,6 +191,8 @@ class Order:
                 self.tag,
                 str(self.strategy_id),
                 self.transaction_type,
+                self.wait_for_limit,
+                self.best_fill,
             )
             DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
             logging.warning(
@@ -208,7 +213,8 @@ class Order:
                                    %s, %s, 
                                    %s, %s,
                                    %s, %s,
-                                   %s, %s, %s
+                                   %s, %s, %s,
+                                   %s, %s,
                                    )
                                """
                     data = (
@@ -220,7 +226,8 @@ class Order:
                         self.pending_quantity, str(self.order_place_timestamp),
                         str(self.last_order_update_timestamp), self.message,
                         self.exchange_order_id, str(self.instrument_token),
-                        self.tag, str(self.strategy_id), self.transaction_type
+                        self.tag, str(self.strategy_id), self.transaction_type,
+                        self.wait_for_limit, self.best_fill,
                     )
                     DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
                     logging.warning(f"Live order status inserted successfully for order-id{self.order_id}")

@@ -168,7 +168,8 @@ class Trade:
                         %s, %s, %s, %s, %s, %s,
                         %s, %s, %s, %s, %s, %s,
                         %s, %s, %s, %s, %s, %s,
-                        %s, %s, %s, %s, %s)"""
+                        %s, %s, %s, %s, %s, %s,
+                        %s, %s)"""
             data = (
                 str(self.trade_id),
                 self.name,
@@ -188,6 +189,7 @@ class Trade:
                 float(self.entry),
                 int(self.requested_qty),
                 int(self.filled_qty),
+                int(self.freeze_qty),
                 self.entry_order_type,
                 float(self.stop_loss_pct),
                 float(self.initial_stop_loss),
@@ -204,6 +206,8 @@ class Trade:
                 float(self.pnl),
                 float(self.pnl_percentage),
                 float(self.exit),
+                self.wait_for_limit,
+                self.best_fill,
                 self.exit_reason,
             )
 
