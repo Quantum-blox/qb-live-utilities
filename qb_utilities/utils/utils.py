@@ -288,6 +288,17 @@ class Utils:
         logging.info(
             f'prepareMonthlyOptionsSymbol[{inputSymbol}, {strike}, {option_type}] = {optionSymbol}')
         return optionSymbol
+    
+    def prepareNextMonthlyOptionsSymbol(inputSymbol, strike, option_type):
+        expiryDateTime = Utils.getNextMonthlyExpiryDayDate(inputSymbol)
+        year2Digits = str(expiryDateTime.year)[2:]
+        monthShort = calendar.month_name[expiryDateTime.month].upper()[0:3]
+        optionSymbol = inputSymbol + \
+            str(year2Digits) + monthShort + \
+            str(strike) + option_type.upper()
+        logging.info(
+            f'prepareMonthlyOptionsSymbol[{inputSymbol}, {strike}, {option_type}] = {optionSymbol}')
+        return optionSymbol
 
 
     @staticmethod
@@ -367,6 +378,34 @@ class Utils:
         #                     timedelta(days=1)
         #             logging.info(
         #                 f'Adjusted to last Wednesday of next month: {datetimeExpiryDay}')
+
+        datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
+        while Utils.isHoliday(datetimeExpiryDay) == True:
+            datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
+            logging.info(f'datetimeExpiryDay2 {datetimeExpiryDay}')
+
+        datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
+        return datetimeExpiryDay
+    
+    def getNextMonthlyExpiryDayDate(inputSymbol=None, datetimeObj=None):
+        if datetimeObj == None:
+            datetimeObj = datetime.now()
+        # Move to the next month
+        month = datetimeObj.month
+        year = datetimeObj.year
+        next_month = month + 1 if month < 12 else 1
+        next_year = year if month < 12 else year + 1
+        lastDay_next_month = calendar.monthrange(
+            next_year, next_month)[1]
+        datetimeExpiryDay = datetime(
+            next_year, next_month, lastDay_next_month)
+
+        # Find the last Thursday of the next month
+        while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[1]:
+            datetimeExpiryDay = datetimeExpiryDay - \
+                                timedelta(days=1)
+            logging.info(
+                f'Adjusted to last Thursday of next month: {datetimeExpiryDay}')
 
         datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
         while Utils.isHoliday(datetimeExpiryDay) == True:
