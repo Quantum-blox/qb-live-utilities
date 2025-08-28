@@ -7,3 +7,4 @@ kafka-python
 schedule
 pandas
 python-dotenv
+redis
