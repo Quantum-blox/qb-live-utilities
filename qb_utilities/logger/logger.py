@@ -53,6 +53,8 @@ class log():
         logging.getLogger('kiteconnect').setLevel(logging.WARNING)
         logging.getLogger("requests").setLevel(logging.WARNING)
         logging.getLogger("urllib3").setLevel(logging.WARNING)
+        logging.getLogger("filelock").setLevel(logging.WARNING)
+
     @staticmethod
     def get_logger():
         return log.logger

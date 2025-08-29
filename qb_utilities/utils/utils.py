@@ -311,7 +311,7 @@ class Utils:
         lastDay = calendar.monthrange(year, month)[1]
         datetimeExpiryDay = datetime(year, month, lastDay)
         logging.info(f'datetimeExpiryDay {datetimeExpiryDay}')
-        while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
+        while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[1]:
             datetimeExpiryDay = datetimeExpiryDay - timedelta(days=1)
             logging.info(
                 f'datetimeExpiryDay1 {datetimeExpiryDay}{datetimeObj}')
@@ -327,7 +327,7 @@ class Utils:
                     next_year, next_month, lastDay_next_month)
 
                 # Find the last Thursday of the next month
-                while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[3]:
+                while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[1]:
                     datetimeExpiryDay = datetimeExpiryDay - \
                                         timedelta(days=1)
                 logging.info(
@@ -388,24 +388,23 @@ class Utils:
         return datetimeExpiryDay
     
     def getNextMonthlyExpiryDayDate(inputSymbol=None, datetimeObj=None):
-        if datetimeObj == None:
+        if datetimeObj is None:
             datetimeObj = datetime.now()
-        # Move to the next month
-        month = datetimeObj.month
-        year = datetimeObj.year
-        next_month = month + 1 if month < 12 else 1
-        next_year = year if month < 12 else year + 1
-        lastDay_next_month = calendar.monthrange(
-            next_year, next_month)[1]
-        datetimeExpiryDay = datetime(
-            next_year, next_month, lastDay_next_month)
 
-        # Find the last Thursday of the next month
+        current_month_expiry = Utils.getMonthlyExpiryDayDate(inputSymbol, datetimeObj)
+        month = current_month_expiry.month + 1
+        year = current_month_expiry.year
+        if month > 12:
+            month -= 12
+            year += 1
+
+        last_day_of_month = calendar.monthrange(year, month)[1]
+        datetimeExpiryDay = datetime(year, month, last_day_of_month)
+
         while calendar.day_name[datetimeExpiryDay.weekday()] != calendar.day_name[1]:
-            datetimeExpiryDay = datetimeExpiryDay - \
-                                timedelta(days=1)
+            datetimeExpiryDay -= timedelta(days=1)
             logging.info(
-                f'Adjusted to last Thursday of next month: {datetimeExpiryDay}')
+                f'Adjusted to last Tuesday of next month: {datetimeExpiryDay}')
 
         datetimeExpiryDay = Utils.getTimeOfDay(0, 0, 0, datetimeExpiryDay)
         while Utils.isHoliday(datetimeExpiryDay) == True:
