@@ -36,7 +36,7 @@ class StopLoss:
     SL_PERCENTAGE =0.5
     OPTIONS_SL_PERCENTAGE=50
 class Lot:
-    LOT_SIZE = 75
+    LOT_SIZE = 150
 
 class Interval:
     STRIKE_INTERVAl = 50
