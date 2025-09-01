@@ -152,7 +152,7 @@ class Order:
                             %s, %s,
                             %s, %s,
                             %s, %s, %s,
-                            %s, %s,
+                            %s, %s
                             )
                 """
 
@@ -214,7 +214,7 @@ class Order:
                                    %s, %s,
                                    %s, %s,
                                    %s, %s, %s,
-                                   %s, %s,
+                                   %s, %s
                                    )
                                """
                     data = (
