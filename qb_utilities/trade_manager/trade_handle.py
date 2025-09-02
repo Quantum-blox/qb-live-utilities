@@ -93,13 +93,15 @@ class TradeHandle:
         producer.send(strategy_name, json.dumps(msg))
 
     @staticmethod
-    def update_and_publish_stopLoss(strategy_name, trade):
+    def update_and_publish_stopLoss(strategy_name, trade,place_positional_sl_order=False):
         producer = Publisher.get_producer()
         trade.save()
-        logging.info("update_and_publish_stopLoss")
         msg = {
             "strategy_name": strategy_name,
             "msg_type": Msg.UPDATE_STOPLOSS,
+            "place_positional_sl_order": place_positional_sl_order,
             "trade": trade.__dict__,
         }
+        logging.info(f"update_and_publish_stopLoss")
+
         producer.send(strategy_name, json.dumps(msg))
