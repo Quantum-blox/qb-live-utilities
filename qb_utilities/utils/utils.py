@@ -20,8 +20,8 @@ class Utils:
 
     # (0- Monday, 1- Tuesday, ... 6- Sunday)
 
-    NIFTY_EXPIRY_WEEKDAY = 3  # (Thursday)
-    BANKNIFTY_EXPIRY_WEEKDAY = 2  # (Thursday)
+    NIFTY_EXPIRY_WEEKDAY = 1  # (Thursday)
+    BANKNIFTY_EXPIRY_WEEKDAY = 1  # (Thursday)
     FINNIFTY_EXPIRY_WEEKDAY = 0  # (Monday)
 
     @staticmethod
@@ -554,9 +554,9 @@ class Utils:
             tick_size = 0.20
 
         if price % tick_size == 0:
-            return price
+            return round(price,2)
         else:
-            return (price // tick_size) * tick_size
+            return round((price // tick_size) * tick_size,2)
         
     @staticmethod
     def isToday(ts):

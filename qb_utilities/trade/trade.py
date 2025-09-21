@@ -14,7 +14,7 @@ DEBUG = False
 
 
 class Trade:
-    def __init__(self, tradingsymbol=None, product_type=None, is_futures=False):
+    def __init__(self, tradingsymbol=None, product_type=None, is_futures=False, is_options=False):
         self.exchange = "NSE"
         self.trade_id = Utils.generateTradeID()  # Unique ID for each trade
         self.trade_type = None  # Is it needed ?
@@ -24,7 +24,7 @@ class Trade:
         self.direction = ""
         self.product_type = product_type
         self.is_futures = is_futures  # Futures trade
-        self.is_options = False  # Options trade
+        self.is_options = is_options  # Options trade
         self.option_type = None  # CE/PE. Applicable only if is_options is True
         # True means place the entry order with Market Order Type
         self.is_place_market_order = False
