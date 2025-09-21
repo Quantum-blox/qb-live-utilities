@@ -21,6 +21,7 @@ class TradeHandle:
         symbol,
         product_type,
         is_futures,
+        is_options,
         trigger_percentage,
         token,
         entry,
@@ -39,7 +40,7 @@ class TradeHandle:
     ):
 
         trade = Trade(
-            tradingsymbol=symbol, product_type=product_type, is_futures=is_futures
+            tradingsymbol=symbol, product_type=product_type, is_futures=is_futures, is_options=is_options
         )
         trade.name = name
         trade.strategy_id = strategy_id

@@ -149,4 +149,25 @@ class User:
         except Exception as e:
             logging.exception(e)
             return None
+        
+
+    
+    def get_strategy_lots_dict(clientid, strategynames):
+        try:
+            query = """
+                SELECT s AS strategyname,
+                    COALESCE(public.get_quantity(%s, s.strategyname), 0) AS lot_size
+                FROM unnest(%s::text[]) AS s(strategyname)
+            """
+            params = (clientid, strategynames)
+
+            records = DBConnector.execute_query(query, params)
+            result = {row["strategyname"]: row["lot_size"] for row in records}
+            return result
+
+        except Exception as e:
+            logging.error(f"Error in get_strategy_lots_dict: {e}")
+            return {strategy: 0 for strategy in strategynames}
+
+
     
