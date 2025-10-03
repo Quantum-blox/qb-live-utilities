@@ -21,9 +21,9 @@ class Fetch_Instruments:
         except Exception as e:
             logging.exception(f"Error fetching instruments from Zerodha for broker : {e}")
 
-    def fetch_instruments_from_Symphony(self):
+    def fetch_instruments_from_Symphony(self, api_key: str, secret_key: str):
         try:
-            xts = XTSConnect(apiKey="b8a663485125ede5d84120", secretKey="Elqy802$V7", source="WEBAPI")
+            xts = XTSConnect(api_key, secret_key, source="WEBAPI")
             login = xts.marketdata_login()
             print("Login Response:", login)
             data = xts.get_master(["NSEFO"])

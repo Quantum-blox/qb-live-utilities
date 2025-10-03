@@ -19,6 +19,10 @@ class TradeHandle:
         strategy_id,
         name,
         symbol,
+        instrument,
+        strike_price,
+        option_type,
+        position_expiry,
         product_type,
         is_futures,
         is_options,
@@ -43,6 +47,10 @@ class TradeHandle:
             tradingsymbol=symbol, product_type=product_type, is_futures=is_futures, is_options=is_options
         )
         trade.name = name
+        trade.instrument = instrument
+        trade.option_type = option_type
+        trade.strike_price = strike_price
+        trade.expiry = position_expiry
         trade.strategy_id = strategy_id
         trade.direction = direction
         trade.trading_token = token

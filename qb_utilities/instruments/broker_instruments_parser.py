@@ -8,22 +8,18 @@ from qb_utilities.logger import logging
 from qb_utilities.config.config import VisenDatabaseConfig
 from typing import List, Dict, Any, Optional
 
-
+r = redis.Redis(host='localhost',
+            port=6379, db=0)
 class BrokerInstrumentsParser:
     def __init__(self):
+        pass
     
-        self.r = redis.Redis(host='localhost',
-            port=6379, db=0)
-        self.r.flushdb()  
-
-        print("Connected to Redis successfully.")
-
     @staticmethod
     def get_unique_brokerdetails():
         try:
-            query = """SELECT get_unique_active_broker_details()"""
+            query = """SELECT get_admin_accounts()"""
             records = DBConnector.execute_query(query, config=VisenDatabaseConfig)
-            records = records[0]['get_unique_active_broker_details']
+            records = records[0]['get_admin_accounts']
 
             objs = []
             for record in records:               
@@ -48,16 +44,16 @@ class BrokerInstrumentsParser:
                 strike_key = f"{strike_price}{inst['instrument_type']}"
 
                 # Add symbol under broker
-                self.r.sadd(f"broker:{broker}:symbols", symbol)
+                r.sadd(f"broker:{broker}:symbols", symbol)
 
                 # Add segment under symbol
-                self.r.sadd(f"broker:{broker}:symbol:{symbol}:segments", segment)
+                r.sadd(f"broker:{broker}:symbol:{symbol}:segments", segment)
 
                 # Add expiry under symbol segment
-                self.r.sadd(f"broker:{broker}:symbol:{symbol}:segment:{segment}:expiries", expiry)
+                r.sadd(f"broker:{broker}:symbol:{symbol}:segment:{segment}:expiries", expiry)
 
                 # Add strike under expiry
-                self.r.sadd(
+                r.sadd(
                     f"broker:{broker}:symbol:{symbol}:segment:{segment}:expiry:{expiry}:strikes",
                     strike_key
                 )
@@ -67,10 +63,10 @@ class BrokerInstrumentsParser:
                     f"broker:{broker}:symbol:{symbol}:segment:{segment}:expiry:{expiry}:strike:{strike_key}"
                 )
                 metadata = {k: str(v) for k, v in inst.items()}
-                self.r.hset(strike_hash_key, mapping=metadata)
+                r.hset(strike_hash_key, mapping=metadata)
 
                 # Map instrument_token → Redis hash key 
-                self.r.set(f"instrument_token:{inst['instrument_token']}", strike_hash_key)
+                r.set(f"instrument_token:{inst['instrument_token']}", strike_hash_key)
 
             print(f"Instruments stored in Redis for broker={broker}")
 
@@ -137,48 +133,64 @@ class BrokerInstrumentsParser:
                 # if symbol == 'NIFTY':
                 #     print(f"Processing: {symbol}, {segment}, {expiry}, {strike_key}") 
                 # Add symbol under broker
-                self.r.sadd(f"broker:{broker}:symbols", symbol)
+                r.sadd(f"broker:{broker}:symbols", symbol)
                 # Add segment under symbol
-                self.r.sadd(f"broker:{broker}:symbol:{symbol}:segments", segment)
+                r.sadd(f"broker:{broker}:symbol:{symbol}:segments", segment)
                 # Add expiry under symbol segment
-                self.r.sadd(f"broker:{broker}:symbol:{symbol}:segment:{segment}:expiries", expiry)
+                r.sadd(f"broker:{broker}:symbol:{symbol}:segment:{segment}:expiries", expiry)
                 # Add strike under expiry
-                self.r.sadd(f"broker:{broker}:symbol:{symbol}:segment:{segment}:expiry:{expiry}:strikes", strike_key)
+                r.sadd(f"broker:{broker}:symbol:{symbol}:segment:{segment}:expiry:{expiry}:strikes", strike_key)
                 
                 # Save metadata for strike as HASH
                 strike_hash_key = f"broker:{broker}:symbol:{symbol}:segment:{segment}:expiry:{expiry}:strike:{strike_key}"
                 metadata = {k: str(v) for k, v in inst.items() if k in columns}
-                self.r.hset(strike_hash_key, mapping=metadata)
+                r.hset(strike_hash_key, mapping=metadata)
                 # Map instrument_token → Redis hash key
-                self.r.set(f"instrument_token:{inst['ExchangeInstrumentID']}", strike_hash_key)
+                r.set(f"instrument_token:{inst['ExchangeInstrumentID']}", strike_hash_key)
             print(f"Instruments stored in Redis for broker={broker}")
 
             
 
-    def get_symbols(self, broker: str) -> List[str]:
-        return [s.decode() for s in self.r.smembers(f"broker:{broker}:symbols")]
+    def get_symbols(broker: str) -> List[str]:
+        return [s.decode() for s in r.smembers(f"broker:{broker}:symbols")]
 
-    def get_segments(self, broker: str, symbol: str) -> List[str]:
-        return [s.decode() for s in self.r.smembers(f"broker:{broker}:symbol:{symbol}:segments")]
+    def get_segments(broker: str, symbol: str) -> List[str]:
+        return [s.decode() for s in r.smembers(f"broker:{broker}:symbol:{symbol}:segments")]
 
-    def get_expiries(self, broker: str, symbol: str, segment: str) -> List[str]:
-        return [e.decode() for e in self.r.smembers(f"broker:{broker}:symbol:{symbol}:segment:{segment}:expiries")]
+    def get_expiries(broker: str, symbol: str, segment: str) -> List[str]:
+        return [e.decode() for e in r.smembers(f"broker:{broker}:symbol:{symbol}:segment:{segment}:expiries")]
 
-    def get_strikes(self, broker: str, symbol: str, segment: str, expiry: str) -> List[str]:
+    def get_strikes(broker: str, symbol: str, segment: str, expiry: str) -> List[str]:
         strikes_key = f"broker:{broker}:symbol:{symbol}:segment:{segment}:expiry:{expiry}:strikes"
-        return [s.decode() for s in self.r.smembers(strikes_key)]
+        return [s.decode() for s in r.smembers(strikes_key)]
 
-    def get_metadata(self, broker: str, symbol: str, segment: str, expiry: str, strike: str) -> Optional[Dict[str, str]]:
+    def get_metadata(broker: str, symbol: str, segment: str, expiry: str, strike: str) -> Optional[Dict[str, str]]:
         strike_hash_key = f"broker:{broker}:symbol:{symbol}:segment:{segment}:expiry:{expiry}:strike:{strike}"
-        metadata = self.r.hgetall(strike_hash_key)
+        metadata = r.hgetall(strike_hash_key)
         if not metadata:
             return None
         return {k.decode(): v.decode() for k, v in metadata.items()}
+    
+    def get_symbol_instrument_token(broker: str, symbol: str, segment: str, expiry: str, strike: str) -> Optional[str]:
+        strike_hash_key = f"broker:{broker}:symbol:{symbol}:segment:{segment}:expiry:{expiry}:strike:{strike}"
+        if broker.lower() == "zerodha":
+            token = r.hget(strike_hash_key, "instrument_token")
+            tradingsymbol = r.hget(strike_hash_key, "tradingsymbol")
 
-    def get_metadata_by_token(self, token: str) -> Optional[Dict[str, str]]:
-        strike_hash_key = self.r.get(f"instrument_token:{token}")
+        elif broker.lower() == "symphony":
+            token = r.hget(strike_hash_key, "ExchangeInstrumentID")
+            tradingsymbol = r.hget(strike_hash_key, "tradingSymbol") 
+        if token is None or tradingsymbol is None:
+            return None
+        return token.decode(), tradingsymbol.decode()
+    
+    
+    
+
+    def get_metadata_by_token(token: str) -> Optional[Dict[str, str]]:
+        strike_hash_key = r.get(f"instrument_token:{token}")
         if not strike_hash_key:
             return None
         strike_hash_key = strike_hash_key.decode()
-        metadata = self.r.hgetall(strike_hash_key)
+        metadata = r.hgetall(strike_hash_key)
         return {k.decode(): v.decode() for k, v in metadata.items()} if metadata else None
