@@ -30,7 +30,9 @@ class Trade:
         self.is_place_market_order = False
         # Can be strategy specific. Some can square off at 15:00:00 some can at 15:15:00 etc.
         self.intraday_squareoff_timestamp = None
-
+        self.instrument = None
+        self.expiry = None
+        self.strike_price = None
         self.reference_price = 0  # Requested entry
         self.entry = 0  # Actual entry. This will be different from reference_price if the order placed is Market order
         self.requested_qty = 0  # Requested quantity
@@ -169,7 +171,7 @@ class Trade:
                         %s, %s, %s, %s, %s, %s,
                         %s, %s, %s, %s, %s, %s,
                         %s, %s, %s, %s, %s, %s,
-                        %s, %s)"""
+                        %s, %s, %s, %s, %s)"""
             data = (
                 str(self.trade_id),
                 self.name,
@@ -183,6 +185,9 @@ class Trade:
                 self.is_futures,
                 self.is_options,
                 self.option_type,
+                self.instrument,
+                self.expiry,
+                self.strike_price,
                 self.is_place_market_order,
                 self.intraday_squareoff_timestamp,
                 float(self.reference_price),
