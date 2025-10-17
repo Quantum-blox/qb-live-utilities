@@ -7,6 +7,9 @@ class OrderInputParams:
     def __init__(
         self,
         category,
+        strikes,
+        expiry,
+        instrument,
         tradingsymbol,
         user_id,
         trade_id,
@@ -17,6 +20,9 @@ class OrderInputParams:
     ):
         self.exchange = "NSE"  # default
         self.isFnO = False
+        self.strike_price = strikes
+        self.expiry = expiry
+        self.instrument = instrument
         self.segment = Segment.EQUITY  # default
         self.product_type = ProductType.MIS  # default
         self.tradingsymbol = tradingsymbol
@@ -42,6 +48,12 @@ class OrderInputParams:
             + str(self.tradingsymbol)
             + ", exchange="
             + self.exchange
+            +", strike_price="
+            + str(self.strike_price)
+            +", expiry="
+            + str(self.expiry)
+            +", instrument="
+            + str(self.instrument)
             + ", product_type="
             + self.product_type
             + ", segment="

@@ -306,11 +306,15 @@ class XTSConnect(XTSCommon):
 
             if not self.isInvestorClient:
                 params['clientID'] = clientID
-
+            
+            logging.debug(f"XTS modify order request: {params}")
             response = self._put('order.modify', json.dumps(params))
+            logging.debug(f"XTS modify order raw response: {response}")
             return response
         except Exception as e:
-            return response['description']
+            logging.error(f"Modify order API error: {e}")
+            return {"type": "error", "description": str(e)}
+            #return response['description']
 
 
         

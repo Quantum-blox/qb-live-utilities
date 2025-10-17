@@ -4,6 +4,7 @@ from qb_utilities.logger.logger import logging
 from qb_utilities.constants.OrderStatus import OrderStatus
 from qb_utilities.constants.OrderType import OrderType
 from qb_utilities.constants.Direction import Direction
+from qb_utilities.instruments.broker_instruments_parser import BrokerInstrumentsParser
 
 from qb_utilities.config.config import VisenDatabaseConfig
 import json
@@ -29,6 +30,11 @@ class Order:
         self.trigger_price = (
             orderInputParams.trigger_price if orderInputParams != None else 0
         )
+        self.isFnO = orderInputParams.isFnO if orderInputParams != None else False
+        self.strike_price = orderInputParams.strike_price if orderInputParams != None else 0    
+        self.expiry = orderInputParams.expiry.split("T")[0] if orderInputParams != None else ""
+        self.instrument = orderInputParams.instrument if orderInputParams != None else ""
+
         #self.quantity = orderInputParams.qty if orderInputParams != None else 0
         self.wait_for_limit = orderInputParams.wait_for_limit if orderInputParams != None else False
         self.best_fill = orderInputParams.best_fill if orderInputParams != None else False
@@ -72,6 +78,8 @@ class Order:
         self.strategy_id = (
             orderInputParams.strategy_id if orderInputParams != None else -1
         )
+        if self.isFnO:
+            self.oms_instrument_token,self.oms_tradingsymbol = BrokerInstrumentsParser.get_symbol_instrument_token('zerodha',self.instrument,'NFO-OPT',self.expiry,self.strike_price)
         self.quant_id = None
 
     @classmethod
@@ -152,7 +160,7 @@ class Order:
                             %s, %s,
                             %s, %s,
                             %s, %s, %s,
-                            %s, %s
+                            %s, %s, %s
                             )
                 """
 
@@ -193,6 +201,7 @@ class Order:
                 self.transaction_type,
                 self.wait_for_limit,
                 self.best_fill,
+                self.oms_instrument_token
             )
             DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
             logging.warning(
@@ -214,7 +223,7 @@ class Order:
                                    %s, %s,
                                    %s, %s,
                                    %s, %s, %s,
-                                   %s, %s
+                                   %s, %s,%s
                                    )
                                """
                     data = (
@@ -227,7 +236,7 @@ class Order:
                         str(self.last_order_update_timestamp), self.message,
                         self.exchange_order_id, str(self.instrument_token),
                         self.tag, str(self.strategy_id), self.transaction_type,
-                        self.wait_for_limit, self.best_fill,
+                        self.wait_for_limit, self.best_fill,self.oms_instrument_token
                     )
                     DBConnector.execute_query(query, data, config=VisenDatabaseConfig)
                     logging.warning(f"Live order status inserted successfully for order-id{self.order_id}")
@@ -626,14 +635,47 @@ class Order:
         except Exception as ex:
             print(f"Exception: Unexpected Error in get_live_order_by_id - {ex}")
 
+    # def load_from_dict(self, fields, old_order=None):
+
+    #     """
+    #     Sets the object's attributes based on the provided dictionary of field values.
+    #     """
+       
+    #     if not fields:
+    #         print(f"Warning: Invalid parameters - fields={fields}")
+    #         return None
+    #     for key in fields:
+    #         if key == "status":
+    #             setattr(self, "order_status", fields[key])
+    #         elif key == "account_id":
+    #             setattr(self, "user_id", fields[key])
+    #         elif key == "product":
+    #             setattr(self, "product_type", fields[key])
+    #         elif key == "status_message":
+    #             setattr(self, "message", fields[key])
+    #         else:
+    #             setattr(self, key, fields[key])
+
+
+    #     if old_order != None:
+    #         self.category = old_order.category
+    #         self.order_place_timestamp = old_order.order_place_timestamp
+    #         self.last_order_update_timestamp = old_order.last_order_update_timestamp
+    #         self.trade_id = old_order.trade_id
+    #         self.is_live = old_order.is_live
+    #         self.strategy_id = old_order.strategy_id
+    #         self.quant_id = old_order.quant_id
+
     def load_from_dict(self, fields, old_order=None):
 
         """
         Sets the object's attributes based on the provided dictionary of field values.
         """
+       
         if not fields:
             print(f"Warning: Invalid parameters - fields={fields}")
             return None
+        
         for key in fields:
             if key == "status":
                 setattr(self, "order_status", fields[key])
@@ -645,15 +687,44 @@ class Order:
                 setattr(self, "message", fields[key])
             else:
                 setattr(self, key, fields[key])
+        
+        key_map = {
+                # Common order identifiers
+                "order_id": ["order_id", "AppOrderID"],
+                "exchange_order_id": ["exchange_order_id", "ExchangeOrderID"],
+                "user_id": ["account_id", "LoginID", "ClientID"],
+                "tradingsymbol": ["tradingsymbol", "TradingSymbol"],
+                "exchange": ["exchange", "ExchangeSegment"],
+                "product_type": ["product", "ProductType"],
+                "order_type": ["order_type", "OrderType"],
+                "price": ["price", "OrderPrice"],
+                "quantity": ["quantity", "OrderQuantity"],
+                "trigger_price": ["trigger_price", "OrderStopPrice"],
+                "transaction_type": ["transaction_type", "OrderSide"],
+                "order_status": ["status", "OrderStatus"],
+                "average_price": ["average_price", "OrderAverageTradedPrice"],
+                "instrument_token": ["instrument_token", "ExchangeInstrumentID"],
+                "message": ["status_message", "CancelRejectReason"],
+                "tag": ["tag", "OrderUniqueIdentifier"],
+            }
+       
+        # Assign mapped values if available
+        for attr, possible_keys in key_map.items():
+            for key in possible_keys:
+                if key in fields and fields[key] not in (None, "", "NaN"):
+                    setattr(self, attr, fields[key])
+                    break
 
-        if old_order != None:
+        # Preserve attributes from previous order object
+        if old_order:
             self.category = old_order.category
             self.order_place_timestamp = old_order.order_place_timestamp
             self.last_order_update_timestamp = old_order.last_order_update_timestamp
             self.trade_id = old_order.trade_id
             self.is_live = old_order.is_live
             self.strategy_id = old_order.strategy_id
-            self.quant_id = old_order.quant_id
+            self.quant_id = old_order.quant_id   
+            self.oms_instrument_token = old_order.oms_instrument_token
 
     @staticmethod
     def get_entry_order_by_trade_id(trade_id, user_id):

@@ -31,3 +31,8 @@ class Fetch_Instruments:
         
         except Exception as e:
             logging.exception(f"Error fetching instruments from Symphony for broker : {e}")
+
+    def get_virtual_table(self):
+        virtual_table=self.ins.build_common_virtual_table()
+        return virtual_table
+
